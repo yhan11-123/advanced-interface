@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Final W1 &middot; Something In There &middot; Advanced Interface</title>
+  <meta name="description" content="Final project, week 1: a website that reads the visitor's colours, sound, light and movement, and turns the pattern they shape into something else." />
+  <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../shared/site.css?v=25" />
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="../index.html">Advanced Interface</a>
+    <nav><a href="../index.html">Timeline</a><a href="../gallery.html">Gallery</a><a href="../case-study.html">Case study</a></nav>
+  </header>
+
+  <main class="page">
+
+    <div class="post-head">
+      <div class="kicker">Final W1</div>
+      <h1>Something In There</h1>
+      <div class="meta">
+        <span>Nov 29, 2026</span>
+        <span class="tag">final</span>
+        <span class="tag">pattern</span>
+        <span class="tag">camera</span>
+        <span class="tag">microphone</span>
+        <span class="tag">flow</span>
+      </div>
+    </div>
+
+    <article class="prose">
+
+      <h2>Result</h2>
+
+      <!-- camera and microphone are allowed inside the frame -->
+      <figure class="demo-frame">
+        <iframe src="final-w1-demo.html" title="Something In There, live" loading="lazy" style="height: 860px"
+          allow="camera; microphone; geolocation; fullscreen"></iframe>
+        <figcaption>
+          <span>Live prototype. It asks for the camera and microphone. Best opened on its own page.</span>
+          <a href="final-w1-demo.html" target="_blank" rel="noopener">Open on its own page</a>
+        </figcaption>
+      </figure>
+
+      <p>A first working version of the whole flow: entry, shaping a pattern, being read, the idea, and taking it home.</p>
+
+      <h2>Process</h2>
+
+      <p>The question comes from my Many Minds proposal: we decide whether something has a mind by human standards, mostly whether it can respond to us. So this site does not explain itself. It reads what the visitor already brings (the colour of their clothes, the room behind them, the sound around them, the light, how fast their hand moves, where and when they are) and answers in a language of its own.</p>
+
+      <ol>
+        <li><strong>Entry.</strong> One line and one button. The camera and microphone have to be allowed before anything starts. Nothing is recorded or saved.</li>
+        <li><strong>Shape a pattern.</strong> Simple forms (dot, plus, cross, star, ring) repeat on a grid until they look complex. Eight sliders and a pad have no names, and their order is shuffled on every visit, so people try things without knowing what they are doing. Two of the sliders set colour, always in a pairing that holds contrast. Lines can grow into their neighbours, and the overlaps make new shapes. Moving over the pattern inverts its colours and shrinks the shapes, which recover slowly.</li>
+        <li><strong>Being read.</strong> For about twenty seconds the controls disappear and the pattern is pulled toward what the site reads: clothing and background colour, room brightness, sound level, hand speed, place and hour. Unreadable glyphs run along the edges.</li>
+        <li><strong>The idea.</strong> The pattern slows and a few lines appear. The wording is still a draft.</li>
+        <li><strong>Take it home.</strong> The first pattern and the read pattern as PNG or SVG, and a full-screen screensaver of the read pattern.</li>
+      </ol>
+
+      <h2>Critique</h2>
+
+      <p>Feedback from class goes here.</p>
+
+      <p>Next: make the sliders more approachable and attractive, decide the closing lines, and bring every control into one polished style.</p>
+
+    </article>
+
+    <nav class="post-nav">
+      <span><a href="../index.html">&larr; All weeks</a></span>
+      <span class="next"></span>
+    </nav>
+
+  </main>
+
+  <footer class="site-footer">
+    Fall 2026 &middot; plain HTML, updated every week.
+  </footer>
+
+</body>
+</html>
