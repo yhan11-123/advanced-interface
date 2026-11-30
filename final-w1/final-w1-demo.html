@@ -334,13 +334,12 @@ function renderSVG(st, px){
 }
 
 /* ---------- the read texture ----------
-   Three movements, one after another:
-   1  the first pattern loosens into points
-   2  the points become a surface; sound ripples out across it, the visitor is only a soft swell under it
-   3  more layers join the surface: a dot matrix, a framed piece of the first pattern, lines to a vanishing point, torn colour strips
-   The visitor is never drawn as an image. Only a blurred, coarse map of where something is and where something moves. */
+   1  the first pattern loosens into strands: thousands of fine white lines streaming through a flow field, like hair or water.
+      The visitor bends the current (a blurred, coarse map of where they are and where they move), sound makes it rougher and faster.
+   2  a symmetric structure assembles over it: a column of coloured pixel static, hatched panels, dot blocks,
+      a dotted frame, fans of fine lines, lines out to the corners, neon arcs. Their sizes and colours come from what was read.
+   The visitor is never drawn as an image. */
 const GW = 16, GH = 12, MASS = new Float32Array(GW * GH), MOVE = new Float32Array(GW * GH);
-const HIST = new Float32Array(160); let histT = 0, histI = 0;
 function coarse(){                                   // 64x48 camera -> 16x12 soft blobs, slow to change
   for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++){
     let m = 0, p = 0;
@@ -353,153 +352,198 @@ function soft(arr, u, v){                            // bilinear, centre square 
   const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, i = y0 * GW + x0;
   return lerp(lerp(arr[i], arr[i + 1], fx), lerp(arr[i + GW], arr[i + GW + 1], fx), fy);
 }
-function ripple(d){ const n = HIST.length, k = Math.min(n - 1, d * n * 0.9); return HIST[(histI - Math.floor(k) + n * 2) % n]; }
-let parts = [];
 function accentColour(){ const m = baseColours(P).mark.h; const { lon, hr } = placeHour(); return `hsl(${((m + 150 + lon * 0.5 + hr * 7) % 360 + 360) % 360} 92% 60%)`; }
 const hsl = (o, l, a = 1) => `hsla(${o.h.toFixed(0)} ${o.s.toFixed(0)}% ${(l ?? o.l).toFixed(0)}% / ${a})`;
+const hash = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
 
-function height(u, v, tt){                           // the surface
-  const c = center, d = Math.hypot(u - c.x, v - c.y);
-  const pat = field(u, v, tt);                                          // the first pattern's own wave
-  const rip = ripple(d) * Math.cos(d * 60 - tt * 6) * 0.9;              // sound travels outward from the pattern's centre
-  const mass = soft(MASS, u, v), move = soft(MOVE, u, v);
-  return 0.28 * pat + rip * (0.5 + S.level) + 0.55 * mass * mass + 0.5 * move * Math.sin(u * 40 + tt * 3);
+/* the flow: its own canvas, so the strands can pile up while the structure on top stays crisp */
+const flows = new Map();
+function flowFor(g){
+  const px = g.canvas.width; let f = flows.get(g.canvas);
+  if (!f || f.c.width !== px){
+    const c = document.createElement('canvas'); c.width = px; c.height = px; const x = c.getContext('2d');
+    x.fillStyle = '#000'; x.fillRect(0, 0, px, px); f = { c, x, ps:[], seeded:false }; flows.set(g.canvas, f);
+  }
+  return f;
+}
+function inInset(u, v){ const x0 = clamp(center.x - 0.3, 0.06, 0.4), y0 = clamp(center.y - 0.32, 0.06, 0.3); return u > x0 && u < x0 + 0.5 && v > y0 && v < y0 + 0.62; }
+function psi(u, v, tt){                                     // a stream function: its curl never piles strands into one place
+  const L = 1 + S.level * 3;
+  let q = 0.5 * Math.sin(u * 3.1 + tt * 0.2 + Math.sin(v * 2.3 + tt * 0.1)) * Math.cos(v * 2.7 - tt * 0.15)
+        + 0.22 * Math.sin((u + v) * 7.3 + tt * 0.3 + Math.cos(u * 3.7))
+        + 0.12 * L * Math.sin(u * 19 - v * 14 + tt * 0.6) * Math.cos(v * 11 + u * 5)
+        + 0.035 * L * Math.sin(u * 41 + v * 33 - tt) * Math.sin(v * 37 - u * 9)
+        + 0.2 * field(u, v, tt * 0.4)
+        + 0.55 * soft(MASS, u, v) + 0.25 * soft(MOVE, u, v) * Math.sin(tt * 2);   // the current circles wherever someone is
+  return q;
+}
+function flowDir(u, v, tt){
+  let a = u, b = v, rot = false;
+  if (inInset(u, v)){ a = v * 1.3 + 0.2; b = u * 1.3; rot = true; }   // a displaced panel where the current runs another way
+  const e = 0.004, dx = (psi(a, b + e, tt) - psi(a, b - e, tt)) / (2 * e), dy = -(psi(a + e, b, tt) - psi(a - e, b, tt)) / (2 * e);
+  return rot ? [dy, dx] : [dx, dy];
+}
+const VG = 96, VX = new Float32Array(VG * VG), VY = new Float32Array(VG * VG);
+function velGrid(tt){ for (let j = 0; j < VG; j++) for (let i = 0; i < VG; i++){ const [dx, dy] = flowDir((i + 0.5) / VG, (j + 0.5) / VG, tt), m = Math.hypot(dx, dy), k = m > 6 ? 6 / m : 1; VX[j * VG + i] = dx * k; VY[j * VG + i] = dy * k; } }
+function velAt(u, v){ const x = clamp(u * VG - 0.5, 0, VG - 1.001), y = clamp(v * VG - 0.5, 0, VG - 1.001), x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * VG + x0;
+  return [lerp(lerp(VX[i], VX[i + 1], fx), lerp(VX[i + VG], VX[i + VG + 1], fx), fy), lerp(lerp(VY[i], VY[i + 1], fx), lerp(VY[i + VG], VY[i + VG + 1], fx), fy)]; }
+function updateFlow(f, Wc, ph, tt, scale){
+  velGrid(tt);
+  const px = f.c.width, x = f.x, N = Math.round(3500 + 3500 * smooth(0, 1, ph));
+  if (!f.seeded){                                                          // start from the first pattern's own marks
+    for (const c of cells(Wc)){ const st = cellStyle(c, Wc, tt); for (let k = 0; k < 2; k++){ const an = Math.random() * 6.283; f.ps.push({ x:(c.x + Math.cos(an) * st.r) * scale, y:(c.y + Math.sin(an) * st.r) * scale, life:20 + Math.random() * 70 }); } }
+    f.seeded = true;
+  }
+  while (f.ps.length < N){                                                 // new strands, a few more where something moves
+    let u = Math.random(), v = Math.random();
+    if (Math.random() < 0.25){ for (let k = 0; k < 6; k++){ const a = Math.random(), b = Math.random(); if (soft(MOVE, a, b) > 0.2){ u = a; v = b; break; } } }
+    f.ps.push({ x:u * px, y:v * px, life:25 + Math.random() * 70 });
+  }
+  x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(0,0,0,0.03)'; x.fillRect(0, 0, px, px);
+  x.globalCompositeOperation = 'lighter';
+  const C = colours(), sp = px / 900 * (0.8 + S.level * 2.2);
+  x.lineWidth = Math.max(0.5, px / 1800); x.strokeStyle = `hsla(${C.m.h.toFixed(0)} 8% 92% / 0.16)`;
+  x.beginPath();
+  const keep = [];
+  for (const p of f.ps){
+    x.moveTo(p.x, p.y);
+    for (let s = 0; s < 3; s++){ const [dx, dy] = velAt(p.x / px, p.y / px); p.x += dx * sp; p.y += dy * sp; x.lineTo(p.x, p.y); }
+    if (--p.life > 0 && p.x > -4 && p.y > -4 && p.x < px + 4 && p.y < px + 4) keep.push(p);
+  }
+  x.stroke(); f.ps = keep;
+  x.globalCompositeOperation = 'source-over';
+}
+
+/* the structure */
+function readPalette(C, accent){
+  const base = [C.m.h, (C.m.h + 200) % 360, S.clothes ? S.clothes.h : C.m.h + 60, S.back ? S.back.h : C.g.h];
+  return [accent, ...base.map((h, i) => `hsl(${h.toFixed(0)} 92% ${50 + (i % 2) * 8}%)`), 'hsl(52 98% 56%)', 'hsl(330 95% 55%)'];
+}
+function hatch(g, x, y, w, h, h0, h1, step, alpha){            // a panel of fine vertical lines, hue drifting across it
+  g.globalAlpha = alpha; g.lineWidth = Math.max(0.8, step * 0.38);
+  for (let i = 0, n = Math.max(1, Math.floor(w / step)); i < n; i++){
+    g.strokeStyle = `hsl(${lerpHue(h0, h1, i / n).toFixed(0)} 92% 56%)`; g.beginPath(); g.moveTo(x + i * step, y); g.lineTo(x + i * step, y + h); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+function structure(g, Wc, ph, tt){
+  const C = colours(), accent = accentColour(), pal = readPalette(C, accent), c = Wc / 2, u = Wc;
+  const e = i => smooth(1.8 + i * 0.13, 2.35 + i * 0.13, ph);            // each layer arrives in turn
+  const left = soft(MASS, 0.3, 0.5), right = soft(MASS, 0.7, 0.5), mv = soft(MOVE, 0.5, 0.5) + soft(MOVE, 0.3, 0.4) + soft(MOVE, 0.7, 0.4);
+  const lv = S.level, turn = Math.min(mouse.global, 60) / 60;
+  const mirror4 = fn => { for (const sx of [1, -1]) for (const sy of [1, -1]) fn(sx, sy); };
+
+  // lines out to the corners
+  if (e(0) > 0){
+    g.strokeStyle = `rgba(255,255,255,${0.45 * e(0)})`; g.lineWidth = 0.7; g.beginPath();
+    mirror4((sx, sy) => { for (let k = 0; k < 3; k++){ const x0 = c + sx * u * (0.2 + k * 0.03), y0 = c + sy * u * 0.14; g.moveTo(x0, y0); g.lineTo(x0 + sx * u * 0.4 * e(0), y0 + sy * u * (0.36 + k * 0.05) * e(0)); } });
+    g.stroke();
+  }
+  // dotted frame with dotted rows running through it
+  if (e(1) > 0){
+    const fw = u * 0.6, fh = u * 0.38, x0 = c - fw / 2, y0 = c - fh / 2, d = Math.max(3, u / 130);
+    g.fillStyle = `rgba(255,255,255,${0.75 * e(1)})`;
+    for (let x = x0; x <= x0 + fw; x += d){ g.fillRect(x, y0, 1.2, 1.2); g.fillRect(x, y0 + fh, 1.2, 1.2); }
+    for (let y = y0; y <= y0 + fh; y += d){ g.fillRect(x0, y, 1.2, 1.2); g.fillRect(x0 + fw, y, 1.2, 1.2); }
+    g.fillStyle = `rgba(255,255,255,${0.3 * e(1)})`;
+    for (let r = 0; r < 9; r++){ const y = c + (r - 4) * u * 0.038; for (let x = c - u * 0.46; x < c + u * 0.46; x += d * 1.6) g.fillRect(x, y, 1, 1); }
+  }
+  // hatched panels, mirrored; their widths follow where the visitor's mass sits, left and right
+  if (e(2) > 0){
+    const k = e(2);
+    const panels = [
+      { x:0.02, y:-0.2, w:0.08 + left * 0.12, h:0.4, h0:pal[1], hh:[C.m.h, C.m.h + 90] },
+      { x:0.11, y:-0.12, w:0.06 + right * 0.1, h:0.24, hh:[C.m.h + 160, C.m.h + 260] },
+      { x:0.0, y:-0.27, w:0.1, h:0.09, hh:[(S.clothes ? S.clothes.h : 30), 50] },
+      { x:0.18, y:-0.05, w:0.05, h:0.1 + lv * 0.2, hh:[180, 300] },
+    ];
+    for (const p of panels) mirror4((sx, sy) => {
+      const w = p.w * u * k, h = p.h * u, x = sx > 0 ? c + p.x * u : c - p.x * u - w, y = sy > 0 ? c + p.y * u : c - p.y * u - h;
+      if (sy < 0 && p.y < 0 && p.y + p.h > 0) return;                     // panels that cross the middle are drawn once per side
+      hatch(g, x, y, w, h, p.hh[0], p.hh[1], Math.max(3, u / 170), 0.95);
+    });
+  }
+  // the column of pixel static, symmetric left to right
+  if (e(3) > 0){
+    const q = Math.max(3, Math.round(u / 160)), half = Math.round(u * (0.035 + lv * 0.04 + mv * 0.015) * e(3) / q), step = Math.floor(tt * 8 * (0.5 + lv * 3));
+    const rows = Math.ceil(u / q);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < half; i++){
+      const h = hash(i, j, step); if (h < 0.08) continue;
+      g.fillStyle = pal[Math.floor(h * 97) % pal.length]; g.globalAlpha = 0.55 + 0.45 * hash(j, i, 1);
+      g.fillRect(c + i * q, j * q, q - 0.5, q - 0.5); g.fillRect(c - (i + 1) * q, j * q, q - 0.5, q - 0.5);
+    }
+    g.globalAlpha = 1;
+  }
+  // dot blocks above and below the middle; dots switch on where something moves
+  if (e(4) > 0){
+    const bw = u * 0.13, bh = u * 0.11, d = Math.max(3, u / 140), yel = pal[pal.length - 1];
+    g.fillStyle = yel;
+    for (const sy of [-1, 1]){
+      const y0 = sy < 0 ? c - u * 0.25 : c + u * 0.14, x0 = c - u * 0.005;
+      for (let y = y0; y < y0 + bh * e(4); y += d) for (let x = x0; x < x0 + bw; x += d){
+        const on = hash(Math.floor(x / d), Math.floor(y / d), Math.floor(tt * 3)) < 0.45 + mv * 0.6; if (on) g.fillRect(x, y, d * 0.55, d * 0.55);
+      }
+    }
+  }
+  // the dark square with a diagonal grid of dots
+  if (e(5) > 0){
+    const s = u * 0.16 * e(5), x0 = c - u * 0.17, y0 = c - s / 2;
+    g.fillStyle = '#000'; g.fillRect(x0, y0, s, s);
+    g.save(); g.beginPath(); g.rect(x0, y0, s, s); g.clip(); g.translate(x0 + s / 2, y0 + s / 2); g.rotate(Math.PI / 4 + turn * 0.4);
+    g.fillStyle = 'rgba(255,255,255,0.8)'; const d = Math.max(4, u / 90);
+    for (let y = -s; y < s; y += d) for (let x = -s; x < s; x += d) g.fillRect(x, y, 1.3, 1.3);
+    g.restore();
+  }
+  // fans of fine lines, mirrored; they open with the hand's speed and the sound
+  if (e(6) > 0){
+    g.strokeStyle = `rgba(235,240,255,${0.7 * e(6)})`; g.lineWidth = 0.6; g.beginPath();
+    for (const sy of [-1, 1]) for (const sx of [-1, 1]){
+      const ox = c + sx * u * 0.02, oy = c + sy * u * 0.16, spread = 0.5 + turn * 0.8 + lv * 0.8, L = u * (0.1 + lv * 0.08) * e(6);
+      for (let k = 0; k < 34; k++){ const a = (sx > 0 ? 0 : Math.PI) + sy * (-0.15 + spread * k / 34) * (sx > 0 ? -1 : 1); g.moveTo(ox, oy); g.lineTo(ox + Math.cos(a) * L, oy + Math.sin(a) * L * 0.7); }
+    }
+    g.stroke();
+  }
+  // neon arcs at the top and bottom, mirrored
+  if (e(7) > 0){
+    g.lineCap = 'round';
+    for (let k = 0; k < 4; k++){
+      g.strokeStyle = pal[(k + 1) % pal.length]; g.lineWidth = Math.max(1.5, u / (200 - k * 25)); g.globalAlpha = e(7);
+      mirror4((sx, sy) => {
+        const x0 = c + sx * u * (0.06 + k * 0.035), y0 = c + sy * u * 0.5, bend = (0.05 + lv * 0.12 + k * 0.015) * u;
+        g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + sx * bend, y0 - sy * u * 0.12, x0 + sx * bend * 0.4, y0 - sy * u * (0.2 + k * 0.025) * e(7)); g.stroke();
+      });
+    }
+    g.globalAlpha = 1; g.lineCap = 'butt';
+  }
 }
 
 function renderRead(g, Wc, ph, tt, scale){
-  const px = g.canvas.width, C = colours(), accent = accentColour();
-  const a = smooth(0, 1, ph), b = smooth(1, 2, ph), c3 = smooth(2, 3, ph);   // how far each movement has come
-  // sound history for the ripples
-  histT += 1; if (histT % 2 === 0){ histI = (histI + 1) % HIST.length; HIST[histI] = S.level; }
+  const px = g.canvas.width, C = colours();
   coarse();
-
-  // ground: from the visitor's ground to near black
-  const dark = { h:C.g.h, s:Math.min(C.g.s, 30), l:lerp(C.g.l, 5, a) };
+  const f = flowFor(g); updateFlow(f, Wc, ph, tt, scale);
+  const a = smooth(0, 1.2, ph);
   g.setTransform(1, 0, 0, 1, 0, 0);
-  if (b > 0.01){                                     // a little memory of the last frame
-    const z = 1.002 + S.level * 0.01; g.globalAlpha = 0.55 * b;
-    g.drawImage(g.canvas, px * (1 - z) / 2, px * (1 - z) / 2, px * z, px * z);
-  }
-  g.globalAlpha = b > 0.01 ? 0.55 : 1; g.fillStyle = hsl(dark); g.fillRect(0, 0, px, px); g.globalAlpha = 1;
+  g.fillStyle = '#000'; g.fillRect(0, 0, px, px);
+  const fa = lerp(1, 0.6, smooth(1.8, 2.6, ph)), mir = smooth(1.2, 2.2, ph);
+  g.globalAlpha = fa; g.drawImage(f.c, 0, 0);
+  if (mir > 0){ g.globalAlpha = fa * mir; g.save(); g.translate(px, 0); g.scale(-1, 1); g.drawImage(f.c, 0, 0, px / 2, px, 0, 0, px / 2, px); g.restore(); }   // the current learns symmetry
+  g.globalAlpha = 1;
   g.setTransform(scale, 0, 0, scale, 0, 0);
-
-  // 1  the first pattern, loosening into points
-  if (a < 1 || ph < 1.4){
-    const fade = 1 - smooth(0.6, 1.4, ph);
-    const col = hsl(C.m, null, fade);
-    g.fillStyle = col; g.strokeStyle = col;
-    for (const c of cells(Wc)){
-      const st = cellStyle(c, Wc, tt), u = c.x / Wc, v = c.y / Wc, h = height(u, v, tt);
-      const r = st.r * (1 - 0.85 * a), dy = -h * Wc * 0.05 * a;
-      drawShape(g, st.form, c.x, c.y + dy, r, st.rot + a * h * 2, Math.max(0.6, st.w * (1 - 0.6 * a)));
-    }
+  if (a < 1){                                                              // the first pattern, letting go
+    g.globalAlpha = 1 - a; g.fillStyle = C.ground; g.fillRect(0, 0, Wc, Wc); g.globalAlpha = 1;
+    g.fillStyle = C.mark; g.strokeStyle = C.mark;
+    for (const c of cells(Wc)){ const st = cellStyle(c, Wc, tt); drawShape(g, st.form, c.x, c.y, st.r * (1 - a), st.rot + a * 2, Math.max(0.5, st.w * (1 - a))); }
   }
-
-  // 2  the surface: rows of points lifted by the height field, lit where they rise
-  if (a > 0.05){
-    const rows = 70, cols = 130, amp = Wc * 0.1 * (0.6 + 0.4 * b), dot = Math.max(1.3, Wc / 400);
-    const buckets = [[], [], [], []];
-    for (let j = 0; j < rows; j++){
-      const v = (j + 0.5) / rows; let prev = height(0, v, tt);
-      for (let i = 1; i <= cols; i++){
-        const u = i / cols, h = height(u, v, tt), slope = h - prev; prev = h;
-        if ((i + j * 7) % 3 === 0 && Math.random() > a) continue;     // points arrive gradually
-        const lit = clamp(0.15 + slope * 16 + h * 0.55);
-        buckets[Math.min(3, Math.floor(lit * 4))].push(u * Wc, v * Wc - h * amp);
-      }
-    }
-    const L = [45, 66, 84, 97], A = [0.4, 0.65, 0.9, 1];
-    buckets.forEach((pts, q) => {
-      g.fillStyle = hsl({ h:C.m.h, s:lerp(C.m.s, 18, 0.6) }, L[q], A[q] * a);
-      for (let k = 0; k < pts.length; k += 2) g.fillRect(pts[k], pts[k + 1], dot, dot);
-    });
-  }
-
-  // 3  more layers join
-  if (b > 0.02){
-    const vp = { x:center.x * Wc, y:center.y * Wc };
-    // lines to a vanishing point
-    g.strokeStyle = hsl(C.m, 85, 0.22 * b); g.lineWidth = 0.6;
-    g.beginPath();
-    const nl = 28, spin = tt * 0.05 + mouse.global * 0.002;
-    for (let i = 0; i < nl; i++){
-      const an = spin + i / nl * Math.PI * 2, R2 = Wc * 1.5 * b;
-      g.moveTo(vp.x + Math.cos(an) * Wc * 0.06, vp.y + Math.sin(an) * Wc * 0.06); g.lineTo(vp.x + Math.cos(an) * R2, vp.y + Math.sin(an) * R2);
-    }
-    g.stroke();
-
-    // a dot matrix block: coarse, blocky, it knows where something moves but not what it is
-    const dm = smooth(1.2, 2.2, ph);
-    if (dm > 0){
-      const side = vp.x > Wc / 2 ? 0 : 1, x0 = side ? Wc * 0.6 : Wc * 0.04, w = Wc * 0.36 * dm, y0 = Wc * 0.08, hgt = Wc * 0.62, s = Math.max(4, Wc / 90);
-      g.fillStyle = hsl(C.m, 88, 0.9);
-      for (let y = y0; y < y0 + hgt; y += s) for (let x = x0; x < x0 + w; x += s){
-        const u = x / Wc, v = y / Wc, q = Math.floor(u * 10) / 10, r = Math.floor(v * 8) / 8;      // blocky sampling
-        const on = soft(MOVE, q, r) * 1.6 + soft(MASS, q, r) * 0.5 + ripple(Math.hypot(u - center.x, v - center.y)) * 0.8;
-        if (on > 0.5 + 0.25 * Math.sin((x + y) * 0.07 + tt)) g.fillRect(x, y, s * 0.42, s * 0.42);
-      }
-      g.strokeStyle = hsl(C.m, 85, 0.5 * dm); g.lineWidth = 0.75; g.strokeRect(x0 - 3, y0 - 3, w + 6, hgt + 6);
-    }
-
-    // a framed piece of the first pattern, in the visitor's own colours, drifting
-    const fp = smooth(1.6, 2.6, ph);
-    if (fp > 0 && firstSnap){
-      const fw = Wc * 0.3, fx = (vp.x > Wc / 2 ? Wc * 0.62 : Wc * 0.08), fy = Wc * 0.52 - fw * 0.5 * (1 - fp);
-      const fc = colours(firstSnap);
-      g.save(); g.beginPath(); g.rect(fx, fy, fw, fw * fp); g.clip();
-      g.fillStyle = fc.ground; g.fillRect(fx, fy, fw, fw);
-      g.fillStyle = fc.mark; g.strokeStyle = fc.mark;
-      const off = (tt * 6) % (Wc / 8);
-      for (const c of cells(Wc * 0.9, firstSnap)){
-        if (c.x < 0 || c.x > fw * 1.3 || c.y > fw * 1.3) continue;
-        const st = cellStyle(c, Wc * 0.9, tt, firstSnap), mv = soft(MOVE, (fx + c.x) / Wc, (fy + c.y) / Wc);
-        drawShape(g, st.form, fx + c.x - off * 0.3, fy + c.y - off, st.r * 0.6 * (1 + mv), st.rot + mv * 3, st.w * 0.6);
-      }
-      g.restore();
-      g.strokeStyle = hsl(C.m, 90, 0.8 * fp); g.lineWidth = 0.75; g.strokeRect(fx - 4, fy - 4, fw + 8, fw * fp + 8);
-      // tick marks
-      g.beginPath(); for (let i = 0; i <= 8; i++){ const x = fx + fw * i / 8; g.moveTo(x, fy - 10); g.lineTo(x, fy - (i % 4 ? 7 : 4)); } g.stroke();
-    }
-
-    // particles where something moves, in an unexpected colour
-    g.fillStyle = accent; g.strokeStyle = accent;
-    if (parts.length < 500) for (let n = 0; n < 6; n++){
-      const u = Math.random(), v = Math.random(), mv = soft(MOVE, u, v);
-      if (mv > 0.25) parts.push({ x:u * Wc, y:v * Wc, life:1, r:Wc / 120, a:field(u, v, tt) * Math.PI * 4, sp:(0.5 + mv * 2) * Wc / 600 });
-    }
-    parts = parts.filter(q => q.life > 0.03);
-    for (const q of parts){
-      q.a += (field(q.x / Wc, q.y / Wc, tt) - 0.5) * 0.4; q.x += Math.cos(q.a) * q.sp; q.y += Math.sin(q.a) * q.sp; q.life *= 0.965;
-      drawShape(g, formB, q.x, q.y, q.r * (0.4 + q.life), q.a, Math.max(0.8, q.r * 0.25));
-    }
-
-    // torn colour strips along the bottom, louder = taller and more of them
-    const gs = smooth(1.8, 2.8, ph);
-    if (gs > 0){
-      const pal = [hsl(C.m, 60), accent, hsl(C.g, 85), hsl({ h:(C.m.h + 40) % 360, s:80 }, 55), hsl(dark, 2)];
-      const base = Wc * (0.9 + 0.02 * Math.sin(tt)), hmax = Wc * (0.06 + S.level * 0.25) * gs, sw = Math.max(2, Wc / 220);
-      for (let x = 0; x < Wc; x += sw){
-        const n = Math.sin(x * 0.13 + Math.floor(tt * 3) * 1.7) * Math.sin(x * 0.021 - tt * 0.6), hh = hmax * (0.3 + 0.7 * Math.abs(n));
-        g.fillStyle = pal[Math.floor(Math.abs(n * 97 + x * 0.01)) % pal.length]; g.fillRect(x, base - hh, sw, hh);
-      }
-    }
-  }
-
-  // sound tears: a row of pixels smeared downward (pixel sort feel), and shifted bands
+  if (ph > 1.8) structure(g, Wc, ph, tt);
+  // loud sound tears thin bands sideways
   g.setTransform(1, 0, 0, 1, 0, 0);
-  if (b > 0.2){
-    const smears = S.level > 0.22 ? 1 + Math.floor(S.level * 4) : (Math.random() < 0.04 ? 1 : 0);
-    for (let i = 0; i < smears; i++){
-      const x = Math.random() * px * 0.8, w = px * (0.05 + Math.random() * 0.2), y = Math.random() * px * 0.7;
-      g.globalAlpha = 0.85; g.drawImage(g.canvas, x, y, w, 1, x, y, w, px * (0.05 + S.level * 0.3)); g.globalAlpha = 1;
-    }
-    const tears = S.level > 0.3 ? 1 + Math.floor(S.level * 5) : 0;
-    for (let i = 0; i < tears; i++){
-      const y = Math.random() * px, h = 2 + Math.random() * px * 0.04, dx = (Math.random() - 0.5) * px * 0.08 * (0.4 + S.level);
-      g.drawImage(g.canvas, 0, y, px, h, dx, y, px, h);
-    }
+  const tears = S.level > 0.3 ? 1 + Math.floor(S.level * 4) : 0;
+  for (let i = 0; i < tears; i++){
+    const y = Math.random() * px, h = 2 + Math.random() * px * 0.03, dx = (Math.random() - 0.5) * px * 0.06 * (0.4 + S.level);
+    g.drawImage(g.canvas, 0, y, px, h, dx, y, px, h);
   }
 }
+let parts = [];
 
 /* ---------- canvas + cursor ---------- */
 const cv = $('c'), ctx = cv.getContext('2d');
