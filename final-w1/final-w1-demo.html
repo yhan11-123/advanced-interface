@@ -332,14 +332,14 @@ function field(u, v, t, st){
   return 0.5 + 0.5 * (a * 0.75 + g * 0.25);
 }
 function cells(W, st){
-  const n = Math.round(10 + eff('density', st) * 34), s = W / n, out = [];
+  const n = Math.round(24 + eff('density', st) * 66), s = W / n, out = [];
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out.push({ x:(i + 0.5) * s, y:(j + 0.5) * s, s, k:j * n + i });
   return out;
 }
 function cellStyle(c, W, t, st){
   const f = field(c.x / W, c.y / W, t, st);
-  const maxR = c.s * (0.45 + eff('reach', st) * 0.75);
-  return { r:maxR * (0.25 + 0.75 * f), w:Math.max(1, c.s * (0.05 + eff('weight', st) * 0.22)),
+  const maxR = c.s * (0.3 + eff('reach', st) * 0.45);
+  return { r:maxR * (0.25 + 0.75 * f), w:Math.max(0.75, c.s * (0.025 + eff('weight', st) * 0.11)),
     form:f > eff('thresh', st) ? (st ? st.formB : formB) : (st ? st.formA : formA), rot:(eff('rot', st) - 0.5) * Math.PI * f };
 }
 const HAND = { sum:0, n:0, peak:0 };                       // the hand is measured while the first pattern is made, not later
@@ -646,7 +646,7 @@ let parts = [];
 
 /* ---------- canvas + cursor ---------- */
 const cv = $('c'), ctx = cv.getContext('2d');
-let W = 600, dpr = 1, infl = new Float32Array(4096);
+let W = 600, dpr = 1, infl = new Float32Array(8192);
 function size(){
   W = Math.max(240, Math.ceil(Math.max(innerWidth, innerHeight)));
   dpr = Math.min(2, devicePixelRatio || 1, 2400 / W);              // keep the backing store near 2400px so the strands stay smooth
