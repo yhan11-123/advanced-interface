@@ -581,19 +581,27 @@ function structure(g, Wc, ph, tt){
     }
     g.stroke();
   }
-  // arcs at the top and bottom, in her colours and the one unexpected colour
+  // arcs at the top and bottom: bundles of hairlines, the same stuff as the strands behind, bending with the current
   if (e(7) > 0){
-    g.lineCap = 'round';
+    g.lineWidth = hair;
     for (let k = 0; k < PL.arcs.n; k++){
-      g.strokeStyle = k === 1 ? accent : pal[[0, 0, 2, 3, 4, 1][k]]; g.lineWidth = Math.max(1.5, u / (200 - k * 25)); g.globalAlpha = e(7);
+      const col = k === 1 ? accent : pal[[0, 0, 2, 3, 4, 1][k]];
       sym((a, b) => {
         const x0 = a * (0.06 + k * 0.035), bend = a * (0.05 + lv * 0.12 + k * 0.015), top = PL.arcs.top + k * 0.025;
-        g.beginPath();
-        for (let s = 0; s <= 16; s++){ const q = s / 16, x = x0 + bend * Math.sin(q * Math.PI * 0.9), y = b * (0.5 - top * q * e(7)), p = pr(x, y, 0.06 - q * 0.1); s ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
-        g.stroke();
+        for (let st = 0; st < 9; st++){                                   // nine strands per arc, slightly apart
+          const off = (st - 4) * 0.0022;
+          g.strokeStyle = col; g.globalAlpha = e(7) * (0.22 + 0.25 * (1 - Math.abs(st - 4) / 4));
+          g.beginPath();
+          for (let s = 0; s <= 24; s++){
+            const q = s / 24, x = x0 + off + bend * Math.sin(q * Math.PI * 0.9), y = b * (0.5 - top * q * e(7)) + off * 0.5, p = pr(x, y, 0.06 - q * 0.1);
+            const [vx, vy] = velAt(p[0] / u, p[1] / u), w = u * 0.004;
+            s ? g.lineTo(p[0] + vx * w, p[1] + vy * w) : g.moveTo(p[0] + vx * w, p[1] + vy * w);
+          }
+          g.stroke();
+        }
       });
     }
-    g.globalAlpha = 1; g.lineCap = 'butt';
+    g.globalAlpha = 1;
   }
   g.restore();
 }
