@@ -616,6 +616,136 @@ function structure(g, Wc, ph, tt){
   g.restore();
 }
 
+/* ---------- other minds: the visitor's pattern becomes a cloud that trades pieces with the others who came before ---------- */
+const MINDS_KEY = 'something-in-there:minds';
+function rng(seed){ let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+function grow(seed, n){                                    // a branching, bonsai-like body of points; every visitor's grows differently
+  const r = rng(seed), segs = [];
+  (function br(x, y, z, dx, dy, dz, len, depth, id){
+    for (let i = 0; i < 9; i++){
+      dx += (r() - 0.5) * 0.7; dy += (r() - 0.5) * 0.5; dz += (r() - 0.5) * 0.7; const m = Math.hypot(dx, dy, dz); dx /= m; dy /= m; dz /= m;
+      x += dx * len / 9; y += dy * len / 9; z += dz * len / 9; segs.push([x, y, z, 0.012 + depth * 0.012, id]);
+    }
+    if (depth > 0){ const k = 2 + (r() < 0.45 ? 1 : 0); for (let j = 0; j < k; j++) br(x, y, z, dx + (r() - 0.5) * 1.6, dy - r() * 0.4, dz + (r() - 0.5) * 1.6, len * (0.62 + r() * 0.2), depth - 1, id * 3 + j + 1); }
+  })(0, 0.42, 0, 0, -1, 0, 0.3, 4, 0);
+  const kind = new Map(), pts = [];
+  for (let i = 0; i < n; i++){
+    const s = segs[Math.floor(r() * segs.length)], a = r() * 6.283, b = Math.acos(2 * r() - 1), q = Math.cbrt(r()) * s[3] * (1 + r() * 1.5);
+    if (!kind.has(s[4])) kind.set(s[4], r() < 0.22 ? 1 : r() < 0.16 ? 2 : 0);    // 1: a dot-grid branch, 2: a pixel patch
+    pts.push({ x:s[0] + Math.sin(b) * Math.cos(a) * q, y:s[1] + Math.cos(b) * q, z:s[2] + Math.sin(b) * Math.sin(a) * q, k:kind.get(s[4]), c:-1, fl:0, ox:0, oy:0, d:r() * 0.6, sx:0, sy:0, px:0, py:0, a:1 });
+  }
+  return pts;
+}
+function pastMinds(){ try { return JSON.parse(localStorage.getItem(MINDS_KEY) || '[]'); } catch (e){ return []; } }
+function keepMind(st){                                     // only the pattern's numbers are kept, never an image or a sound
+  try {
+    const C = colours(st), list = pastMinds();
+    list.unshift({ h1:C.m.h, s1:C.m.s, h2:C.g.h, fa:st.formA, fb:st.formB, seed:MINDS.selfSeed, when:Date.now() });
+    localStorage.setItem(MINDS_KEY, JSON.stringify(list.slice(0, 8)));
+  } catch (e){}
+}
+const MINDS = { list:null, msgs:[], selfSeed:0, view:[0, 0, 1, 1], R:{ y:0, x:0, ox:0, oy:0 } };
+function mindCol(h, s, l, a){ return `hsla(${h.toFixed(0)} ${s.toFixed(0)}% ${l.toFixed(0)}% / ${a.toFixed(3)})`; }
+function setupMinds(Wc){
+  const st = firstSnap || snapshot(t), C = colours(st);
+  MINDS.selfSeed = Math.floor(hash(st.P.hue * 7.1, st.P.density * 3.3 + st.P.reach, st.P.freq + st.center.x) * 2 ** 31);
+  const self = { self:true, pts:grow(MINDS.selfSeed, 4200), cols:[mindCol(C.m.h, Math.max(60, C.m.s), 66, 1), mindCol(C.g.h, 55, 80, 1), accentColour()], s:0.95, x:0.5, y:0.5, yaw:0, born:0 };
+  // where the first pattern's marks were is where the cloud's points start from
+  const cs = cells(Wc);
+  for (const p of self.pts){ const c = cs[Math.floor(Math.random() * cs.length)]; p.sx = c.x; p.sy = c.y; }
+  let past = pastMinds();
+  const r = rng(MINDS.selfSeed ^ 0x9e37);
+  while (past.length < 4){ const h = r() * 360; past.push({ h1:h, s1:60 + r() * 30, h2:(h + 40 + r() * 140) % 360, seed:Math.floor(r() * 2 ** 31), stranger:true }); }
+  past = past.slice(0, 6);
+  const others = past.map((m, i) => {
+    const an = -Math.PI * 0.5 + (i + 0.5) / past.length * Math.PI * 2 + (r() - 0.5) * 0.4;
+    return { pts:grow(m.seed, 1400), cols:[mindCol(m.h1, Math.max(55, m.s1), 64, 1), mindCol(m.h2, 50, 78, 1), mindCol((m.h1 + 160) % 360, 85, 62, 1)],
+      s:0.32 + r() * 0.12, an, rad:0.36 + r() * 0.06, yaw:r() * 6, spin:(r() - 0.5) * 0.3, born:0.45 + i * 0.08 };
+  });
+  MINDS.list = [self, ...others];
+}
+function drawMind(g, o, u, ph, al){
+  const cy = Math.cos(o.yaw), sy = Math.sin(o.yaw), cx = Math.cos(o.pitch || 0), sx = Math.sin(o.pitch || 0);
+  const gs = u * 0.0055, dot = Math.max(1, u / 1400);
+  const gather = o.self ? ph : 9;
+  for (const p of o.pts){
+    const X = p.x * cy + p.z * sy; let Z = -p.x * sy + p.z * cy; const Y = p.y * cx - Z * sx; Z = p.y * sx + Z * cx;
+    const k = 1.8 / (1.8 + Z);
+    let x = (o.x + X * k * o.s) * u + p.ox, y = (o.y + Y * k * o.s) * u + p.oy;
+    if (o.self){ const m = smooth(p.d, p.d + 0.45, gather); x = lerp(p.sx, x, m); y = lerp(p.sy, y, m); }
+    p.px = x; p.py = y;
+    if (p.k === 1){ x = Math.round(x / gs) * gs; y = Math.round(y / gs) * gs; }
+    const depth = clamp(0.55 + (1 - k) * -2.5 + 0.45, 0.25, 1);
+    const fl = p.fl; p.fl *= 0.96;
+    g.globalAlpha = al * depth * (p.k === 2 ? 0.85 : 0.75) + fl * 0.5;
+    g.fillStyle = p.c >= 0 ? p.col : p.k === 2 ? o.cols[(p.x * 97 | 0) & 1] : '#f1f0ff';
+    const sz = p.k === 2 ? gs * 0.7 : p.k === 1 ? dot * 1.1 : dot * (0.9 + depth * 0.7) * (1 + fl * 2.5);
+    g.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+  }
+}
+function renderMinds(g, Wc, ph, tt){
+  const u = Wc;
+  if (!MINDS.list) setupMinds(Wc);
+  const [vx0, vy0, vx1, vy1] = MINDS.view, vcx = (vx0 + vx1) / 2, vcy = (vy0 + vy1) / 2, vw = vx1 - vx0, vh = vy1 - vy0;
+  const B = bodyPose(), self = MINDS.list[0], follow = 0.03 + hand() * 0.06;
+  // the visitor's cloud stands where they stand and turns with them
+  self.x = lerp(self.x, vcx + (B.bx - 0.5) * vw * 0.35, follow); self.y = lerp(self.y, vcy + (B.by - 0.6) * vh * 0.25, follow);
+  self.yaw = lerp(self.yaw, (B.bx - 0.5) * 2 + B.twist * 2.5 + tt * 0.12, follow * 2); self.pitch = lerp(self.pitch || 0, (B.by - 0.6) * 0.8, follow);
+  self.s = Math.min(vw, vh) * 0.95;
+  let energy = 0; for (let i = 0; i < MOVE.length; i++) energy += MOVE[i]; energy = clamp(energy / (GW * GH) * 6);
+  // faint dust, pushed by the current
+  g.fillStyle = '#cfd0ff';
+  for (let i = 0; i < 260; i++){ const a = hash(i, 1, 3), b = hash(i, 7, 2), [dx, dy] = velAt(a, b); g.globalAlpha = 0.12 + 0.25 * hash(i, 3, 9); g.fillRect((a + dx * 0.004) * u, (b + dy * 0.004) * u, 1.2, 1.2); }
+  const others = MINDS.list.slice(1);
+  for (const o of others){                                   // the others drift around the edge of the room, smaller and further away
+    o.an += 0.0007 * (1 + S.level * 3); o.yaw += o.spin * 0.01;
+    o.x = vcx + Math.cos(o.an) * vw * o.rad; o.y = vcy + Math.sin(o.an) * vh * o.rad * 0.9;
+    o.s = Math.min(vw, vh) * (0.32 + 0.05 * Math.sin(o.an * 3));
+  }
+  // threads: a hairline between the visitor and each other mind, brighter while things are passing along it
+  g.lineWidth = Math.max(0.6, u / 1800);
+  for (const o of others){
+    const al = smooth(o.born, o.born + 0.5, ph) * (0.22 + (o.busy || 0) * 0.4); o.busy = (o.busy || 0) * 0.97;
+    if (al < 0.01) continue;
+    g.globalAlpha = al; g.strokeStyle = o.cols[0]; g.beginPath();
+    const mx = (self.x + o.x) / 2 * u + (o.y - self.y) * u * 0.25, my = (self.y + o.y) / 2 * u - (o.x - self.x) * u * 0.25;
+    g.moveTo(self.x * u, self.y * u); g.quadraticCurveTo(mx, my, o.x * u, o.y * u); g.stroke();
+  }
+  // pieces travel both ways; moving and sound send more of the visitor out, and what arrives stays in its new colour
+  const exch = smooth(0.8, 1.2, ph);
+  if (exch > 0){
+    const rate = (2.5 + energy * 8 + S.level * 6) * exch;
+    for (const o of others){
+      if (ph < o.born + 0.25) continue;
+      if (Math.random() < rate * 0.05) MINDS.msgs.push({ a:self, b:o, i:Math.floor(Math.random() * self.pts.length), j:Math.floor(Math.random() * o.pts.length), q:0, sp:0.008 + Math.random() * 0.012, col:self.cols[Math.random() < 0.8 ? 0 : 2], bend:(Math.random() - 0.5) * 0.6 });
+      if (Math.random() < 0.1 * exch) MINDS.msgs.push({ a:o, b:self, i:Math.floor(Math.random() * o.pts.length), j:Math.floor(Math.random() * self.pts.length), q:0, sp:0.006 + Math.random() * 0.01, col:o.cols[Math.random() < 0.75 ? 0 : 1], bend:(Math.random() - 0.5) * 0.6 });
+    }
+    if (others.length > 1 && Math.random() < 0.04 * exch){ const a = others[Math.floor(Math.random() * others.length)], b = others[Math.floor(Math.random() * others.length)]; if (a !== b) MINDS.msgs.push({ a, b, i:Math.floor(Math.random() * a.pts.length), j:Math.floor(Math.random() * b.pts.length), q:0, sp:0.008, col:a.cols[0], bend:(Math.random() - 0.5) * 0.6 }); }
+  }
+  // the visitor's own movement shakes pieces loose into the current; they drift back
+  for (const p of self.pts){
+    if (energy > 0.15 && Math.random() < energy * 0.01){ const [dx, dy] = velAt(clamp(p.px / u), clamp(p.py / u)); p.ox += dx * u * 0.01; p.oy += dy * u * 0.01; }
+    p.ox *= 0.985; p.oy *= 0.985;
+  }
+  g.globalCompositeOperation = 'lighter';
+  for (const o of others) drawMind(g, o, u, ph, smooth(o.born, o.born + 0.5, ph) * 0.8);
+  drawMind(g, self, u, ph, 1);
+  const keep = [];
+  for (const m of MINDS.msgs){
+    m.q += m.sp * (1 + S.level * 2);
+    const p0 = m.a.pts[m.i], p1 = m.b.pts[m.j];
+    const mx = (p0.px + p1.px) / 2 + (p1.py - p0.py) * m.bend, my = (p0.py + p1.py) / 2 - (p1.px - p0.px) * m.bend;
+    const at = q => { const w = 1 - q; return [w * w * p0.px + 2 * w * q * mx + q * q * p1.px, w * w * p0.py + 2 * w * q * my + q * q * p1.py]; };
+    g.strokeStyle = m.col; g.globalAlpha = 0.4 * Math.sin(Math.PI * Math.min(1, m.q)); g.beginPath(); g.moveTo(p0.px, p0.py); g.quadraticCurveTo(mx, my, p1.px, p1.py); g.stroke();   // the path it is taking
+    g.fillStyle = m.col;
+    for (let s = 0; s < 12; s++){ const q = m.q - s * 0.01; if (q < 0 || q > 1) continue; const [x, y] = at(q); g.globalAlpha = 0.95 * (1 - s / 12); const sz = Math.max(1.6, u / 600) * (1 - s / 10); g.fillRect(x - sz / 2, y - sz / 2, sz, sz); }
+    if (m.q >= 1){ p1.c = 1; p1.col = m.col; p1.fl = 1; m.b.busy = 1; m.a.busy = 1; if (m.b !== self && m.a !== self) {} }
+    else keep.push(m);
+  }
+  MINDS.msgs = keep.length > 400 ? keep.slice(-400) : keep;
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
+
 function renderRead(g, Wc, ph, tt, scale){
   const px = g.canvas.width, C = colours();
   coarse();
@@ -623,11 +753,11 @@ function renderRead(g, Wc, ph, tt, scale){
   const a = smooth(0, 0.08, ph);   // straight into the strands, no visible crossfade
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = `hsl(${C.g.h.toFixed(0)} 30% 4%)`; g.fillRect(0, 0, px, px); g.globalCompositeOperation = 'lighter';
-  const fa = lerp(1, 0.38, smooth(1.8, 2.6, ph)), mir = smooth(1.2, 2.2, ph);
-  g.globalAlpha = fa; g.drawImage(f.c, 0, 0);
-  if (mir > 0){ g.globalAlpha = fa * mir; g.save(); g.translate(px, 0); g.scale(-1, 1); g.drawImage(f.c, 0, 0, px / 2, px, 0, 0, px / 2, px); g.restore(); }   // the current learns symmetry
+  g.globalAlpha = lerp(0.45, 0.16, smooth(0.5, 1.3, ph)); g.drawImage(f.c, 0, 0);       // the current stays, faint, as the room the minds share
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   g.setTransform(scale, 0, 0, scale, 0, 0);
+  MINDS.view = g.canvas === cv ? [clamp((Wc - innerWidth) / 2 / Wc), clamp((Wc - innerHeight) / 2 / Wc), 1 - clamp((Wc - innerWidth) / 2 / Wc), 1 - clamp((Wc - innerHeight) / 2 / Wc)] : [0, 0, 1, 1];
+  renderMinds(g, Wc, ph, tt);
   if (a < 1){                                                              // the first pattern, letting go
     g.globalAlpha = 1 - a; g.fillStyle = C.ground; g.fillRect(0, 0, Wc, Wc); g.globalAlpha = 1;
     g.fillStyle = C.mark; g.strokeStyle = C.mark;
@@ -706,7 +836,7 @@ function updateReading(dt){
   if (readT >= READ_SECS) toIdea();
 }
 function toIdea(){
-  stage = 'idea'; readSnap = snapshot(t);
+  stage = 'idea'; readSnap = snapshot(t); keepMind(firstSnap);
   readImg = document.createElement('canvas'); readImg.width = cv.width; readImg.height = cv.height; readImg.getContext('2d').drawImage(cv, 0, 0);
   $('reading').hidden = true; $('hud').hidden = true; $('idea').hidden = false;
   const ps = [...$('idea').querySelectorAll('p')];
