@@ -419,23 +419,31 @@ function updateFlow(f, Wc, ph, tt, scale){
     for (const c of cells(Wc)){ const st = cellStyle(c, Wc, tt); for (let k = 0; k < 2; k++){ const an = Math.random() * 6.283; f.ps.push({ x:(c.x + Math.cos(an) * st.r) * scale, y:(c.y + Math.sin(an) * st.r) * scale, life:20 + Math.random() * 70 }); } }
     f.seeded = true;
   }
-  while (f.ps.length < N){                                                 // new strands, a few more where something moves
+  while (f.ps.length < N){                                                 // new strands gather where the visitor is, and more where they move
     let u = Math.random(), v = Math.random();
-    if (Math.random() < 0.25){ for (let k = 0; k < 6; k++){ const a = Math.random(), b = Math.random(); if (soft(MOVE, a, b) > 0.2){ u = a; v = b; break; } } }
+    const r = Math.random();
+    if (r < 0.45){ for (let k = 0; k < 8; k++){ const a = Math.random(), b = Math.random(); if (soft(MASS, a, b) > 0.6 || soft(MOVE, a, b) > 0.2){ u = a; v = b; break; } } }
     f.ps.push({ x:u * px, y:v * px, life:25 + Math.random() * 70 });
   }
   x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(0,0,0,0.03)'; x.fillRect(0, 0, px, px);
   x.globalCompositeOperation = 'lighter';
   const C = firstSnap ? colours(firstSnap) : colours(), sp = px / 900 * (0.8 + S.level * 2.2) * (0.7 + hand() * 0.9);
-  x.lineWidth = Math.max(0.5, px / 1800); x.strokeStyle = `hsla(${C.m.h.toFixed(0)} 40% 86% / 0.13)`;   // the same hue as her marks
-  x.beginPath();
+  x.lineWidth = Math.max(0.5, px / 1800);
+  // two passes: strands on the visitor are brighter, strands where they move are brightest
+  const near = new Path2D(), far = new Path2D(), lit = new Path2D();
   const keep = [];
   for (const p of f.ps){
-    x.moveTo(p.x, p.y);
-    for (let s = 0; s < 3; s++){ const [dx, dy] = velAt(p.x / px, p.y / px); p.x += dx * sp; p.y += dy * sp; x.lineTo(p.x, p.y); }
+    const u0 = p.x / px, v0 = p.y / px, m = soft(MASS, u0, v0), mv = soft(MOVE, u0, v0);
+    const path = mv > 0.25 ? lit : m > 0.6 ? near : far;
+    path.moveTo(p.x, p.y);
+    for (let s = 0; s < 3; s++){ const [dx, dy] = velAt(p.x / px, p.y / px); p.x += dx * sp; p.y += dy * sp; path.lineTo(p.x, p.y); }
     if (--p.life > 0 && p.x > -4 && p.y > -4 && p.x < px + 4 && p.y < px + 4) keep.push(p);
   }
-  x.stroke(); f.ps = keep;
+  const hue = C.m.h.toFixed(0);
+  x.strokeStyle = `hsla(${hue} 40% 86% / 0.09)`; x.stroke(far);
+  x.strokeStyle = `hsla(${hue} 45% 88% / 0.2)`; x.stroke(near);
+  x.strokeStyle = `hsla(${hue} 60% 92% / 0.34)`; x.stroke(lit);
+  f.ps = keep;
   x.globalCompositeOperation = 'source-over';
 }
 
