@@ -810,7 +810,7 @@ $('go').addEventListener('click', () => {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
   firstSnap = snapshot(t);
   stage = 'read'; readT = 0;
-  $('controls').hidden = true; $('forms').style.visibility = 'hidden'; $('reading').hidden = false; $('hud').hidden = false;
+  $('controls').hidden = true; $('forms').style.visibility = 'hidden'; $('reading').hidden = false;   // no glyph readouts on the edges
 });
 function updateReading(dt){
   readT += dt;
