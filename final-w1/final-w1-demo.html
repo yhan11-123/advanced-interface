@@ -249,7 +249,7 @@ function colours(state){
     c.ground = { h:lerpHue(c.ground.h, r.ground.h, k), s:lerp(c.ground.s, r.ground.s, k), l:lerp(c.ground.l, r.ground.l, k) };
   }
   const css = o => `hsl(${o.h.toFixed(1)} ${o.s.toFixed(0)}% ${o.l.toFixed(1)}%)`;
-  return { mark:css(c.mark), ground:css(c.ground) };
+  return { mark:css(c.mark), ground:css(c.ground), m:c.mark, g:c.ground };
 }
 function eff(name, state){ const p = state ? state.P : P, k = state ? state.k : readK, r = state ? state.R : R; return r[name] == null ? p[name] : lerp(p[name], r[name], k); }
 
@@ -333,44 +333,171 @@ function renderSVG(st, px){
   return s + '</svg>';
 }
 
-/* ---------- the read texture: the first pattern, pulled toward the figure in the camera ---------- */
+/* ---------- the read texture ----------
+   Three movements, one after another:
+   1  the first pattern loosens into points
+   2  the points become a surface; sound ripples out across it, the visitor is only a soft swell under it
+   3  more layers join the surface: a dot matrix, a framed piece of the first pattern, lines to a vanishing point, torn colour strips
+   The visitor is never drawn as an image. Only a blurred, coarse map of where something is and where something moves. */
+const GW = 16, GH = 12, MASS = new Float32Array(GW * GH), MOVE = new Float32Array(GW * GH);
+const HIST = new Float32Array(160); let histT = 0, histI = 0;
+function coarse(){                                   // 64x48 camera -> 16x12 soft blobs, slow to change
+  for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++){
+    let m = 0, p = 0;
+    for (let y = gy * 4; y < gy * 4 + 4; y++) for (let x = gx * 4; x < gx * 4 + 4; x++){ const i = y * CW + x; m += clamp(0.5 + (lumMean - LUM[i]) * 2.4); p += PRES[i]; }
+    const k = gy * GW + gx; MASS[k] = lerp(MASS[k], m / 16, 0.06); MOVE[k] = lerp(MOVE[k], clamp(p / 16 * 1.6), 0.15);
+  }
+}
+function soft(arr, u, v){                            // bilinear, centre square crop like the canvas
+  const x = clamp(((CW - CH) / 2 / CW) * GW + u * GW * CH / CW - 0.5, 0, GW - 1.001), y = clamp(v * GH - 0.5, 0, GH - 1.001);
+  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, i = y0 * GW + x0;
+  return lerp(lerp(arr[i], arr[i + 1], fx), lerp(arr[i + GW], arr[i + GW + 1], fx), fy);
+}
+function ripple(d){ const n = HIST.length, k = Math.min(n - 1, d * n * 0.9); return HIST[(histI - Math.floor(k) + n * 2) % n]; }
 let parts = [];
 function accentColour(){ const m = baseColours(P).mark.h; const { lon, hr } = placeHour(); return `hsl(${((m + 150 + lon * 0.5 + hr * 7) % 360 + 360) % 360} 92% 60%)`; }
-function renderRead(g, Wc, k, tt, scale){
-  const px = g.canvas.width, { mark, ground } = colours(), accent = accentColour();
-  // trails: last frame, slightly zoomed and pushed by sound, then a thin veil of ground
+const hsl = (o, l, a = 1) => `hsla(${o.h.toFixed(0)} ${o.s.toFixed(0)}% ${(l ?? o.l).toFixed(0)}% / ${a})`;
+
+function height(u, v, tt){                           // the surface
+  const c = center, d = Math.hypot(u - c.x, v - c.y);
+  const pat = field(u, v, tt);                                          // the first pattern's own wave
+  const rip = ripple(d) * Math.cos(d * 60 - tt * 6) * 0.9;              // sound travels outward from the pattern's centre
+  const mass = soft(MASS, u, v), move = soft(MOVE, u, v);
+  return 0.28 * pat + rip * (0.5 + S.level) + 0.55 * mass * mass + 0.5 * move * Math.sin(u * 40 + tt * 3);
+}
+
+function renderRead(g, Wc, ph, tt, scale){
+  const px = g.canvas.width, C = colours(), accent = accentColour();
+  const a = smooth(0, 1, ph), b = smooth(1, 2, ph), c3 = smooth(2, 3, ph);   // how far each movement has come
+  // sound history for the ripples
+  histT += 1; if (histT % 2 === 0){ histI = (histI + 1) % HIST.length; HIST[histI] = S.level; }
+  coarse();
+
+  // ground: from the visitor's ground to near black
+  const dark = { h:C.g.h, s:Math.min(C.g.s, 30), l:lerp(C.g.l, 5, a) };
   g.setTransform(1, 0, 0, 1, 0, 0);
-  const z = 1.0015 + S.level * 0.012, sh = Math.sin(tt * 0.9) * S.level * px * 0.01;
-  g.globalAlpha = 0.86; g.drawImage(g.canvas, px * (1 - z) / 2 + sh, px * (1 - z) / 2, px * z, px * z);
-  g.globalAlpha = 0.2 + 0.3 * (1 - k); g.fillStyle = ground; g.fillRect(0, 0, px, px); g.globalAlpha = 1;
+  if (b > 0.01){                                     // a little memory of the last frame
+    const z = 1.002 + S.level * 0.01; g.globalAlpha = 0.55 * b;
+    g.drawImage(g.canvas, px * (1 - z) / 2, px * (1 - z) / 2, px * z, px * z);
+  }
+  g.globalAlpha = b > 0.01 ? 0.55 : 1; g.fillStyle = hsl(dark); g.fillRect(0, 0, px, px); g.globalAlpha = 1;
   g.setTransform(scale, 0, 0, scale, 0, 0);
-  for (const c of cells(Wc)){
-    const u = c.x / Wc, v = c.y / Wc, lum = camAt(LUM, u, v), pres = camAt(PRES, u, v), mot = camAt(MOT, u, v);
-    const tone = clamp(0.5 + (lumMean - lum) * 2.4);                 // darker than the room = part of the figure
-    const st = cellStyle(c, Wc, tt), maxR = c.s * (0.45 + eff('reach') * 0.75);
-    const f = field(u, v, tt);
-    let r = lerp(st.r, maxR * (0.08 + 0.95 * (0.65 * tone + 0.35 * f)), k) * (1 + pres * 0.9 * k);   // the figure, still woven with the first pattern
-    if (tone < 0.18 && k > 0.5) r *= 0.35;                            // the room thins away
-    const rot = st.rot + pres * Math.PI * k * Math.sin(tt * 2 + c.k * 0.37);
-    const form = k > 0.35 ? (tone > 0.55 ? formB : formA) : st.form;
-    const col = pres > 0.3 ? accent : mark; g.fillStyle = col; g.strokeStyle = col;
-    drawShape(g, form, c.x, c.y, r, rot, st.w * (1 + pres * 1.2 * k));
-    if (mot > 0.28 && parts.length < 700 && Math.random() < 0.35 * k)
-      parts.push({ x:c.x, y:c.y, life:1, r:c.s * 0.35, a:field(u, v, tt) * Math.PI * 4, sp:(0.6 + mot * 2.5) * c.s * 0.08 });
+
+  // 1  the first pattern, loosening into points
+  if (a < 1 || ph < 1.4){
+    const fade = 1 - smooth(0.6, 1.4, ph);
+    const col = hsl(C.m, null, fade);
+    g.fillStyle = col; g.strokeStyle = col;
+    for (const c of cells(Wc)){
+      const st = cellStyle(c, Wc, tt), u = c.x / Wc, v = c.y / Wc, h = height(u, v, tt);
+      const r = st.r * (1 - 0.85 * a), dy = -h * Wc * 0.05 * a;
+      drawShape(g, st.form, c.x, c.y + dy, r, st.rot + a * h * 2, Math.max(0.6, st.w * (1 - 0.6 * a)));
+    }
   }
-  // particles drift along the field and fade
-  g.fillStyle = accent; g.strokeStyle = accent;
-  parts = parts.filter(q => q.life > 0.02);
-  for (const q of parts){
-    q.a += (field(q.x / Wc, q.y / Wc, tt) - 0.5) * 0.4; q.x += Math.cos(q.a) * q.sp; q.y += Math.sin(q.a) * q.sp; q.life *= 0.955;
-    drawShape(g, formB, q.x, q.y, q.r * q.life, q.a, Math.max(1, q.r * 0.3 * q.life));
+
+  // 2  the surface: rows of points lifted by the height field, lit where they rise
+  if (a > 0.05){
+    const rows = 70, cols = 130, amp = Wc * 0.1 * (0.6 + 0.4 * b), dot = Math.max(1.3, Wc / 400);
+    const buckets = [[], [], [], []];
+    for (let j = 0; j < rows; j++){
+      const v = (j + 0.5) / rows; let prev = height(0, v, tt);
+      for (let i = 1; i <= cols; i++){
+        const u = i / cols, h = height(u, v, tt), slope = h - prev; prev = h;
+        if ((i + j * 7) % 3 === 0 && Math.random() > a) continue;     // points arrive gradually
+        const lit = clamp(0.15 + slope * 16 + h * 0.55);
+        buckets[Math.min(3, Math.floor(lit * 4))].push(u * Wc, v * Wc - h * amp);
+      }
+    }
+    const L = [45, 66, 84, 97], A = [0.4, 0.65, 0.9, 1];
+    buckets.forEach((pts, q) => {
+      g.fillStyle = hsl({ h:C.m.h, s:lerp(C.m.s, 18, 0.6) }, L[q], A[q] * a);
+      for (let k = 0; k < pts.length; k += 2) g.fillRect(pts[k], pts[k + 1], dot, dot);
+    });
   }
-  // sound tears the image into shifted bands
+
+  // 3  more layers join
+  if (b > 0.02){
+    const vp = { x:center.x * Wc, y:center.y * Wc };
+    // lines to a vanishing point
+    g.strokeStyle = hsl(C.m, 85, 0.22 * b); g.lineWidth = 0.6;
+    g.beginPath();
+    const nl = 28, spin = tt * 0.05 + mouse.global * 0.002;
+    for (let i = 0; i < nl; i++){
+      const an = spin + i / nl * Math.PI * 2, R2 = Wc * 1.5 * b;
+      g.moveTo(vp.x + Math.cos(an) * Wc * 0.06, vp.y + Math.sin(an) * Wc * 0.06); g.lineTo(vp.x + Math.cos(an) * R2, vp.y + Math.sin(an) * R2);
+    }
+    g.stroke();
+
+    // a dot matrix block: coarse, blocky, it knows where something moves but not what it is
+    const dm = smooth(1.2, 2.2, ph);
+    if (dm > 0){
+      const side = vp.x > Wc / 2 ? 0 : 1, x0 = side ? Wc * 0.6 : Wc * 0.04, w = Wc * 0.36 * dm, y0 = Wc * 0.08, hgt = Wc * 0.62, s = Math.max(4, Wc / 90);
+      g.fillStyle = hsl(C.m, 88, 0.9);
+      for (let y = y0; y < y0 + hgt; y += s) for (let x = x0; x < x0 + w; x += s){
+        const u = x / Wc, v = y / Wc, q = Math.floor(u * 10) / 10, r = Math.floor(v * 8) / 8;      // blocky sampling
+        const on = soft(MOVE, q, r) * 1.6 + soft(MASS, q, r) * 0.5 + ripple(Math.hypot(u - center.x, v - center.y)) * 0.8;
+        if (on > 0.5 + 0.25 * Math.sin((x + y) * 0.07 + tt)) g.fillRect(x, y, s * 0.42, s * 0.42);
+      }
+      g.strokeStyle = hsl(C.m, 85, 0.5 * dm); g.lineWidth = 0.75; g.strokeRect(x0 - 3, y0 - 3, w + 6, hgt + 6);
+    }
+
+    // a framed piece of the first pattern, in the visitor's own colours, drifting
+    const fp = smooth(1.6, 2.6, ph);
+    if (fp > 0 && firstSnap){
+      const fw = Wc * 0.3, fx = (vp.x > Wc / 2 ? Wc * 0.62 : Wc * 0.08), fy = Wc * 0.52 - fw * 0.5 * (1 - fp);
+      const fc = colours(firstSnap);
+      g.save(); g.beginPath(); g.rect(fx, fy, fw, fw * fp); g.clip();
+      g.fillStyle = fc.ground; g.fillRect(fx, fy, fw, fw);
+      g.fillStyle = fc.mark; g.strokeStyle = fc.mark;
+      const off = (tt * 6) % (Wc / 8);
+      for (const c of cells(Wc * 0.9, firstSnap)){
+        if (c.x < 0 || c.x > fw * 1.3 || c.y > fw * 1.3) continue;
+        const st = cellStyle(c, Wc * 0.9, tt, firstSnap), mv = soft(MOVE, (fx + c.x) / Wc, (fy + c.y) / Wc);
+        drawShape(g, st.form, fx + c.x - off * 0.3, fy + c.y - off, st.r * 0.6 * (1 + mv), st.rot + mv * 3, st.w * 0.6);
+      }
+      g.restore();
+      g.strokeStyle = hsl(C.m, 90, 0.8 * fp); g.lineWidth = 0.75; g.strokeRect(fx - 4, fy - 4, fw + 8, fw * fp + 8);
+      // tick marks
+      g.beginPath(); for (let i = 0; i <= 8; i++){ const x = fx + fw * i / 8; g.moveTo(x, fy - 10); g.lineTo(x, fy - (i % 4 ? 7 : 4)); } g.stroke();
+    }
+
+    // particles where something moves, in an unexpected colour
+    g.fillStyle = accent; g.strokeStyle = accent;
+    if (parts.length < 500) for (let n = 0; n < 6; n++){
+      const u = Math.random(), v = Math.random(), mv = soft(MOVE, u, v);
+      if (mv > 0.25) parts.push({ x:u * Wc, y:v * Wc, life:1, r:Wc / 120, a:field(u, v, tt) * Math.PI * 4, sp:(0.5 + mv * 2) * Wc / 600 });
+    }
+    parts = parts.filter(q => q.life > 0.03);
+    for (const q of parts){
+      q.a += (field(q.x / Wc, q.y / Wc, tt) - 0.5) * 0.4; q.x += Math.cos(q.a) * q.sp; q.y += Math.sin(q.a) * q.sp; q.life *= 0.965;
+      drawShape(g, formB, q.x, q.y, q.r * (0.4 + q.life), q.a, Math.max(0.8, q.r * 0.25));
+    }
+
+    // torn colour strips along the bottom, louder = taller and more of them
+    const gs = smooth(1.8, 2.8, ph);
+    if (gs > 0){
+      const pal = [hsl(C.m, 60), accent, hsl(C.g, 85), hsl({ h:(C.m.h + 40) % 360, s:80 }, 55), hsl(dark, 2)];
+      const base = Wc * (0.9 + 0.02 * Math.sin(tt)), hmax = Wc * (0.06 + S.level * 0.25) * gs, sw = Math.max(2, Wc / 220);
+      for (let x = 0; x < Wc; x += sw){
+        const n = Math.sin(x * 0.13 + Math.floor(tt * 3) * 1.7) * Math.sin(x * 0.021 - tt * 0.6), hh = hmax * (0.3 + 0.7 * Math.abs(n));
+        g.fillStyle = pal[Math.floor(Math.abs(n * 97 + x * 0.01)) % pal.length]; g.fillRect(x, base - hh, sw, hh);
+      }
+    }
+  }
+
+  // sound tears: a row of pixels smeared downward (pixel sort feel), and shifted bands
   g.setTransform(1, 0, 0, 1, 0, 0);
-  const tears = S.level > 0.28 ? 1 + Math.floor(S.level * 6) : (Math.random() < 0.03 * k ? 1 : 0);
-  for (let i = 0; i < tears; i++){
-    const y = Math.random() * px, h = 2 + Math.random() * px * 0.05, dx = (Math.random() - 0.5) * px * 0.09 * (0.4 + S.level);
-    g.drawImage(g.canvas, 0, y, px, h, dx, y, px, h);
+  if (b > 0.2){
+    const smears = S.level > 0.22 ? 1 + Math.floor(S.level * 4) : (Math.random() < 0.04 ? 1 : 0);
+    for (let i = 0; i < smears; i++){
+      const x = Math.random() * px * 0.8, w = px * (0.05 + Math.random() * 0.2), y = Math.random() * px * 0.7;
+      g.globalAlpha = 0.85; g.drawImage(g.canvas, x, y, w, 1, x, y, w, px * (0.05 + S.level * 0.3)); g.globalAlpha = 1;
+    }
+    const tears = S.level > 0.3 ? 1 + Math.floor(S.level * 5) : 0;
+    for (let i = 0; i < tears; i++){
+      const y = Math.random() * px, h = 2 + Math.random() * px * 0.04, dx = (Math.random() - 0.5) * px * 0.08 * (0.4 + S.level);
+      g.drawImage(g.canvas, 0, y, px, h, dx, y, px, h);
+    }
   }
 }
 
@@ -393,7 +520,8 @@ addEventListener('pointermove', e => { if (mouse.gx != null) mouse.global = lerp
 
 /* ---------- stages ---------- */
 let stage = 'entry', t = 0, last = performance.now(), readT = 0, firstSnap = null, readSnap = null, readImg = null;
-const READ_SECS = 30;
+const READ_SECS = 32;
+function readPhase(){ return readT < 7 ? readT / 7 : readT < 15 ? 1 + (readT - 7) / 8 : Math.min(3, 2 + (readT - 15) / 8); }   // loosen, surface, layers
 const GLYPHS = '◌◍◎●○◐◑◒◓◔◕⊕⊗⊘⊙⊚⊛⊜⊝⋄⋆⌖⌗⍟⍣⍤⍥⍨⍩⏀⏁⏂⏃⏄⏅⏆⏇⏈⏉';
 function glyphs(seed, n){ let s = ''; for (let i = 0; i < n; i++){ const v = Math.abs(Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453) % 1; s += GLYPHS[Math.floor(v * GLYPHS.length)]; } return s; }
 
@@ -483,7 +611,7 @@ $('saver').addEventListener('click', () => { saverOn = false; $('saver').hidden 
 let saverT = 0;
 function drawSaver(dt){                                         // it keeps reading whoever is in front of it
   saverT += dt * (0.2 + S.level); sense(saverT); readCam(saverT);
-  renderRead(svx, sv.width, 1, (readSnap ? readSnap.t : 0) + saverT, 1);
+  renderRead(svx, sv.width, 3, (readSnap ? readSnap.t : 0) + saverT, 1);
 }
 
 /* ---------- loop ---------- */
@@ -499,7 +627,7 @@ function frame(now){
   if (stage === 'read') updateReading(dt);
   if (stage === 'read' || stage === 'idea'){
     if (stage === 'read') readCam(t);
-    renderRead(ctx, W, stage === 'idea' ? 1 : readK / 0.8, t, dpr);
+    renderRead(ctx, W, stage === 'idea' ? 3 : readPhase(), t, dpr);
     requestAnimationFrame(frame); return;
   }
 
