@@ -401,8 +401,8 @@ function updateFlow(f, Wc, ph, tt, scale){
   }
   x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(0,0,0,0.03)'; x.fillRect(0, 0, px, px);
   x.globalCompositeOperation = 'lighter';
-  const C = colours(), sp = px / 900 * (0.8 + S.level * 2.2);
-  x.lineWidth = Math.max(0.5, px / 1800); x.strokeStyle = `hsla(${C.m.h.toFixed(0)} 8% 92% / 0.16)`;
+  const C = firstSnap ? colours(firstSnap) : colours(), sp = px / 900 * (0.8 + S.level * 2.2);
+  x.lineWidth = Math.max(0.5, px / 1800); x.strokeStyle = `hsla(${C.m.h.toFixed(0)} 40% 86% / 0.13)`;   // the same hue as her marks
   x.beginPath();
   const keep = [];
   for (const p of f.ps){
@@ -414,107 +414,129 @@ function updateFlow(f, Wc, ph, tt, scale){
   x.globalCompositeOperation = 'source-over';
 }
 
-/* the structure */
-function readPalette(C, accent){
-  const base = [C.m.h, (C.m.h + 200) % 360, S.clothes ? S.clothes.h : C.m.h + 60, S.back ? S.back.h : C.g.h];
-  return [accent, ...base.map((h, i) => `hsl(${h.toFixed(0)} 92% ${50 + (i % 2) * 8}%)`), 'hsl(52 98% 56%)', 'hsl(330 95% 55%)'];
-}
-function hatch(g, x, y, w, h, h0, h1, step, alpha){            // a panel of fine vertical lines, hue drifting across it
-  g.globalAlpha = alpha; g.lineWidth = Math.max(0.8, step * 0.38);
-  for (let i = 0, n = Math.max(1, Math.floor(w / step)); i < n; i++){
-    g.strokeStyle = `hsl(${lerpHue(h0, h1, i / n).toFixed(0)} 92% 56%)`; g.beginPath(); g.moveTo(x + i * step, y); g.lineTo(x + i * step, y + h); g.stroke();
-  }
-  g.globalAlpha = 1;
+/* the structure: built from the first pattern's own forms, line weight and colours, standing in 3D space.
+   It turns toward wherever the visitor moves (camera), and a little with the hand. */
+const R3 = { y:0, x:0 };
+function motionTurn(){
+  let sw = 0, sx = 0, sy = 0;
+  for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++){ const w = MOVE[gy * GW + gx]; sw += w; sx += w * (gx + 0.5) / GW; sy += w * (gy + 0.5) / GH; }
+  const mag = sw / (GW * GH);
+  let ty = 0, tx = 0;
+  if (sw > 0.05){ ty = (sx / sw - 0.5) * 2.6 * Math.min(1, mag * 6); tx = (sy / sw - 0.5) * 1.2 * Math.min(1, mag * 6); }
+  if (mouse.inside){ ty += (mouse.x / W - 0.5) * 0.7; tx += (mouse.y / W - 0.5) * 0.4; }
+  return [ty + Math.sin(t * 0.21) * 0.12, tx + Math.sin(t * 0.17) * 0.06];
 }
 function structure(g, Wc, ph, tt){
-  const C = colours(), accent = accentColour(), pal = readPalette(C, accent), c = Wc / 2, u = Wc;
-  const e = i => smooth(1.8 + i * 0.13, 2.35 + i * 0.13, ph);            // each layer arrives in turn
-  const left = soft(MASS, 0.3, 0.5), right = soft(MASS, 0.7, 0.5), mv = soft(MOVE, 0.5, 0.5) + soft(MOVE, 0.3, 0.4) + soft(MOVE, 0.7, 0.4);
-  const lv = S.level, turn = Math.min(mouse.global, 60) / 60;
-  const mirror4 = fn => { for (const sx of [1, -1]) for (const sy of [1, -1]) fn(sx, sy); };
+  const C = firstSnap ? colours(firstSnap) : colours(), accent = accentColour(), c = Wc / 2, u = Wc;
+  const [ty, tx] = motionTurn(); R3.y = lerp(R3.y, ty, 0.05); R3.x = lerp(R3.x, tx, 0.05);
+  const cy = Math.cos(R3.y), sy = Math.sin(R3.y), cx = Math.cos(R3.x), sx = Math.sin(R3.x);
+  const pr = (x, y, z) => { const X = x * cy + z * sy; let Z = -x * sy + z * cy; const Y = y * cx - Z * sx; Z = y * sx + Z * cx; const k = 1.7 / (1.7 + Z); return [c + X * k * u, c + Y * k * u, k]; };
+  // colours: only the first pattern's two colours in a few lightnesses, white, and one unexpected accent used sparingly
+  const m = C.m, gr = C.g;
+  const tone = l => `hsl(${m.h.toFixed(0)} ${Math.max(55, m.s).toFixed(0)}% ${l}%)`, gtone = l => `hsl(${gr.h.toFixed(0)} ${Math.max(35, gr.s).toFixed(0)}% ${l}%)`;
+  const pal = [tone(48), tone(62), tone(76), gtone(70), gtone(84), 'hsl(0 0% 94%)'];
+  const e = i => smooth(1.8 + i * 0.13, 2.35 + i * 0.13, ph);
+  const lv = S.level, mv = soft(MOVE, 0.5, 0.5) + soft(MOVE, 0.3, 0.4) + soft(MOVE, 0.7, 0.4);
+  const left = soft(MASS, 0.3, 0.5), right = soft(MASS, 0.7, 0.5);
+  const wgt = Math.max(0.7, u / 900 * (1 + eff('weight') * 2.5));                 // her line weight
+  const fA = firstSnap ? firstSnap.formA : formA, fB = firstSnap ? firstSnap.formB : formB;
+  const sym = fn => { for (const a of [1, -1]) for (const b of [1, -1]) fn(a, b); };
+  const line = (a, b) => { const p = pr(...a), q = pr(...b); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); };
+  g.save();
 
-  // lines out to the corners
+  // back: dotted frame and rows, far behind
+  if (e(1) > 0){
+    g.fillStyle = `rgba(255,255,255,${0.6 * e(1)})`; const z = 0.22, d = 0.008;
+    for (let x = -0.32; x <= 0.32; x += d) for (const y of [-0.2, 0.2]){ const p = pr(x, y, z); g.fillRect(p[0], p[1], 1.3 * p[2], 1.3 * p[2]); }
+    for (let y = -0.2; y <= 0.2; y += d) for (const x of [-0.32, 0.32]){ const p = pr(x, y, z); g.fillRect(p[0], p[1], 1.3 * p[2], 1.3 * p[2]); }
+    g.fillStyle = `rgba(255,255,255,${0.25 * e(1)})`;
+    for (let r = -4; r <= 4; r++) for (let x = -0.46; x < 0.46; x += 0.013){ const p = pr(x, r * 0.04, z); g.fillRect(p[0], p[1], p[2], p[2]); }
+  }
+  // lines out to the corners, running back in depth
   if (e(0) > 0){
-    g.strokeStyle = `rgba(255,255,255,${0.45 * e(0)})`; g.lineWidth = 0.7; g.beginPath();
-    mirror4((sx, sy) => { for (let k = 0; k < 3; k++){ const x0 = c + sx * u * (0.2 + k * 0.03), y0 = c + sy * u * 0.14; g.moveTo(x0, y0); g.lineTo(x0 + sx * u * 0.4 * e(0), y0 + sy * u * (0.36 + k * 0.05) * e(0)); } });
+    g.strokeStyle = `rgba(255,255,255,${0.4 * e(0)})`; g.lineWidth = 0.7; g.beginPath();
+    sym((a, b) => { for (let k = 0; k < 3; k++) line([a * (0.2 + k * 0.03), b * 0.14, 0], [a * (0.2 + k * 0.03 + 0.42 * e(0)), b * (0.14 + 0.4 * e(0)), 0.5 * e(0)]); });
     g.stroke();
   }
-  // dotted frame with dotted rows running through it
-  if (e(1) > 0){
-    const fw = u * 0.6, fh = u * 0.38, x0 = c - fw / 2, y0 = c - fh / 2, d = Math.max(3, u / 130);
-    g.fillStyle = `rgba(255,255,255,${0.75 * e(1)})`;
-    for (let x = x0; x <= x0 + fw; x += d){ g.fillRect(x, y0, 1.2, 1.2); g.fillRect(x, y0 + fh, 1.2, 1.2); }
-    for (let y = y0; y <= y0 + fh; y += d){ g.fillRect(x0, y, 1.2, 1.2); g.fillRect(x0 + fw, y, 1.2, 1.2); }
-    g.fillStyle = `rgba(255,255,255,${0.3 * e(1)})`;
-    for (let r = 0; r < 9; r++){ const y = c + (r - 4) * u * 0.038; for (let x = c - u * 0.46; x < c + u * 0.46; x += d * 1.6) g.fillRect(x, y, 1, 1); }
-  }
-  // hatched panels, mirrored; their widths follow where the visitor's mass sits, left and right
+  // panels of lines at several depths, in her colours, with her line weight; each line bends with the current
   if (e(2) > 0){
     const k = e(2);
     const panels = [
-      { x:0.02, y:-0.2, w:0.08 + left * 0.12, h:0.4, h0:pal[1], hh:[C.m.h, C.m.h + 90] },
-      { x:0.11, y:-0.12, w:0.06 + right * 0.1, h:0.24, hh:[C.m.h + 160, C.m.h + 260] },
-      { x:0.0, y:-0.27, w:0.1, h:0.09, hh:[(S.clothes ? S.clothes.h : 30), 50] },
-      { x:0.18, y:-0.05, w:0.05, h:0.1 + lv * 0.2, hh:[180, 300] },
+      { x:0.02, y:-0.2, w:0.08 + left * 0.12, h:0.4, z:0.08, c:[0, 1] },
+      { x:0.11, y:-0.12, w:0.06 + right * 0.1, h:0.24, z:0.0, c:[3, 4] },
+      { x:0.0, y:-0.27, w:0.1, h:0.09, z:0.04, c:[1, 2] },
+      { x:0.19, y:-0.05, w:0.05, h:0.1 + lv * 0.2, z:-0.06, c:[2, 5] },
     ];
-    for (const p of panels) mirror4((sx, sy) => {
-      const w = p.w * u * k, h = p.h * u, x = sx > 0 ? c + p.x * u : c - p.x * u - w, y = sy > 0 ? c + p.y * u : c - p.y * u - h;
-      if (sy < 0 && p.y < 0 && p.y + p.h > 0) return;                     // panels that cross the middle are drawn once per side
-      hatch(g, x, y, w, h, p.hh[0], p.hh[1], Math.max(3, u / 170), 0.95);
+    g.lineWidth = wgt;
+    for (const p of panels) sym((a, b) => {
+      if (b < 0 && p.y < 0 && p.y + p.h > 0) return;
+      const w = p.w * k, step = 0.007, n = Math.max(1, Math.floor(w / step));
+      const y0 = b > 0 ? p.y : -p.y - p.h, y1 = y0 + p.h;
+      for (let i = 0; i < n; i++){
+        const x = a > 0 ? p.x + i * step : -p.x - i * step;
+        g.strokeStyle = pal[p.c[i % 2]]; g.globalAlpha = 0.85;
+        const A = pr(x, y0, p.z), B = pr(x, y1, p.z), M = pr(x, (y0 + y1) / 2, p.z), [vx] = velAt((M[0]) / u, M[1] / u);
+        g.beginPath(); g.moveTo(A[0], A[1]); g.quadraticCurveTo(M[0] + vx * u * 0.006, M[1], B[0], B[1]); g.stroke();
+      }
     });
-  }
-  // the column of pixel static, symmetric left to right
-  if (e(3) > 0){
-    const q = Math.max(3, Math.round(u / 160)), half = Math.round(u * (0.035 + lv * 0.04 + mv * 0.015) * e(3) / q), step = Math.floor(tt * 8 * (0.5 + lv * 3));
-    const rows = Math.ceil(u / q);
-    for (let j = 0; j < rows; j++) for (let i = 0; i < half; i++){
-      const h = hash(i, j, step); if (h < 0.08) continue;
-      g.fillStyle = pal[Math.floor(h * 97) % pal.length]; g.globalAlpha = 0.55 + 0.45 * hash(j, i, 1);
-      g.fillRect(c + i * q, j * q, q - 0.5, q - 0.5); g.fillRect(c - (i + 1) * q, j * q, q - 0.5, q - 0.5);
-    }
     g.globalAlpha = 1;
   }
-  // dot blocks above and below the middle; dots switch on where something moves
+  // the spine: her two forms stacked in a column, flickering with sound
+  if (e(3) > 0){
+    const q = 0.016, half = Math.max(1, Math.round((0.03 + lv * 0.035 + mv * 0.012) * e(3) / q)), step = Math.floor(tt * 8 * (0.5 + lv * 3));
+    for (let j = 0; j * q < 1; j++) for (let i = 0; i < half; i++) for (const a of [1, -1]){
+      const h = hash(i, j, step); if (h < 0.12) continue;
+      const p = pr(a * (i + 0.5) * q, j * q - 0.5 + q / 2, -0.02);
+      const col = h > 0.97 ? accent : pal[Math.floor(h * 97) % 5]; g.fillStyle = col; g.strokeStyle = col;
+      drawShape(g, h > 0.5 ? fA : fB, p[0], p[1], q * u * 0.42 * p[2], tt * 0.3 + h, wgt * p[2]);
+    }
+  }
+  // blocks of her second form above and below the middle, switching on where something moves
   if (e(4) > 0){
-    const bw = u * 0.13, bh = u * 0.11, d = Math.max(3, u / 140), yel = pal[pal.length - 1];
-    g.fillStyle = yel;
-    for (const sy of [-1, 1]){
-      const y0 = sy < 0 ? c - u * 0.25 : c + u * 0.14, x0 = c - u * 0.005;
-      for (let y = y0; y < y0 + bh * e(4); y += d) for (let x = x0; x < x0 + bw; x += d){
-        const on = hash(Math.floor(x / d), Math.floor(y / d), Math.floor(tt * 3)) < 0.45 + mv * 0.6; if (on) g.fillRect(x, y, d * 0.55, d * 0.55);
+    const d = 0.011;
+    for (const b of [-1, 1]){
+      const y0 = b < 0 ? -0.25 : 0.14, z = -0.08;
+      for (let y = y0; y < y0 + 0.11 * e(4); y += d) for (let x = 0; x < 0.13; x += d){
+        if (hash(Math.round(x / d), Math.round(y / d), Math.floor(tt * 3)) > 0.45 + mv * 0.6) continue;
+        const p = pr(x - 0.005, y, z); g.fillStyle = pal[2]; g.strokeStyle = pal[2];
+        drawShape(g, fB, p[0], p[1], d * u * 0.32 * p[2], 0, wgt * 0.8 * p[2]);
       }
     }
   }
-  // the dark square with a diagonal grid of dots
+  // the core: a small lattice of her pattern, floating in front, the shapes taking size from her field
   if (e(5) > 0){
-    const s = u * 0.16 * e(5), x0 = c - u * 0.17, y0 = c - s / 2;
-    g.fillStyle = '#000'; g.fillRect(x0, y0, s, s);
-    g.save(); g.beginPath(); g.rect(x0, y0, s, s); g.clip(); g.translate(x0 + s / 2, y0 + s / 2); g.rotate(Math.PI / 4 + turn * 0.4);
-    g.fillStyle = 'rgba(255,255,255,0.8)'; const d = Math.max(4, u / 90);
-    for (let y = -s; y < s; y += d) for (let x = -s; x < s; x += d) g.fillRect(x, y, 1.3, 1.3);
-    g.restore();
+    const n = 5, s = 0.028, z = -0.16;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++){
+      const x = (i - (n - 1) / 2) * s - 0.11, y = (j - (n - 1) / 2) * s, f = field(0.5 + x, 0.5 + y, tt), p = pr(x, y, z);
+      const col = f > 0.5 ? pal[5] : pal[1]; g.fillStyle = col; g.strokeStyle = col;
+      drawShape(g, f > eff('thresh') ? fB : fA, p[0], p[1], s * u * (0.2 + 0.3 * f) * p[2] * e(5), (eff('rot') - 0.5) * Math.PI * f, wgt * 1.2 * p[2]);
+    }
   }
-  // fans of fine lines, mirrored; they open with the hand's speed and the sound
+  // fans of fine lines from the middle, opening with the hand and the sound
   if (e(6) > 0){
-    g.strokeStyle = `rgba(235,240,255,${0.7 * e(6)})`; g.lineWidth = 0.6; g.beginPath();
-    for (const sy of [-1, 1]) for (const sx of [-1, 1]){
-      const ox = c + sx * u * 0.02, oy = c + sy * u * 0.16, spread = 0.5 + turn * 0.8 + lv * 0.8, L = u * (0.1 + lv * 0.08) * e(6);
-      for (let k = 0; k < 34; k++){ const a = (sx > 0 ? 0 : Math.PI) + sy * (-0.15 + spread * k / 34) * (sx > 0 ? -1 : 1); g.moveTo(ox, oy); g.lineTo(ox + Math.cos(a) * L, oy + Math.sin(a) * L * 0.7); }
+    g.strokeStyle = `rgba(240,240,255,${0.6 * e(6)})`; g.lineWidth = 0.6; g.beginPath();
+    const turn = Math.min(mouse.global, 60) / 60, spread = 0.5 + turn * 0.8 + lv * 0.8, L = (0.1 + lv * 0.08) * e(6);
+    for (const b of [-1, 1]) for (const a of [-1, 1]) for (let k = 0; k < 34; k++){
+      const an = (a > 0 ? 0 : Math.PI) + b * (-0.15 + spread * k / 34) * (a > 0 ? -1 : 1);
+      line([a * 0.02, b * 0.16, -0.05], [a * 0.02 + Math.cos(an) * L, b * 0.16 + Math.sin(an) * L * 0.7, -0.05 - L * 0.4]);
     }
     g.stroke();
   }
-  // neon arcs at the top and bottom, mirrored
+  // arcs at the top and bottom, in her colours and the one unexpected colour
   if (e(7) > 0){
     g.lineCap = 'round';
     for (let k = 0; k < 4; k++){
-      g.strokeStyle = pal[(k + 1) % pal.length]; g.lineWidth = Math.max(1.5, u / (200 - k * 25)); g.globalAlpha = e(7);
-      mirror4((sx, sy) => {
-        const x0 = c + sx * u * (0.06 + k * 0.035), y0 = c + sy * u * 0.5, bend = (0.05 + lv * 0.12 + k * 0.015) * u;
-        g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + sx * bend, y0 - sy * u * 0.12, x0 + sx * bend * 0.4, y0 - sy * u * (0.2 + k * 0.025) * e(7)); g.stroke();
+      g.strokeStyle = k === 1 ? accent : pal[[0, 0, 2, 3][k]]; g.lineWidth = Math.max(1.5, u / (200 - k * 25)); g.globalAlpha = e(7);
+      sym((a, b) => {
+        const x0 = a * (0.06 + k * 0.035), bend = a * (0.05 + lv * 0.12 + k * 0.015), top = 0.2 + k * 0.025;
+        g.beginPath();
+        for (let s = 0; s <= 16; s++){ const q = s / 16, x = x0 + bend * Math.sin(q * Math.PI * 0.9), y = b * (0.5 - top * q * e(7)), p = pr(x, y, 0.06 - q * 0.1); s ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+        g.stroke();
       });
     }
     g.globalAlpha = 1; g.lineCap = 'butt';
   }
+  g.restore();
 }
 
 function renderRead(g, Wc, ph, tt, scale){
@@ -523,11 +545,11 @@ function renderRead(g, Wc, ph, tt, scale){
   const f = flowFor(g); updateFlow(f, Wc, ph, tt, scale);
   const a = smooth(0, 1.2, ph);
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = '#000'; g.fillRect(0, 0, px, px);
-  const fa = lerp(1, 0.6, smooth(1.8, 2.6, ph)), mir = smooth(1.2, 2.2, ph);
+  g.fillStyle = `hsl(${C.g.h.toFixed(0)} 30% 4%)`; g.fillRect(0, 0, px, px); g.globalCompositeOperation = 'lighter';
+  const fa = lerp(1, 0.38, smooth(1.8, 2.6, ph)), mir = smooth(1.2, 2.2, ph);
   g.globalAlpha = fa; g.drawImage(f.c, 0, 0);
   if (mir > 0){ g.globalAlpha = fa * mir; g.save(); g.translate(px, 0); g.scale(-1, 1); g.drawImage(f.c, 0, 0, px / 2, px, 0, 0, px / 2, px); g.restore(); }   // the current learns symmetry
-  g.globalAlpha = 1;
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   g.setTransform(scale, 0, 0, scale, 0, 0);
   if (a < 1){                                                              // the first pattern, letting go
     g.globalAlpha = 1 - a; g.fillStyle = C.ground; g.fillRect(0, 0, Wc, Wc); g.globalAlpha = 1;
