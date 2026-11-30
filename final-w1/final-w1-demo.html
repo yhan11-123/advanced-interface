@@ -92,6 +92,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 <!-- 0b · refused -->
 <section class="layer" id="refused" hidden>
   <p class="line">It cannot read you yet.</p>
+  <p class="small" id="whyNot"></p>
   <p class="small">Allow the camera and microphone to continue. If no prompt appears, open the site settings from the lock icon in the address bar and allow both, then try again.</p>
   <button class="btn" id="retry">Try again</button>
   <button class="btn ghost" id="demo" hidden>Continue with simulated senses</button>
@@ -158,16 +159,38 @@ function startTone(){
     // no sound output: the audio context is only used to read the microphone
   } catch (e) {}
 }
+let senseError = '';
 async function askSenses(){
   startTone();
+  senseError = '';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ senseError = 'This page has no access to a camera here. Open it on its own page over https.'; return false; }
+  let stream = null, err = null;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video:{ width:{ ideal:320 }, height:{ ideal:240 } }, audio:true }); }
+  catch (e){ err = e;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video:true }); }          // camera alone if the microphone is the problem
+    catch (e2){ err = e2; }
+  }
+  if (!stream || !stream.getVideoTracks().length){
+    const n = err && err.name;
+    senseError = n === 'NotAllowedError' || n === 'SecurityError' ? 'The camera is blocked for this site. Allow it from the icon in the address bar, then try again.'
+      : n === 'NotReadableError' || n === 'AbortError' ? 'The camera is busy in another app (Zoom, FaceTime, Photo Booth...). Close it, then try again.'
+      : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'No camera was found.'
+      : 'The camera could not start' + (n ? ' (' + n + ')' : '') + '.';
+    return false;
+  }
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video:{ width:160, height:120 }, audio:true });
-    S.video = document.createElement('video'); S.video.muted = true; S.video.playsInline = true; S.video.srcObject = stream; await S.video.play();
-    const src = audioCtx.createMediaStreamSource(stream); S.analyser = audioCtx.createAnalyser(); S.analyser.fftSize = 1024; src.connect(S.analyser);
-    S.buf = new Float32Array(S.analyser.fftSize); S.live = true;
-    navigator.geolocation?.getCurrentPosition(p => { S.lat = p.coords.latitude; S.lon = p.coords.longitude; }, () => {}, { timeout:8000 });
-    return true;
-  } catch (e) { return false; }
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute('playsinline', '');
+    v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';   // kept in the page so the browser keeps it running; never shown
+    document.body.appendChild(v); v.srcObject = stream; await v.play().catch(() => {});
+    S.video = v; S.live = true;
+    if (stream.getAudioTracks().length && audioCtx){
+      await audioCtx.resume?.().catch(() => {});
+      const src = audioCtx.createMediaStreamSource(stream); S.analyser = audioCtx.createAnalyser(); S.analyser.fftSize = 1024; src.connect(S.analyser);
+      S.buf = new Float32Array(S.analyser.fftSize);
+    }
+  } catch (e){ senseError = 'The camera started but could not be read (' + e.name + ').'; return false; }
+  navigator.geolocation?.getCurrentPosition(p => { S.lat = p.coords.latitude; S.lon = p.coords.longitude; }, () => {}, { timeout:8000 });
+  return true;
 }
 const sc = document.createElement('canvas'); sc.width = 32; sc.height = 24; const sx = sc.getContext('2d', { willReadFrequently:true });
 function rgb2hsl(r, g, b){ r/=255; g/=255; b/=255; const mx = Math.max(r,g,b), mn = Math.min(r,g,b); let h = 0, s = 0; const l = (mx + mn) / 2;
@@ -177,8 +200,7 @@ function avg(data, x0, y0, x1, y1){ let r = 0, g = 0, b = 0, n = 0; for (let y =
 let senseT = 0;
 function sense(t){
   if (S.live){
-    S.analyser.getFloatTimeDomainData(S.buf); let sum = 0; for (const v of S.buf) sum += v * v;
-    S.level = lerp(S.level, clamp(Math.sqrt(sum / S.buf.length) * 8), 0.2);
+    if (S.analyser){ S.analyser.getFloatTimeDomainData(S.buf); let sum = 0; for (const v of S.buf) sum += v * v; S.level = lerp(S.level, clamp(Math.sqrt(sum / S.buf.length) * 8), 0.2); }
     if (t - senseT > 0.25 && S.video.readyState >= 2){
       senseT = t; sx.drawImage(S.video, 0, 0, 32, 24); const d = sx.getImageData(0, 0, 32, 24).data;
       const all = avg(d, 0, 0, 32, 24); S.bright = (all[0] + all[1] + all[2]) / 765;
@@ -630,9 +652,9 @@ function glyphs(seed, n){ let s = ''; for (let i = 0; i < n; i++){ const v = Mat
 
 $('start').addEventListener('click', async () => {
   const ok = await askSenses();
-  if (ok) enterShape(); else { $('entry').hidden = true; $('refused').hidden = false; $('demo').hidden = false; }
+  if (ok) enterShape(); else { $('entry').hidden = true; $('refused').hidden = false; $('demo').hidden = false; $('whyNot').textContent = senseError; }
 });
-$('retry').addEventListener('click', async () => { const ok = await askSenses(); if (ok) enterShape(); });
+$('retry').addEventListener('click', async () => { const ok = await askSenses(); if (ok) enterShape(); else $('whyNot').textContent = senseError; });
 $('demo').addEventListener('click', enterShape);
 function enterShape(){ $('entry').hidden = true; $('refused').hidden = true; $('app').hidden = false; stage = 'shape'; size(); }
 
