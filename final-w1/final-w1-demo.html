@@ -4,7 +4,6 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Final W1 &middot; Something In There</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;500&display=swap">
 <style>*,*::before,*::after{box-sizing:border-box} body{margin:0}</style>
@@ -82,6 +81,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 </style>
 </head>
 <body>
+
+
 <!-- 0 · entry -->
 <section class="layer" id="entry">
   <p class="line">Something is reading.</p>
@@ -125,7 +126,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   <p class="small">yours to keep</p>
   <div class="list">
     <div class="item"><img id="th1" alt=""><div><b>First pattern</b><small>what you made</small></div><div class="acts"><button class="btn" data-save="first-png">PNG</button><button class="btn" data-save="first-svg">SVG</button></div></div>
-    <div class="item"><img id="th2" alt=""><div><b>Read pattern</b><small>what it made of you</small></div><div class="acts"><button class="btn" data-save="read-png">PNG</button><button class="btn" data-save="read-svg">SVG</button></div></div>
+    <div class="item"><img id="th2" alt=""><div><b>Read pattern</b><small>what it made of you</small></div><div class="acts"><button class="btn" data-save="read-png">PNG</button></div></div>
     <div class="item"><img id="th3" alt=""><div><b>Screensaver</b><small>it keeps breathing</small></div><div class="acts"><button class="btn" id="openSaver">Open</button></div></div>
   </div>
   <div class="toast" id="toast" role="status"></div>
@@ -192,6 +193,37 @@ function sense(t){
     S.back = { h:(40 + 30 * Math.sin(t * 0.07)) % 360, s:18, l:62 };
   }
 }
+
+/* ---------- the camera as a field: brightness (the figure) and change (movement) ---------- */
+const CW = 64, CH = 48, cam = document.createElement('canvas'); cam.width = CW; cam.height = CH;
+const cg = cam.getContext('2d', { willReadFrequently:true });
+const LUM = new Float32Array(CW * CH), PREV = new Float32Array(CW * CH), MOT = new Float32Array(CW * CH), PRES = new Float32Array(CW * CH);
+let lumMean = 0.5;
+function readCam(t){
+  if (S.live && S.video && S.video.readyState >= 2){
+    cg.save(); cg.scale(-1, 1); cg.drawImage(S.video, -CW, 0, CW, CH); cg.restore();      // mirrored, like a mirror
+    const d = cg.getImageData(0, 0, CW, CH).data;
+    for (let i = 0; i < CW * CH; i++) LUM[i] = (0.299 * d[i*4] + 0.587 * d[i*4+1] + 0.114 * d[i*4+2]) / 255;
+  } else {                                                   // simulated figure for the preview: a head, a body, a waving arm
+    const hx = 0.5 + 0.12 * Math.sin(t * 0.7), hy = 0.33 + 0.03 * Math.sin(t * 1.3);
+    const ax = 0.5 + 0.3 * Math.cos(t * 1.6), ay = 0.45 + 0.2 * Math.sin(t * 1.6);
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++){
+      const u = (x - (CW - CH) / 2) / CH, v = y / CH;
+      const head = Math.hypot(u - hx, v - hy) < 0.11;
+      const body = ((u - (hx + 0.5) / 2) / 0.27) ** 2 + ((v - 0.9) / 0.36) ** 2 < 1;
+      const sx0 = (hx + 0.5) / 2, sy0 = 0.62, vx = ax - sx0, vy = ay - sy0, L = vx * vx + vy * vy;
+      const q = clamp(((u - sx0) * vx + (v - sy0) * vy) / L), arm = Math.hypot(u - (sx0 + vx * q), v - (sy0 + vy * q)) < 0.045;
+      LUM[y * CW + x] = head || body || arm ? 0.2 + 0.05 * Math.sin(u * 40) : 0.72 + 0.08 * Math.sin(v * 9 + t);
+    }
+  }
+  let sum = 0;
+  for (let i = 0; i < CW * CH; i++){
+    const m = Math.abs(LUM[i] - PREV[i]); MOT[i] = lerp(MOT[i], clamp(m * 7), 0.5);
+    PRES[i] = Math.max(PRES[i] * 0.94, MOT[i]); PREV[i] = LUM[i]; sum += LUM[i];
+  }
+  lumMean = sum / (CW * CH);
+}
+function camAt(arr, u, v){ const x = Math.min(CW - 1, Math.max(0, Math.floor((CW - CH) / 2 + u * CH))), y = Math.min(CH - 1, Math.max(0, Math.floor(v * CH))); return arr[y * CW + x]; }
 
 /* ---------- pattern state ---------- */
 const FORMS = ['dot','plus','cross','star','ring'];
@@ -301,6 +333,47 @@ function renderSVG(st, px){
   return s + '</svg>';
 }
 
+/* ---------- the read texture: the first pattern, pulled toward the figure in the camera ---------- */
+let parts = [];
+function accentColour(){ const m = baseColours(P).mark.h; const { lon, hr } = placeHour(); return `hsl(${((m + 150 + lon * 0.5 + hr * 7) % 360 + 360) % 360} 92% 60%)`; }
+function renderRead(g, Wc, k, tt, scale){
+  const px = g.canvas.width, { mark, ground } = colours(), accent = accentColour();
+  // trails: last frame, slightly zoomed and pushed by sound, then a thin veil of ground
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const z = 1.0015 + S.level * 0.012, sh = Math.sin(tt * 0.9) * S.level * px * 0.01;
+  g.globalAlpha = 0.86; g.drawImage(g.canvas, px * (1 - z) / 2 + sh, px * (1 - z) / 2, px * z, px * z);
+  g.globalAlpha = 0.2 + 0.3 * (1 - k); g.fillStyle = ground; g.fillRect(0, 0, px, px); g.globalAlpha = 1;
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  for (const c of cells(Wc)){
+    const u = c.x / Wc, v = c.y / Wc, lum = camAt(LUM, u, v), pres = camAt(PRES, u, v), mot = camAt(MOT, u, v);
+    const tone = clamp(0.5 + (lumMean - lum) * 2.4);                 // darker than the room = part of the figure
+    const st = cellStyle(c, Wc, tt), maxR = c.s * (0.45 + eff('reach') * 0.75);
+    const f = field(u, v, tt);
+    let r = lerp(st.r, maxR * (0.08 + 0.95 * (0.65 * tone + 0.35 * f)), k) * (1 + pres * 0.9 * k);   // the figure, still woven with the first pattern
+    if (tone < 0.18 && k > 0.5) r *= 0.35;                            // the room thins away
+    const rot = st.rot + pres * Math.PI * k * Math.sin(tt * 2 + c.k * 0.37);
+    const form = k > 0.35 ? (tone > 0.55 ? formB : formA) : st.form;
+    const col = pres > 0.3 ? accent : mark; g.fillStyle = col; g.strokeStyle = col;
+    drawShape(g, form, c.x, c.y, r, rot, st.w * (1 + pres * 1.2 * k));
+    if (mot > 0.28 && parts.length < 700 && Math.random() < 0.35 * k)
+      parts.push({ x:c.x, y:c.y, life:1, r:c.s * 0.35, a:field(u, v, tt) * Math.PI * 4, sp:(0.6 + mot * 2.5) * c.s * 0.08 });
+  }
+  // particles drift along the field and fade
+  g.fillStyle = accent; g.strokeStyle = accent;
+  parts = parts.filter(q => q.life > 0.02);
+  for (const q of parts){
+    q.a += (field(q.x / Wc, q.y / Wc, tt) - 0.5) * 0.4; q.x += Math.cos(q.a) * q.sp; q.y += Math.sin(q.a) * q.sp; q.life *= 0.955;
+    drawShape(g, formB, q.x, q.y, q.r * q.life, q.a, Math.max(1, q.r * 0.3 * q.life));
+  }
+  // sound tears the image into shifted bands
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const tears = S.level > 0.28 ? 1 + Math.floor(S.level * 6) : (Math.random() < 0.03 * k ? 1 : 0);
+  for (let i = 0; i < tears; i++){
+    const y = Math.random() * px, h = 2 + Math.random() * px * 0.05, dx = (Math.random() - 0.5) * px * 0.09 * (0.4 + S.level);
+    g.drawImage(g.canvas, 0, y, px, h, dx, y, px, h);
+  }
+}
+
 /* ---------- canvas + cursor ---------- */
 const cv = $('c'), ctx = cv.getContext('2d');
 let W = 600, dpr = 1, infl = new Float32Array(4096);
@@ -319,8 +392,8 @@ cv.addEventListener('pointerleave', () => { mouse.inside = false; });
 addEventListener('pointermove', e => { if (mouse.gx != null) mouse.global = lerp(mouse.global, Math.hypot(e.clientX - mouse.gx, e.clientY - mouse.gy), 0.2); mouse.gx = e.clientX; mouse.gy = e.clientY; });
 
 /* ---------- stages ---------- */
-let stage = 'entry', t = 0, last = performance.now(), readT = 0, firstSnap = null, readSnap = null;
-const READ_SECS = 22;
+let stage = 'entry', t = 0, last = performance.now(), readT = 0, firstSnap = null, readSnap = null, readImg = null;
+const READ_SECS = 30;
 const GLYPHS = '◌◍◎●○◐◑◒◓◔◕⊕⊗⊘⊙⊚⊛⊜⊝⋄⋆⌖⌗⍟⍣⍤⍥⍨⍩⏀⏁⏂⏃⏄⏅⏆⏇⏈⏉';
 function glyphs(seed, n){ let s = ''; for (let i = 0; i < n; i++){ const v = Math.abs(Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453) % 1; s += GLYPHS[Math.floor(v * GLYPHS.length)]; } return s; }
 
@@ -339,11 +412,10 @@ $('go').addEventListener('click', () => {
 });
 function updateReading(dt){
   readT += dt;
-  const k = smooth(0, READ_SECS, readT);
-  readK = 0.75 * k;
+  readK = 0.8 * smooth(0, 5, readT);                              // the change arrives within seconds
   const { lat, hr } = placeHour();
   // where the reading pushes each hidden value
-  R.density = clamp(1 - S.bright);                           // darker room, denser grid
+  R.density = clamp(0.55 + (1 - S.bright) * 0.4);            // finer grid to hold a figure; darker room, finer still
   R.reach   = clamp(0.3 + S.level * 1.4);                    // louder, strokes reach further and overlap
   R.weight  = clamp(0.2 + S.level * 0.8);
   R.rot     = clamp(0.5 + Math.min(mouse.global, 60) / 120); // quicker hand, more turn
@@ -364,6 +436,7 @@ function updateReading(dt){
 }
 function toIdea(){
   stage = 'idea'; readSnap = snapshot(t);
+  readImg = document.createElement('canvas'); readImg.width = cv.width; readImg.height = cv.height; readImg.getContext('2d').drawImage(cv, 0, 0);
   $('reading').hidden = true; $('hud').hidden = true; $('idea').hidden = false;
   const ps = [...$('idea').querySelectorAll('p')];
   ps.forEach((p, i) => setTimeout(() => p.classList.add('on'), reduce ? 0 : 900 + i * 2600));
@@ -371,7 +444,7 @@ function toIdea(){
 }
 $('toHome').addEventListener('click', () => {
   stage = 'home'; $('idea').hidden = true; $('app').hidden = true; $('home').hidden = false;
-  $('th1').src = renderPNG(firstSnap, 160).toDataURL(); $('th2').src = renderPNG(readSnap, 160).toDataURL(); $('th3').src = $('th2').src;
+  $('th1').src = renderPNG(firstSnap, 160).toDataURL(); $('th2').src = readImg.toDataURL('image/png'); $('th3').src = $('th2').src;
 });
 $('again').addEventListener('click', () => location.reload());
 
@@ -393,6 +466,7 @@ async function saveFile(name, data){
 }
 document.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click', () => {
   const [which, fmt] = b.dataset.save.split('-'), st = which === 'first' ? firstSnap : readSnap, name = (which === 'first' ? 'first-pattern' : 'read-pattern') + '.' + fmt;
+  if (which === 'read'){ readImg.toBlob(bl => { if (bl) saveFile(name, bl); }, 'image/png'); return; }
   if (fmt === 'svg') saveFile(name, renderSVG(st, 3000));
   else renderPNG(st, 3000).toBlob(bl => { if (bl) saveFile(name, bl); }, 'image/png');
 }));
@@ -401,22 +475,21 @@ document.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click'
 const sv = $('sc'), svx = sv.getContext('2d'); let saverOn = false;
 $('openSaver').addEventListener('click', () => {
   saverOn = true; $('saver').hidden = false;
-  const px = Math.min(1400, Math.floor(Math.min(innerWidth, innerHeight) * Math.min(2, devicePixelRatio || 1)));
-  sv.width = px; sv.height = px;
+  const px = Math.min(1100, Math.floor(Math.min(innerWidth, innerHeight)));
+  sv.width = px; sv.height = px; svx.drawImage(readImg, 0, 0, px, px); parts = [];
   $('saver').requestFullscreen?.().catch(() => {});
 });
 $('saver').addEventListener('click', () => { saverOn = false; $('saver').hidden = true; if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); });
-function drawSaver(){
-  const st = { ...readSnap, t:readSnap.t + (performance.now() / 1000) * 0.3 };
-  const { mark, ground } = colours(st);
-  svx.fillStyle = ground; svx.fillRect(0, 0, sv.width, sv.height); svx.fillStyle = mark; svx.strokeStyle = mark;
-  for (const c of cells(sv.width, st)){ const s = cellStyle(c, sv.width, st.t, st); drawShape(svx, s.form, c.x, c.y, s.r, s.rot, s.w); }
+let saverT = 0;
+function drawSaver(dt){                                         // it keeps reading whoever is in front of it
+  saverT += dt * (0.2 + S.level); sense(saverT); readCam(saverT);
+  renderRead(svx, sv.width, 1, (readSnap ? readSnap.t : 0) + saverT, 1);
 }
 
 /* ---------- loop ---------- */
 function frame(now){
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (saverOn){ drawSaver(); requestAnimationFrame(frame); return; }
+  if (saverOn){ drawSaver(dt); requestAnimationFrame(frame); return; }
   if (stage === 'entry' || stage === 'home'){ requestAnimationFrame(frame); return; }
   if (stage !== 'idea') sense(t);
   const inst = mouse.inside && mouse.px > -1e3 ? Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py) / Math.max(dt, 0.001) : 0;
@@ -424,11 +497,10 @@ function frame(now){
   const pace = stage === 'idea' ? 0.12 : 0.25 + Math.min(mouse.speed, 2000) / 4000 + (stage === 'read' ? S.level * 1.2 : 0);
   t += reduce ? 0 : dt * pace;
   if (stage === 'read') updateReading(dt);
-  if (toneGain && audioCtx){                                  // a quiet tone that follows the pattern
-    const c = baseColours(P);
-    const target = stage === 'read' ? 0.03 + S.level * 0.05 : stage === 'shape' ? 0.015 : 0.01;
-    toneGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.3);
-    toneOsc.frequency.setTargetAtTime(110 + c.mark.h * 0.8 + S.level * 120, audioCtx.currentTime, 0.2);
+  if (stage === 'read' || stage === 'idea'){
+    if (stage === 'read') readCam(t);
+    renderRead(ctx, W, stage === 'idea' ? 1 : readK / 0.8, t, dpr);
+    requestAnimationFrame(frame); return;
   }
 
   const { mark, ground } = colours();
@@ -453,5 +525,6 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
+
 </body>
 </html>
