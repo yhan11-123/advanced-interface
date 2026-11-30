@@ -318,7 +318,10 @@ function cellStyle(c, W, t, st){
   return { r:maxR * (0.25 + 0.75 * f), w:Math.max(1, c.s * (0.05 + eff('weight', st) * 0.22)),
     form:f > eff('thresh', st) ? (st ? st.formB : formB) : (st ? st.formA : formA), rot:(eff('rot', st) - 0.5) * Math.PI * f };
 }
-function snapshot(t){ return { t, P:{...P}, R:JSON.parse(JSON.stringify(R)), k:readK, center:{...center}, formA, formB }; }
+const HAND = { sum:0, n:0, peak:0 };                       // the hand is measured while the first pattern is made, not later
+function handLevel(){ if (!HAND.n) return 0.3; const avg = HAND.sum / HAND.n; return clamp(0.7 * avg / 900 + 0.3 * HAND.peak / 2500); }
+function snapshot(t){ return { t, P:{...P}, R:JSON.parse(JSON.stringify(R)), k:readK, center:{...center}, formA, formB, hand:handLevel() }; }
+const hand = () => firstSnap ? firstSnap.hand : handLevel();
 function renderPNG(st, px){
   const oc = document.createElement('canvas'); oc.width = px; oc.height = px; const o = oc.getContext('2d');
   const { mark, ground } = colours(st);
@@ -401,7 +404,7 @@ function updateFlow(f, Wc, ph, tt, scale){
   }
   x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(0,0,0,0.03)'; x.fillRect(0, 0, px, px);
   x.globalCompositeOperation = 'lighter';
-  const C = firstSnap ? colours(firstSnap) : colours(), sp = px / 900 * (0.8 + S.level * 2.2);
+  const C = firstSnap ? colours(firstSnap) : colours(), sp = px / 900 * (0.8 + S.level * 2.2) * (0.7 + hand() * 0.9);
   x.lineWidth = Math.max(0.5, px / 1800); x.strokeStyle = `hsla(${C.m.h.toFixed(0)} 40% 86% / 0.13)`;   // the same hue as her marks
   x.beginPath();
   const keep = [];
@@ -434,21 +437,27 @@ function plan(){ const st = firstSnap; if (!st) return PLAN || (PLAN = makePlan(
 /* the structure: built from the first pattern's own forms, line weight and colours, standing in 3D space.
    It turns toward wherever the visitor moves (camera), and a little with the hand. */
 const R3 = { y:0, x:0 };
-function motionTurn(){
-  let sw = 0, sx = 0, sy = 0;
-  for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++){ const w = MOVE[gy * GW + gx]; sw += w; sx += w * (gx + 0.5) / GW; sy += w * (gy + 0.5) / GH; }
-  const mag = sw / (GW * GH);
-  let ty = 0, tx = 0;
-  if (sw > 0.05){ ty = (sx / sw - 0.5) * 2.6 * Math.min(1, mag * 6); tx = (sy / sw - 0.5) * 1.2 * Math.min(1, mag * 6); }
-  if (mouse.inside){ ty += (mouse.x / W - 0.5) * 0.7; tx += (mouse.y / W - 0.5) * 0.4; }
-  return [ty + Math.sin(t * 0.21) * 0.12, tx + Math.sin(t * 0.17) * 0.06];
+function bodyPose(){                                         // where the visitor is in the camera (a coarse blob, never an image), and how they move
+  let sw = 0, sx = 0, sy = 0, mw = 0, mx = 0;
+  for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++){
+    const k = gy * GW + gx, w = Math.max(0, MASS[k] - 0.55); sw += w; sx += w * (gx + 0.5) / GW; sy += w * (gy + 0.5) / GH;
+    const m = MOVE[k]; mw += m; mx += m * ((gx + 0.5) / GW - 0.5);
+  }
+  const bx = sw > 0.3 ? sx / sw : 0.5, by = sw > 0.3 ? sy / sw : 0.5;
+  const twist = mw > 0.05 ? (mx / mw) * Math.min(1, mw / (GW * GH) * 6) : 0;          // moving to one side twists it further
+  return { bx, by, twist };
 }
 function structure(g, Wc, ph, tt){
-  const C = firstSnap ? colours(firstSnap) : colours(), accent = accentColour(), c = Wc / 2, u = Wc;
-  const [ty, tx] = motionTurn(); R3.y = lerp(R3.y, ty, 0.05); R3.x = lerp(R3.x, tx, 0.05);
+  const C = firstSnap ? colours(firstSnap) : colours(), accent = accentColour(), u = Wc;
+  // it follows the visitor's body in the camera: it moves toward where they stand and turns toward them; it does not follow the mouse
+  const B = bodyPose(), hd = hand(), follow = 0.03 + hd * 0.07;
+  R3.y = lerp(R3.y, (B.bx - 0.5) * 2.2 + B.twist * 2.5 + Math.sin(t * 0.21) * 0.08, follow);
+  R3.x = lerp(R3.x, (B.by - 0.62) * 1.2, follow);       // a seated person's centre sits a little low in the frame
+  R3.ox = lerp(R3.ox ?? 0, (B.bx - 0.5) * 0.36, follow); R3.oy = lerp(R3.oy ?? 0, (B.by - 0.62) * 0.3, follow);
+  const cX = Wc * (0.5 + R3.ox), cY = Wc * (0.5 + R3.oy);
   const cy = Math.cos(R3.y), sy = Math.sin(R3.y), cx = Math.cos(R3.x), sx = Math.sin(R3.x);
   const PL = plan(), ct = Math.cos(PL.theta), st0 = Math.sin(PL.theta);
-  const pr = (x0, y0, z) => { const x = x0 * ct - y0 * st0, y = x0 * st0 + y0 * ct; const X = x * cy + z * sy; let Z = -x * sy + z * cy; const Y = y * cx - Z * sx; Z = y * sx + Z * cx; const k = 1.7 / (1.7 + Z); return [c + X * k * u, c + Y * k * u, k]; };
+  const pr = (x0, y0, z) => { const x = x0 * ct - y0 * st0, y = x0 * st0 + y0 * ct; const X = x * cy + z * sy; let Z = -x * sy + z * cy; const Y = y * cx - Z * sx; Z = y * sx + Z * cx; const k = 1.7 / (1.7 + Z); return [cX + X * k * u, cY + Y * k * u, k]; };
   // colours: only the first pattern's two colours in a few lightnesses, white, and one unexpected accent used sparingly
   const m = C.m, gr = C.g;
   const tone = l => `hsl(${m.h.toFixed(0)} ${Math.max(55, m.s).toFixed(0)}% ${l}%)`, gtone = l => `hsl(${gr.h.toFixed(0)} ${Math.max(35, gr.s).toFixed(0)}% ${l}%)`;
@@ -542,7 +551,7 @@ function structure(g, Wc, ph, tt){
   // fans of fine lines from the middle, opening with the hand and the sound
   if (e(6) > 0 && PL.fans){
     g.strokeStyle = `rgba(240,240,255,${0.32 * e(6)})`; g.lineWidth = Math.max(0.4, u / 1700); g.beginPath();
-    const turn = Math.min(mouse.global, 60) / 60, spread = 0.5 + turn * 0.8 + lv * 0.8, L = (0.1 + lv * 0.08) * e(6);
+    const turn = hand(), spread = 0.5 + turn * 0.8 + lv * 0.8, L = (0.1 + lv * 0.08) * e(6);
     const NL = PL.fans.lines, fy = PL.fans.y;
     for (const b of [-1, 1]) for (const a of [-1, 1]) for (let k = 0; k < NL; k++){
       const an = (a > 0 ? 0 : Math.PI) + b * (-0.15 + spread * k / NL) * (a > 0 ? -1 : 1);
@@ -640,14 +649,14 @@ function updateReading(dt){
   R.density = clamp(0.55 + (1 - S.bright) * 0.4);            // finer grid to hold a figure; darker room, finer still
   R.reach   = clamp(0.3 + S.level * 1.4);                    // louder, strokes reach further and overlap
   R.weight  = clamp(0.2 + S.level * 0.8);
-  R.rot     = clamp(0.5 + Math.min(mouse.global, 60) / 120); // quicker hand, more turn
+  R.rot     = clamp(0.5 + hand() * 0.5);                   // the hand measured while making the pattern: quicker, more turn
   R.freq    = clamp(0.2 + Math.abs(lat) / 90 * 0.6);         // further from the equator, tighter rings
   R.thresh  = clamp(0.35 + hr / 24 * 0.4);
   if (S.clothes && S.back){
     R.mark = { h:S.clothes.h, s:clamp(S.clothes.s + 35, 30, 90), l:S.back.l > 50 ? 42 : 66 };
     R.ground = { h:S.back.h, s:clamp(S.back.s, 10, 50), l:clamp(S.back.l, 10, 92) };
   }
-  const v = [S.level, S.bright, mouse.global / 60, readK];
+  const v = [S.level, S.bright, hand(), readK];
   const hud = $('hud').children;
   hud[0].textContent = glyphs(Math.floor(t * 3) + v[0] * 9, 14);
   hud[1].textContent = glyphs(Math.floor(t * 2) + v[1] * 7, 12);
@@ -716,7 +725,8 @@ function frame(now){
   if (stage !== 'idea') sense(t);
   const inst = mouse.inside && mouse.px > -1e3 ? Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py) / Math.max(dt, 0.001) : 0;
   mouse.speed += (inst - mouse.speed) * 0.15; mouse.px = mouse.x; mouse.py = mouse.y; mouse.global *= 0.95;
-  const pace = stage === 'idea' ? 0.12 : 0.25 + Math.min(mouse.speed, 2000) / 4000 + (stage === 'read' ? S.level * 1.2 : 0);
+  if (stage === 'shape' && mouse.inside && mouse.speed > 5){ HAND.sum += mouse.speed; HAND.n++; HAND.peak = Math.max(HAND.peak, mouse.speed); }
+  const pace = stage === 'idea' ? 0.12 : stage === 'read' ? 0.25 + hand() * 0.5 + S.level * 1.2 : 0.25 + Math.min(mouse.speed, 2000) / 4000;
   t += reduce ? 0 : dt * pace;
   if (stage === 'read') updateReading(dt);
   if (stage === 'read' || stage === 'idea'){
