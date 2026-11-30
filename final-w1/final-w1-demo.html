@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Final W1 &middot; Something In There</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;500&display=swap">
+<style>*,*::before,*::after{box-sizing:border-box} body{margin:0}</style>
+<style>
+/* Flow: entry -> shape your pattern -> being read -> the idea -> take it home. One square field stays at the centre throughout. Single dark look on purpose. */
+:root{
+  --bg:#0b0b0d; --fg:#e8e6e1; --dim:#6d6b70; --line:#2a292e; --focus:#f0965a;
+  --mono:"Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-weight:300;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;
+  overflow-x:hidden;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"field forms" "controls controls";
+  gap:22px;align-items:center;justify-items:center;max-width:900px;margin:0 auto}
+.forms{grid-area:forms}.field{grid-area:field;width:100%;display:flex;justify-content:center;position:relative}
+.controls{grid-area:controls;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;width:100%;min-height:90px}
+.wrap{position:relative}
+canvas#c{display:block;touch-action:none;cursor:crosshair;border-radius:2px}
+.chips{display:grid;grid-template-columns:38px;gap:12px}
+.chip{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);padding:0;cursor:pointer;position:relative;background:transparent;color:var(--fg);display:grid;place-items:center;transition:transform .15s}
+.chip:hover{transform:scale(1.08)}
+.chip svg{width:22px;height:22px}
+.chip[data-sel="a"]::after,.chip[data-sel="b"]::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--fg)}
+.chip[data-sel="b"]::after{border-style:dashed}
+.chip:focus-visible,.go:focus-visible,input:focus-visible,.pad:focus-visible,.btn:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.sliders{display:grid;grid-template-columns:repeat(4,minmax(96px,130px));gap:14px 22px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--dim)}
+input[type=range]::-moz-range-track{height:1px;background:var(--dim)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--fg);margin-top:-6px;border:0}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--fg);border:0}
+.pad{width:80px;height:80px;border:1px solid var(--line);border-radius:50%;position:relative;touch-action:none;cursor:grab}
+.pad i{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--fg);transform:translate(-50%,-50%);pointer-events:none}
+.go{width:46px;height:46px;border-radius:50%;border:1px solid var(--fg);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.go span{width:10px;height:10px;border-radius:50%;background:var(--fg);transition:transform .2s}
+.go:hover span{transform:scale(1.6)}
+/* reading: glyph readouts on the field's edges + a progress ring */
+.hud{position:absolute;inset:0;pointer-events:none;font-size:10px;letter-spacing:.2em;color:var(--fg);mix-blend-mode:difference}
+.hud div{position:absolute;white-space:nowrap;opacity:.85}
+.hud .t{top:8px;left:10px}.hud .b{bottom:8px;right:10px}
+.hud .l{left:8px;bottom:10px;writing-mode:vertical-rl;transform:rotate(180deg)}.hud .r{right:8px;top:10px;writing-mode:vertical-rl}
+.ring{width:46px;height:46px}
+.ring circle{fill:none;stroke-width:1}
+.ring .track{stroke:var(--line)}.ring .bar{stroke:var(--fg);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+/* full-screen layers */
+.layer{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.line{font-size:clamp(14px,2.2vw,18px);letter-spacing:.04em;max-width:34ch;line-height:1.7;text-wrap:balance;margin:0}
+.small{font-size:11px;color:var(--dim);letter-spacing:.05em;max-width:46ch;line-height:1.7;margin:0}
+.idea{position:fixed;inset:auto 0 0 0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:28px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(16px,env(safe-area-inset-left,0px));
+  background:linear-gradient(transparent,var(--bg) 35%)}
+.idea p{margin:0;font-size:clamp(13px,1.8vw,16px);line-height:1.7;max-width:46ch;text-align:center;opacity:0;transition:opacity 1.6s}
+.idea p.on{opacity:1}
+.list{display:grid;gap:10px;width:min(420px,100%)}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:left}
+.item img{width:56px;height:56px;border-radius:2px}
+.item b{font-weight:500;font-size:12px;letter-spacing:.04em;display:block}
+.item small{color:var(--dim);font-size:10px}
+.item .acts{display:flex;gap:6px}
+.btn{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg);background:transparent;border:1px solid var(--fg);border-radius:999px;padding:10px 14px;cursor:pointer}
+.btn.ghost{border-color:var(--line);color:var(--dim)}
+.toast{font-size:11px;color:var(--dim);min-height:1em}
+.saver{position:fixed;inset:0;z-index:9;background:#000;display:grid;place-items:center;cursor:none}
+.saver canvas{width:100vmin;height:100vmin}
+@media (max-width:640px){
+  .app{grid-template-columns:1fr;grid-template-areas:"field" "forms" "controls";gap:18px}
+  .chips{grid-template-columns:repeat(5,38px)}
+  .sliders{grid-template-columns:repeat(2,minmax(110px,1fr));width:100%}
+}
+@media (prefers-reduced-motion:reduce){.chip,.go span,.idea p{transition:none}}
+</style>
+</head>
+<body>
+<!-- 0 · entry -->
+<section class="layer" id="entry">
+  <p class="line">Something is reading.</p>
+  <p class="small">It will read your colours, your sound, your light and your movement. Nothing is recorded or saved. It only reads this moment.</p>
+  <button class="go" id="start" aria-label="begin"><span></span></button>
+</section>
+<!-- 0b · refused -->
+<section class="layer" id="refused" hidden>
+  <p class="line">It cannot read you yet.</p>
+  <p class="small">Allow the camera and microphone to continue. If no prompt appears, open the site settings from the lock icon in the address bar and allow both, then try again.</p>
+  <button class="btn" id="retry">Try again</button>
+  <button class="btn ghost" id="demo" hidden>Continue with simulated senses</button>
+</section>
+
+<div class="app" id="app" hidden>
+  <div class="field">
+    <div class="wrap"><canvas id="c" aria-label="pattern"></canvas>
+    <div class="hud" id="hud" hidden><div class="t"></div><div class="r"></div><div class="b"></div><div class="l"></div></div></div>
+  </div>
+  <div class="forms chips" id="forms" role="group" aria-label="forms"></div>
+  <div class="controls" id="controls">
+    <div class="sliders" id="sliders"></div>
+    <div class="pad" id="pad" tabindex="0" aria-label="pad"><i id="padDot"></i></div>
+    <button class="go" id="go" aria-label="continue"><span></span></button>
+  </div>
+  <div class="controls" id="reading" hidden>
+    <svg class="ring" viewBox="0 0 46 46" aria-label="reading"><circle class="track" cx="23" cy="23" r="21"/><circle class="bar" id="bar" cx="23" cy="23" r="21" stroke-dasharray="132" stroke-dashoffset="132"/></svg>
+  </div>
+</div>
+
+<!-- 3 · the idea -->
+<div class="idea" id="idea" hidden>
+  <p>It read your colours, your sound, your place, your hour.</p>
+  <p>It never understood you.</p>
+  <p>If it felt like it did, that feeling is where we decide what has a mind.</p>
+  <button class="btn" id="toHome" style="margin-top:10px;opacity:0;transition:opacity 1s">Take it home</button>
+</div>
+
+<!-- 4 · take it home -->
+<section class="layer" id="home" hidden>
+  <p class="small">yours to keep</p>
+  <div class="list">
+    <div class="item"><img id="th1" alt=""><div><b>First pattern</b><small>what you made</small></div><div class="acts"><button class="btn" data-save="first-png">PNG</button><button class="btn" data-save="first-svg">SVG</button></div></div>
+    <div class="item"><img id="th2" alt=""><div><b>Read pattern</b><small>what it made of you</small></div><div class="acts"><button class="btn" data-save="read-png">PNG</button><button class="btn" data-save="read-svg">SVG</button></div></div>
+    <div class="item"><img id="th3" alt=""><div><b>Screensaver</b><small>it keeps breathing</small></div><div class="acts"><button class="btn" id="openSaver">Open</button></div></div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <button class="btn ghost" id="again">Begin again</button>
+</section>
+<div class="saver" id="saver" hidden><canvas id="sc"></canvas></div>
+
+<script>
+(() => {
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const lerpHue = (a, b, k) => { let d = ((b - a + 540) % 360) - 180; return (a + d * k + 360) % 360; };
+
+/* ---------- senses ---------- */
+const S = { live:false, video:null, analyser:null, buf:null, level:0, bright:0.5, clothes:null, back:null, lat:null, lon:null };
+let audioCtx = null, toneOsc = null, toneGain = null;
+const tzOff = new Date().getTimezoneOffset();
+function placeHour(){
+  const lon = S.lon ?? clamp(-tzOff / 60 * 15, -180, 180), lat = S.lat ?? 20;
+  const d = new Date(), hr = d.getHours() + d.getMinutes() / 60;
+  return { lon, lat, hr };
+}
+function startTone(){
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    // no sound output: the audio context is only used to read the microphone
+  } catch (e) {}
+}
+async function askSenses(){
+  startTone();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video:{ width:160, height:120 }, audio:true });
+    S.video = document.createElement('video'); S.video.muted = true; S.video.playsInline = true; S.video.srcObject = stream; await S.video.play();
+    const src = audioCtx.createMediaStreamSource(stream); S.analyser = audioCtx.createAnalyser(); S.analyser.fftSize = 1024; src.connect(S.analyser);
+    S.buf = new Float32Array(S.analyser.fftSize); S.live = true;
+    navigator.geolocation?.getCurrentPosition(p => { S.lat = p.coords.latitude; S.lon = p.coords.longitude; }, () => {}, { timeout:8000 });
+    return true;
+  } catch (e) { return false; }
+}
+const sc = document.createElement('canvas'); sc.width = 32; sc.height = 24; const sx = sc.getContext('2d', { willReadFrequently:true });
+function rgb2hsl(r, g, b){ r/=255; g/=255; b/=255; const mx = Math.max(r,g,b), mn = Math.min(r,g,b); let h = 0, s = 0; const l = (mx + mn) / 2;
+  if (mx !== mn){ const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+  return { h, s:s * 100, l:l * 100 }; }
+function avg(data, x0, y0, x1, y1){ let r = 0, g = 0, b = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++){ const i = (y * 32 + x) * 4; r += data[i]; g += data[i+1]; b += data[i+2]; n++; } return [r/n, g/n, b/n]; }
+let senseT = 0;
+function sense(t){
+  if (S.live){
+    S.analyser.getFloatTimeDomainData(S.buf); let sum = 0; for (const v of S.buf) sum += v * v;
+    S.level = lerp(S.level, clamp(Math.sqrt(sum / S.buf.length) * 8), 0.2);
+    if (t - senseT > 0.25 && S.video.readyState >= 2){
+      senseT = t; sx.drawImage(S.video, 0, 0, 32, 24); const d = sx.getImageData(0, 0, 32, 24).data;
+      const all = avg(d, 0, 0, 32, 24); S.bright = (all[0] + all[1] + all[2]) / 765;
+      S.clothes = rgb2hsl(...avg(d, 10, 16, 22, 24));                         // lower centre
+      const e1 = avg(d, 0, 0, 5, 24), e2 = avg(d, 27, 0, 32, 24);             // left + right edges
+      S.back = rgb2hsl((e1[0] + e2[0]) / 2, (e1[1] + e2[1]) / 2, (e1[2] + e2[2]) / 2);
+    }
+  } else {                                                                    // simulated senses for the preview
+    S.level = 0.25 + 0.25 * Math.sin(t * 1.3) * Math.sin(t * 0.37);
+    S.bright = 0.5 + 0.3 * Math.sin(t * 0.21);
+    S.clothes = { h:(210 + 60 * Math.sin(t * 0.11)) % 360, s:45, l:35 };
+    S.back = { h:(40 + 30 * Math.sin(t * 0.07)) % 360, s:18, l:62 };
+  }
+}
+
+/* ---------- pattern state ---------- */
+const FORMS = ['dot','plus','cross','star','ring'];
+const ANG = { plus:[0, Math.PI/2], cross:[Math.PI/4, -Math.PI/4], star:[0, Math.PI/2, Math.PI/4, -Math.PI/4] };
+let formA = 'dot', formB = 'plus';
+const P = { hue:0.02, ground:0.15, density:0.4, reach:0.55, freq:0.35, rot:0.5, thresh:0.5, weight:0.35 };
+let center = { x:0.5, y:0.5 };
+let readK = 0;                 // 0 = only the visitor's choices, 1 = fully read
+const R = {};                  // values the reading pushes toward
+
+function baseColours(p){
+  const { lon, hr } = placeHour();
+  const placeShift = ((lon + 180) / 360 * 360 + hr / 24 * 60) % 360;
+  const h = (p.hue * 360 + placeShift) % 360, g = p.ground;
+  const gL = 92 - 80 * smooth(0.3, 0.7, g);
+  return { mark:{ h, s:78, l:gL > 52 ? 46 : 66 }, ground:{ h:(h + 180 * g) % 360, s:20 + 26 * Math.sin(Math.PI * g), l:gL } };
+}
+function colours(state){
+  const p = state ? state.P : P, k = state ? state.k : readK, r = state ? state.R : R;
+  const c = baseColours(p);
+  if (k > 0 && r.mark){
+    c.mark = { h:lerpHue(c.mark.h, r.mark.h, k), s:lerp(c.mark.s, r.mark.s, k), l:lerp(c.mark.l, r.mark.l, k) };
+    c.ground = { h:lerpHue(c.ground.h, r.ground.h, k), s:lerp(c.ground.s, r.ground.s, k), l:lerp(c.ground.l, r.ground.l, k) };
+  }
+  const css = o => `hsl(${o.h.toFixed(1)} ${o.s.toFixed(0)}% ${o.l.toFixed(1)}%)`;
+  return { mark:css(c.mark), ground:css(c.ground) };
+}
+function eff(name, state){ const p = state ? state.P : P, k = state ? state.k : readK, r = state ? state.R : R; return r[name] == null ? p[name] : lerp(p[name], r[name], k); }
+
+/* ---------- controls (unnamed, shuffled each visit) ---------- */
+const keys = Object.keys(P).sort(() => Math.random() - 0.5);
+const flips = keys.map(() => Math.random() < 0.5);
+const formsEl = $('forms');
+FORMS.forEach((f, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.dataset.f = f; b.setAttribute('aria-label', 'form ' + (i + 1));
+  b.innerHTML = `<svg viewBox="-12 -12 24 24">${svgShape(f, 0, 0, 9, 0, 2, 'currentColor')}</svg>`;
+  b.addEventListener('click', () => { if (f === formB) return; formA = formB; formB = f; markForms(); });
+  formsEl.appendChild(b);
+});
+function markForms(){ formsEl.querySelectorAll('.chip').forEach(b => b.dataset.sel = b.dataset.f === formA ? 'a' : b.dataset.f === formB ? 'b' : ''); }
+markForms();
+keys.forEach((k, i) => {
+  const r = document.createElement('input');
+  r.type = 'range'; r.min = 0; r.max = 1000; r.id = 's' + i; r.setAttribute('aria-label', 'control ' + (i + 1));
+  r.value = Math.round((flips[i] ? 1 - P[k] : P[k]) * 1000);
+  r.addEventListener('input', () => { const v = r.value / 1000; P[k] = flips[i] ? 1 - v : v; });
+  $('sliders').appendChild(r);
+});
+const pad = $('pad'), padDot = $('padDot');
+function placeDot(){ padDot.style.left = (center.x * 100) + '%'; padDot.style.top = (center.y * 100) + '%'; }
+function padMove(e){ const r = pad.getBoundingClientRect(); center.x = clamp((e.clientX - r.left) / r.width); center.y = clamp((e.clientY - r.top) / r.height); placeDot(); }
+pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); padMove(e); });
+pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId)) padMove(e); });
+pad.addEventListener('keydown', e => { const d = .03; if (e.key==='ArrowLeft') center.x=clamp(center.x-d); if (e.key==='ArrowRight') center.x=clamp(center.x+d); if (e.key==='ArrowUp') center.y=clamp(center.y-d); if (e.key==='ArrowDown') center.y=clamp(center.y+d); placeDot(); });
+placeDot();
+
+/* ---------- shapes ---------- */
+function drawShape(ctx, f, x, y, r, rot, w){
+  if (r < 0.3) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.lineWidth = w; ctx.lineCap = 'butt';
+  if (f === 'dot'){ ctx.beginPath(); ctx.arc(0, 0, Math.max(w * 0.9, r * 0.45), 0, Math.PI * 2); ctx.fill(); }
+  else if (f === 'ring'){ ctx.beginPath(); ctx.arc(0, 0, r * 0.75, 0, Math.PI * 2); ctx.stroke(); }
+  else { ctx.beginPath(); for (const a of ANG[f]){ const c = Math.cos(a) * r, s = Math.sin(a) * r; ctx.moveTo(-c, -s); ctx.lineTo(c, s); } ctx.stroke(); }
+  ctx.restore();
+}
+function svgShape(f, x, y, r, rot, w, col){
+  const n = v => v.toFixed(2), t = `transform="translate(${n(x)} ${n(y)}) rotate(${(rot*180/Math.PI).toFixed(1)})"`;
+  if (f === 'dot') return `<circle ${t} r="${n(Math.max(w * 0.9, r * 0.45))}" fill="${col}"/>`;
+  if (f === 'ring') return `<circle ${t} r="${n(r * 0.75)}" fill="none" stroke="${col}" stroke-width="${n(w)}"/>`;
+  let d = ''; for (const a of ANG[f]){ const c = Math.cos(a) * r, s = Math.sin(a) * r; d += `M${n(-c)} ${n(-s)}L${n(c)} ${n(s)}`; }
+  return `<path ${t} d="${d}" stroke="${col}" stroke-width="${n(w)}" fill="none"/>`;
+}
+
+/* ---------- the field ---------- */
+function field(u, v, t, st){
+  const c = st ? st.center : center;
+  const d1 = Math.hypot(u - c.x, v - c.y), d2 = Math.hypot(u - (1 - c.x), v - c.y);
+  const fr = 6 + eff('freq', st) * 30;
+  const a = Math.sin(d1 * fr - t) * Math.cos(d2 * fr * 0.7 + t * 0.6);
+  const g = Math.sin((u * 0.6 + v) * fr * 0.35 + t * 0.4);
+  return 0.5 + 0.5 * (a * 0.75 + g * 0.25);
+}
+function cells(W, st){
+  const n = Math.round(10 + eff('density', st) * 34), s = W / n, out = [];
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out.push({ x:(i + 0.5) * s, y:(j + 0.5) * s, s, k:j * n + i });
+  return out;
+}
+function cellStyle(c, W, t, st){
+  const f = field(c.x / W, c.y / W, t, st);
+  const maxR = c.s * (0.45 + eff('reach', st) * 0.75);
+  return { r:maxR * (0.25 + 0.75 * f), w:Math.max(1, c.s * (0.05 + eff('weight', st) * 0.22)),
+    form:f > eff('thresh', st) ? (st ? st.formB : formB) : (st ? st.formA : formA), rot:(eff('rot', st) - 0.5) * Math.PI * f };
+}
+function snapshot(t){ return { t, P:{...P}, R:JSON.parse(JSON.stringify(R)), k:readK, center:{...center}, formA, formB }; }
+function renderPNG(st, px){
+  const oc = document.createElement('canvas'); oc.width = px; oc.height = px; const o = oc.getContext('2d');
+  const { mark, ground } = colours(st);
+  o.fillStyle = ground; o.fillRect(0, 0, px, px); o.fillStyle = mark; o.strokeStyle = mark;
+  for (const c of cells(px, st)){ const s = cellStyle(c, px, st.t, st); drawShape(o, s.form, c.x, c.y, s.r, s.rot, s.w); }
+  return oc;
+}
+function renderSVG(st, px){
+  const { mark, ground } = colours(st);
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${px} ${px}" width="${px}" height="${px}"><rect width="${px}" height="${px}" fill="${ground}"/>`;
+  for (const c of cells(px, st)){ const q = cellStyle(c, px, st.t, st); if (q.r >= 0.3) s += svgShape(q.form, c.x, c.y, q.r, q.rot, q.w, mark); }
+  return s + '</svg>';
+}
+
+/* ---------- canvas + cursor ---------- */
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 600, dpr = 1, infl = new Float32Array(4096);
+function size(){
+  const narrow = innerWidth <= 640;
+  const avail = narrow ? innerWidth - 32 : Math.min(innerWidth - 120, innerHeight - 200);
+  W = Math.max(240, Math.min(660, Math.floor(avail)));
+  dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = W * dpr; cv.style.width = W + 'px'; cv.style.height = W + 'px';
+}
+addEventListener('resize', size); size();
+const mouse = { x:-1e4, y:-1e4, px:-1e4, py:-1e4, speed:0, inside:false, global:0, gx:null, gy:null };
+function at(e){ const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.inside = true; }
+cv.addEventListener('pointermove', at); cv.addEventListener('pointerdown', at);
+cv.addEventListener('pointerleave', () => { mouse.inside = false; });
+addEventListener('pointermove', e => { if (mouse.gx != null) mouse.global = lerp(mouse.global, Math.hypot(e.clientX - mouse.gx, e.clientY - mouse.gy), 0.2); mouse.gx = e.clientX; mouse.gy = e.clientY; });
+
+/* ---------- stages ---------- */
+let stage = 'entry', t = 0, last = performance.now(), readT = 0, firstSnap = null, readSnap = null;
+const READ_SECS = 22;
+const GLYPHS = '◌◍◎●○◐◑◒◓◔◕⊕⊗⊘⊙⊚⊛⊜⊝⋄⋆⌖⌗⍟⍣⍤⍥⍨⍩⏀⏁⏂⏃⏄⏅⏆⏇⏈⏉';
+function glyphs(seed, n){ let s = ''; for (let i = 0; i < n; i++){ const v = Math.abs(Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453) % 1; s += GLYPHS[Math.floor(v * GLYPHS.length)]; } return s; }
+
+$('start').addEventListener('click', async () => {
+  const ok = await askSenses();
+  if (ok) enterShape(); else { $('entry').hidden = true; $('refused').hidden = false; $('demo').hidden = false; }
+});
+$('retry').addEventListener('click', async () => { const ok = await askSenses(); if (ok) enterShape(); });
+$('demo').addEventListener('click', enterShape);
+function enterShape(){ $('entry').hidden = true; $('refused').hidden = true; $('app').hidden = false; stage = 'shape'; size(); }
+
+$('go').addEventListener('click', () => {
+  firstSnap = snapshot(t);
+  stage = 'read'; readT = 0;
+  $('controls').hidden = true; $('forms').style.visibility = 'hidden'; $('reading').hidden = false; $('hud').hidden = false;
+});
+function updateReading(dt){
+  readT += dt;
+  const k = smooth(0, READ_SECS, readT);
+  readK = 0.75 * k;
+  const { lat, hr } = placeHour();
+  // where the reading pushes each hidden value
+  R.density = clamp(1 - S.bright);                           // darker room, denser grid
+  R.reach   = clamp(0.3 + S.level * 1.4);                    // louder, strokes reach further and overlap
+  R.weight  = clamp(0.2 + S.level * 0.8);
+  R.rot     = clamp(0.5 + Math.min(mouse.global, 60) / 120); // quicker hand, more turn
+  R.freq    = clamp(0.2 + Math.abs(lat) / 90 * 0.6);         // further from the equator, tighter rings
+  R.thresh  = clamp(0.35 + hr / 24 * 0.4);
+  if (S.clothes && S.back){
+    R.mark = { h:S.clothes.h, s:clamp(S.clothes.s + 35, 30, 90), l:S.back.l > 50 ? 42 : 66 };
+    R.ground = { h:S.back.h, s:clamp(S.back.s, 10, 50), l:clamp(S.back.l, 10, 92) };
+  }
+  const v = [S.level, S.bright, mouse.global / 60, readK];
+  const hud = $('hud').children;
+  hud[0].textContent = glyphs(Math.floor(t * 3) + v[0] * 9, 14);
+  hud[1].textContent = glyphs(Math.floor(t * 2) + v[1] * 7, 12);
+  hud[2].textContent = glyphs(Math.floor(t * 4) + v[2] * 5, 14);
+  hud[3].textContent = glyphs(Math.floor(t * 2.5) + v[3] * 3, 12);
+  $('bar').setAttribute('stroke-dashoffset', (132 * (1 - readT / READ_SECS)).toFixed(1));
+  if (readT >= READ_SECS) toIdea();
+}
+function toIdea(){
+  stage = 'idea'; readSnap = snapshot(t);
+  $('reading').hidden = true; $('hud').hidden = true; $('idea').hidden = false;
+  const ps = [...$('idea').querySelectorAll('p')];
+  ps.forEach((p, i) => setTimeout(() => p.classList.add('on'), reduce ? 0 : 900 + i * 2600));
+  setTimeout(() => { $('toHome').style.opacity = 1; }, reduce ? 0 : 900 + ps.length * 2600);
+}
+$('toHome').addEventListener('click', () => {
+  stage = 'home'; $('idea').hidden = true; $('app').hidden = true; $('home').hidden = false;
+  $('th1').src = renderPNG(firstSnap, 160).toDataURL(); $('th2').src = renderPNG(readSnap, 160).toDataURL(); $('th3').src = $('th2').src;
+});
+$('again').addEventListener('click', () => location.reload());
+
+/* downloads */
+let downloads = null;
+window.claude?.use?.('downloads').then(d => { downloads = d; }).catch(() => {});
+async function saveFile(name, data){
+  const toast = $('toast');
+  if (downloads){
+    try { await downloads.save({ filename:name, data }); toast.textContent = 'Saved.'; }
+    catch (e){ toast.textContent = e && e.code === 'declined' ? 'Not saved.' : 'This view could not save the file.'; }
+    return;
+  }
+  try { // outside claude.ai (opened as a file or on the real site): a plain download
+    const blob = data instanceof Blob ? data : new Blob([data], { type:'image/svg+xml' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast.textContent = 'Saved.';
+  } catch (e){ toast.textContent = 'This view could not save the file.'; }
+}
+document.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click', () => {
+  const [which, fmt] = b.dataset.save.split('-'), st = which === 'first' ? firstSnap : readSnap, name = (which === 'first' ? 'first-pattern' : 'read-pattern') + '.' + fmt;
+  if (fmt === 'svg') saveFile(name, renderSVG(st, 3000));
+  else renderPNG(st, 3000).toBlob(bl => { if (bl) saveFile(name, bl); }, 'image/png');
+}));
+
+/* screensaver: the read pattern keeps breathing */
+const sv = $('sc'), svx = sv.getContext('2d'); let saverOn = false;
+$('openSaver').addEventListener('click', () => {
+  saverOn = true; $('saver').hidden = false;
+  const px = Math.min(1400, Math.floor(Math.min(innerWidth, innerHeight) * Math.min(2, devicePixelRatio || 1)));
+  sv.width = px; sv.height = px;
+  $('saver').requestFullscreen?.().catch(() => {});
+});
+$('saver').addEventListener('click', () => { saverOn = false; $('saver').hidden = true; if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); });
+function drawSaver(){
+  const st = { ...readSnap, t:readSnap.t + (performance.now() / 1000) * 0.3 };
+  const { mark, ground } = colours(st);
+  svx.fillStyle = ground; svx.fillRect(0, 0, sv.width, sv.height); svx.fillStyle = mark; svx.strokeStyle = mark;
+  for (const c of cells(sv.width, st)){ const s = cellStyle(c, sv.width, st.t, st); drawShape(svx, s.form, c.x, c.y, s.r, s.rot, s.w); }
+}
+
+/* ---------- loop ---------- */
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (saverOn){ drawSaver(); requestAnimationFrame(frame); return; }
+  if (stage === 'entry' || stage === 'home'){ requestAnimationFrame(frame); return; }
+  if (stage !== 'idea') sense(t);
+  const inst = mouse.inside && mouse.px > -1e3 ? Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py) / Math.max(dt, 0.001) : 0;
+  mouse.speed += (inst - mouse.speed) * 0.15; mouse.px = mouse.x; mouse.py = mouse.y; mouse.global *= 0.95;
+  const pace = stage === 'idea' ? 0.12 : 0.25 + Math.min(mouse.speed, 2000) / 4000 + (stage === 'read' ? S.level * 1.2 : 0);
+  t += reduce ? 0 : dt * pace;
+  if (stage === 'read') updateReading(dt);
+  if (toneGain && audioCtx){                                  // a quiet tone that follows the pattern
+    const c = baseColours(P);
+    const target = stage === 'read' ? 0.03 + S.level * 0.05 : stage === 'shape' ? 0.015 : 0.01;
+    toneGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.3);
+    toneOsc.frequency.setTargetAtTime(110 + c.mark.h * 0.8 + S.level * 120, audioCtx.currentTime, 0.2);
+  }
+
+  const { mark, ground } = colours();
+  const cs = cells(W);
+  const radius = 40 + Math.min(mouse.speed, 1800) * 0.07;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = ground; ctx.fillRect(0, 0, W, W);
+  const st = [];
+  for (const c of cs){
+    let v = infl[c.k] * (reduce ? 0.85 : 0.965);
+    if (mouse.inside){ const d = Math.hypot(c.x - mouse.x, c.y - mouse.y); if (d < radius) v = Math.max(v, 1 - d / radius); }
+    infl[c.k] = v;
+    if (v > 0.3){ ctx.fillStyle = mark; ctx.fillRect(c.x - c.s / 2 - 0.5, c.y - c.s / 2 - 0.5, c.s + 1, c.s + 1); }
+    st.push([c, cellStyle(c, W, t), v]);
+  }
+  for (const [c, s, v] of st){
+    const col = v > 0.3 ? ground : mark; ctx.fillStyle = col; ctx.strokeStyle = col;
+    drawShape(ctx, s.form, c.x, c.y, s.r * (1 - 0.7 * v), s.rot, s.w * (1 - 0.4 * v));
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
