@@ -16,15 +16,17 @@
 }
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-weight:300;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;
-  overflow-x:hidden;-webkit-user-select:none;user-select:none}
+  margin:0;overflow:hidden;-webkit-user-select:none;user-select:none}
 [hidden]{display:none!important}
-.app{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"field forms" "controls controls";
-  gap:22px;align-items:center;justify-items:center;max-width:900px;margin:0 auto}
-.forms{grid-area:forms}.field{grid-area:field;width:100%;display:flex;justify-content:center;position:relative}
-.controls{grid-area:controls;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;width:100%;min-height:90px}
-.wrap{position:relative}
-canvas#c{display:block;touch-action:none;cursor:crosshair;border-radius:2px}
+.app{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+.field,.wrap{position:absolute;inset:0;overflow:hidden}
+canvas#c{position:absolute;display:block;touch-action:none;cursor:crosshair}
+.forms{position:absolute;z-index:2;right:max(20px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);
+  padding:12px;border-radius:999px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(6px)}
+.controls{position:absolute;z-index:2;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;
+  padding:40px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px));
+  background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 85%,transparent) 45%)}
+#reading{background:none;pointer-events:none}
 .chips{display:grid;grid-template-columns:38px;gap:12px}
 .chip{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);padding:0;cursor:pointer;position:relative;background:transparent;color:var(--fg);display:grid;place-items:center;transition:transform .15s}
 .chip:hover{transform:scale(1.08)}
@@ -46,8 +48,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 /* reading: glyph readouts on the field's edges + a progress ring */
 .hud{position:absolute;inset:0;pointer-events:none;font-size:10px;letter-spacing:.2em;color:var(--fg);mix-blend-mode:difference}
 .hud div{position:absolute;white-space:nowrap;opacity:.85}
-.hud .t{top:8px;left:10px}.hud .b{bottom:8px;right:10px}
-.hud .l{left:8px;bottom:10px;writing-mode:vertical-rl;transform:rotate(180deg)}.hud .r{right:8px;top:10px;writing-mode:vertical-rl}
+.hud .t{top:18px;left:20px}.hud .b{bottom:18px;right:20px}
+.hud .l{left:16px;bottom:20px;writing-mode:vertical-rl;transform:rotate(180deg)}.hud .r{right:16px;top:20px;writing-mode:vertical-rl}
 .ring{width:46px;height:46px}
 .ring circle{fill:none;stroke-width:1}
 .ring .track{stroke:var(--line)}.ring .bar{stroke:var(--fg);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
@@ -71,9 +73,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .btn.ghost{border-color:var(--line);color:var(--dim)}
 .toast{font-size:11px;color:var(--dim);min-height:1em}
 .saver{position:fixed;inset:0;z-index:9;background:#000;display:grid;place-items:center;cursor:none}
-.saver canvas{width:100vmin;height:100vmin}
+.saver{overflow:hidden}.saver canvas{width:100vmax;height:100vmax;flex:none}
 @media (max-width:640px){
-  .app{grid-template-columns:1fr;grid-template-areas:"field" "forms" "controls";gap:18px}
+  .forms{right:auto;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%)}
   .chips{grid-template-columns:repeat(5,38px)}
   .sliders{grid-template-columns:repeat(2,minmax(110px,1fr));width:100%}
 }
@@ -646,11 +648,10 @@ let parts = [];
 const cv = $('c'), ctx = cv.getContext('2d');
 let W = 600, dpr = 1, infl = new Float32Array(4096);
 function size(){
-  const narrow = innerWidth <= 640;
-  const avail = narrow ? innerWidth - 32 : Math.min(innerWidth - 120, innerHeight - 200);
-  W = Math.max(240, Math.min(660, Math.floor(avail)));
-  dpr = Math.min(2, devicePixelRatio || 1);
-  cv.width = W * dpr; cv.height = W * dpr; cv.style.width = W + 'px'; cv.style.height = W + 'px';
+  W = Math.max(240, Math.ceil(Math.max(innerWidth, innerHeight)));
+  dpr = Math.min(2, devicePixelRatio || 1, 2400 / W);              // keep the backing store near 2400px so the strands stay smooth
+  cv.width = Math.round(W * dpr); cv.height = Math.round(W * dpr); cv.style.width = W + 'px'; cv.style.height = W + 'px';
+  cv.style.left = Math.round((innerWidth - W) / 2) + 'px'; cv.style.top = Math.round((innerHeight - W) / 2) + 'px';
 }
 addEventListener('resize', size); size();
 const mouse = { x:-1e4, y:-1e4, px:-1e4, py:-1e4, speed:0, inside:false, global:0, gx:null, gy:null };
@@ -675,6 +676,7 @@ $('demo').addEventListener('click', enterShape);
 function enterShape(){ $('entry').hidden = true; $('refused').hidden = true; $('app').hidden = false; stage = 'shape'; size(); }
 
 $('go').addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
   firstSnap = snapshot(t);
   stage = 'read'; readT = 0;
   $('controls').hidden = true; $('forms').style.visibility = 'hidden'; $('reading').hidden = false; $('hud').hidden = false;
@@ -744,7 +746,7 @@ document.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click'
 const sv = $('sc'), svx = sv.getContext('2d'); let saverOn = false;
 $('openSaver').addEventListener('click', () => {
   saverOn = true; $('saver').hidden = false;
-  const px = Math.min(1100, Math.floor(Math.min(innerWidth, innerHeight)));
+  const px = Math.min(2400, Math.ceil(Math.max(innerWidth, innerHeight)));
   sv.width = px; sv.height = px; svx.drawImage(readImg, 0, 0, px, px); parts = [];
   $('saver').requestFullscreen?.().catch(() => {});
 });
