@@ -346,10 +346,75 @@ body{background-image:none}
 .lv canvas{transition:transform .5s cubic-bezier(.2,.9,.2,1)}.lv:hover canvas{transform:translateY(-3px)}
 .lv[aria-pressed=true] canvas{animation:lvB 4.8s ease-in-out infinite}@keyframes lvB{50%{transform:scale(1.03)}}
 @media (prefers-reduced-motion:reduce){.fs .th::after,.fb .nu::after,button.tg b::after,.ch-r>.ln,.lv canvas{animation:none!important}}
+
+/* ================= CELLS: what you operate is made of cells that fuse and let go ================= */
+.fb>.ln,.fs .ln,.ch-r>.ln{display:none}
+.fb .fill{display:none}
+@keyframes cellB{0%,100%{transform:scale(.9)}50%{transform:scale(1.07)}}
+/* button */
+.fb{height:48px;padding:0 30px 0 46px;color:var(--page)}
+.fb .goo{position:absolute;inset:0;filter:url(#goo);z-index:-1;transition:transform .25s cubic-bezier(.3,1.5,.4,1)}
+.fb .goo i{position:absolute;top:0;height:100%;aspect-ratio:1;border-radius:50%;background:var(--ink);scale:0;transition:scale .7s cubic-bezier(.3,1.4,.4,1) calc(var(--k,0)*70ms);animation:cellB 4.8s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.7s)}
+.fb.in .goo i{scale:1}
+.fb .goo i.bud{height:46%;top:27%;left:calc(var(--px,50%) - 11px);animation:none;transition:scale .7s,transform .55s cubic-bezier(.3,1.5,.4,1),left .25s cubic-bezier(.2,.9,.2,1)}
+.fb:hover .goo i.bud{transform:translateY(calc(var(--sy,-1)*30px))}
+.fb:active .goo{transform:scale(.93)}
+.fb .lb{color:var(--page);mix-blend-mode:normal;transform:none}
+.fb .nu{left:19px;border-radius:50%;border:1.5px solid var(--page);transform:none}
+.fb[aria-pressed=true] .nu{border-color:var(--vio)}
+/* slider */
+.fs{height:34px}
+.fs .trk,.fs .th{display:none}
+.fs .goo{position:absolute;inset:0;filter:url(#goo2)}
+.fs .goo i{position:absolute;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--ink);scale:0;transition:scale .5s cubic-bezier(.3,1.4,.4,1) calc(var(--k)*18ms),width .3s cubic-bezier(.3,1.4,.4,1),height .3s cubic-bezier(.3,1.4,.4,1),margin .3s cubic-bezier(.3,1.4,.4,1)}
+.fs.in .goo i{scale:1}
+.fs .goo i.on{width:13px;height:13px;margin:-6.5px}
+.fs .goo b{position:absolute;top:50%;left:calc(12px + (100% - 24px)*var(--v));width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--ink);scale:0;transition:scale .5s cubic-bezier(.3,1.5,.4,1) .5s}
+.fs.in .goo b{scale:1}.fs.drag .goo b{scale:1.18;transition-delay:0s}
+.fs .nuc{position:absolute;top:50%;left:calc(12px + (100% - 24px)*var(--v));width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--vio);box-shadow:0 0 8px rgba(59,43,255,.8);opacity:0;transition:opacity .3s .9s;pointer-events:none}
+.fs.in .nuc{opacity:1}.fs.zero .nuc{background:var(--page);box-shadow:none}
+.fs .nuc::after{content:'';position:absolute;inset:-9px;border-radius:50%;background:radial-gradient(closest-side,rgba(59,43,255,.5),rgba(59,43,255,0))}
+.fs.in:not(.zero) .nuc::after{animation:breath 4.8s ease-in-out infinite}
+/* loader */
+.fl{filter:url(#goo)}
+.fl i{position:absolute;left:50%;top:50%;width:26%;height:26%;margin:-13%;border-radius:50%;background:var(--ink);--a:calc(var(--k)*60deg);animation:flC 2.6s ease-in-out infinite;animation-delay:calc(var(--k)*-.43s)}
+@keyframes flC{0%,100%{transform:rotate(var(--a)) translateY(-10%) scale(.6)}50%{transform:rotate(var(--a)) translateY(-135%) scale(1)}}
+.fl b{position:absolute;inset:auto;left:50%;top:50%;width:30%;height:30%;margin:-15%;border-radius:50%;background:var(--ink);clip-path:none;animation:cellB 2.6s ease-in-out infinite}
+/* toggle: a cell crosses between two small sockets */
+button.tg i{border:0;width:30px;height:14px;background:none!important;filter:url(#goo2)}
+button.tg i::before,button.tg i::after{content:'';position:absolute;top:4px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+button.tg i::before{left:3px}button.tg i::after{right:3px}
+button.tg b{top:1px;left:0;width:12px;height:12px;border-radius:50%;box-shadow:none!important;transition:left .6s cubic-bezier(.5,0,.2,1),background .4s .2s}
+button.tg b::after{content:none!important}
+.tg[aria-checked=true] b{left:18px}
+.tg:hover b{transform:scale(1.12)}
+.tg[data-st=ask] b{animation:cellB .9s ease-in-out infinite}
+/* list: every row starts with a cell; its measure is a chain of cells that fuse as far as the sense reaches */
+.ch-r .nm::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink);margin-right:9px;vertical-align:1px;transition:background .3s,transform .4s cubic-bezier(.3,1.6,.4,1)}
+.ch-r[aria-pressed=true] .nm::before{background:var(--ink);transform:scale(1.35)}
+.ch-r,.chart .axis{grid-template-columns:134px minmax(0,1fr) 74px}.chart .rows{--l:144px}
+.ch-r .bar{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:0;height:14px;align-items:center;justify-items:center;filter:url(#goo2);transform:none}
+.ch-r .bar i{flex:none;width:4px;height:4px;border-radius:50%;background:var(--faint);transition:width .5s cubic-bezier(.3,1.4,.4,1) calc(var(--j,0)*22ms + var(--i,0)*70ms + .3s),height .5s cubic-bezier(.3,1.4,.4,1) calc(var(--j,0)*22ms + var(--i,0)*70ms + .3s)}
+.chart.in .ch-r .bar i.on,.chart.in .ch-r .bar i.ex{width:calc(100% + 2px);height:auto;aspect-ratio:1}
+.ch-r[aria-pressed=true] .bar i.on{background:var(--ink)}
+.dd a i{border-radius:50%}.dd a:hover i,.dd a:focus-visible i{transform:scale(1.4)}
+.pbar i{border-radius:50%}
+/* ================= WINDOW: a space that shows something is made by four lines ================= */
+@keyframes lnH{from{transform:scaleX(0)}to{transform:none}}@keyframes lnV{from{transform:scaleY(0)}to{transform:none}}
+@keyframes winShow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.win.in>.ln,.dd.open>.ln{transform:none}
+.win.in>.ln.lt,.dd.open>.ln.lt{animation:lnH .55s cubic-bezier(.7,0,.2,1) both}
+.win.in>.ln.lr,.dd.open>.ln.lr{animation:lnV .55s cubic-bezier(.7,0,.2,1) .12s both}
+.win.in>.ln.lb,.dd.open>.ln.lb{animation:lnH .55s cubic-bezier(.7,0,.2,1) .24s both}
+.win.in>.ln.ll,.dd.open>.ln.ll{animation:lnV .55s cubic-bezier(.7,0,.2,1) .36s both}
+.win.in canvas{animation:winShow .7s cubic-bezier(.7,0,.2,1) .5s both}
+.dd{border:0;transform:none;transition:opacity .2s,visibility .2s}
+.dd .g{opacity:0;transition:opacity .3s}.dd.open .g{opacity:1;transition-delay:.45s}
+@media (prefers-reduced-motion:reduce){.fb .goo i,.fl i,.fl b,.win.in>.ln,.win.in canvas,.dd.open>.ln{animation:none!important}.fb .goo i,.fs .goo i,.fs .goo b{transition:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="-40%" y="-90%" width="180%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter><filter id="goo2" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 14 -4"/></filter><filter id="duo" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
 <feColorMatrix in="SourceGraphic" type="matrix" values="-.746 .870 .016 0 .84  -.746 .25 -.064 0 .83  .308 -.955 -.083 0 .81  0 0 0 1 0" result="d"/>
 <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .24  0 0 0 0 .17  0 0 0 0 1  1.7 -1.7 0 0 -.25" result="m"/>
 <feGaussianBlur in="m" stdDeviation="2.6" result="gl"/>
@@ -1151,6 +1216,63 @@ function meadow(OW,OH){const key=OW+'x'+OH;if(MEADOW[key])return MEADOW[key];
 const THERM=[[8,10,60],[30,40,190],[0,170,230],[40,200,90],[250,225,40],[245,90,20],[220,20,30],[255,250,240]];
 function thermalRGB(v){const p=v*(THERM.length-1),i=Math.min(THERM.length-2,Math.floor(p)),f=p-i,a=THERM[i],b=THERM[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
 
+/* ---------- FLOW: the picture is the relation between you and what surrounds you ----------
+   No texture of an animal any more. Each picture is drawn only with fine lines that run between
+   the human body and its surroundings, the way that sense connects them:
+   heat leaves the body · motion streams past it · sight sends rays from it to an eye ·
+   colour is light falling on it and returning, one strand per receptor type ·
+   vibration travels through the ground into it · the electric field loops around it.
+   Vermilion strands carry what humans also sense; violet strands carry what only the other one does.
+   How many strands, and how far they run, follows the measured value. */
+const F_VER=[250,69,21],F_VIO=[59,43,255];
+function waveRGB(nm){let r=0,g=0,b=0;if(nm<440){r=(440-nm)/60;b=1}else if(nm<490){g=(nm-440)/50;b=1}else if(nm<510){g=1;b=(510-nm)/20}else if(nm<580){r=(nm-510)/70;g=1}else if(nm<645){r=1;g=(645-nm)/65}else{r=1}
+  return[Math.round(235*r+10),Math.round(200*g+10),Math.round(235*b+10)]}
+const FLOW={
+  heat:{seed(u,c){for(let q=0;q<40;q++){const x=c.rnd()*c.OW,y=c.rnd()*c.OH;if(c.bs(x,y)>.3)return{x,y,ph:c.rnd()*6.28}}return{x:c.cx,y:c.cy,ph:0}},
+    len:c=>.18+.82*c.t,
+    vel(x,y,s,L,c){const [gx,gy]=c.grad(x,y),m=Math.hypot(gx,gy)||1,w=.55*Math.sin(L.ph+s*5);return[-gx/m-gy/m*w+(x-c.cx)/c.OW*.6,-gy/m+gx/m*w+(y-c.cy)/c.OH*.6-.25*s]}},
+  flicker:{seed(u,c){return{x:c.OW*.035,y:c.OH*(.06+.88*u),ph:c.rnd()*6.28}},len:()=>1,
+    vel(x,y,s,L,c){const [gx,gy]=c.grad(x,y),b=c.bs(x,y),k=c.row.v/9;return[1-b*.35,-gy*7*(1-b)+(.05+.5*b)*Math.sin(x/c.OW*6.28*k+L.ph*(.1+b*2))]}},
+  mosaic:{seed(u,c){for(let q=0;q<40;q++){const x=c.rnd()*c.OW,y=c.rnd()*c.OH;const b=c.bs(x,y);if(b>.18&&b<.62)return{x,y,bow:(c.rnd()-.5)*1.2}}return{x:c.cx,y:c.cy,bow:0}},len:()=>1.5,
+    stop:(x,y,c)=>Math.hypot(x-c.OW*.9,y-c.OH*.9)<c.OW*.012,
+    vel(x,y,s,L,c){const dx=c.OW*.9-x,dy=c.OH*.9-y,m=Math.hypot(dx,dy)||1,w=L.bow*Math.max(0,1-s*1.6);return[dx/m-dy/m*w,dy/m+dx/m*w]}},
+  colour:{seed(u,c){return{x:c.OW*(.04+.92*u),y:c.OH*.03,hit:0,ph:c.rnd()}},len:()=>2,
+    stop:(x,y,c)=>Math.hypot(x-c.OW*.08,y-c.OH*.93)<c.OW*.012,
+    vel(x,y,s,L,c){if(!L.hit&&c.bs(x,y)>.3+L.ph*.35)L.hit=1;if(!L.hit){const [gx,gy]=c.grad(x,y);return[gx*7+(c.cx-x)/c.OW*.35,1]}
+      const dx=c.OW*.08-x,dy=c.OH*.93-y,m=Math.hypot(dx,dy)||1;return[dx/m+dy/m*.35,dy/m-dx/m*.35]}},
+  seismic:{seed(u,c){const side=u<.5?0:1,v=side?(u-.5)*2:u*2;return{x:side?c.OW*(1-.02-.3*v):c.OW*(.02+.3*v),y:c.OH*(.9+.07*c.rnd()),ph:c.rnd()*6.28,up:.25+.75*c.rnd()}},len:()=>1.6,
+    stop:(x,y,c)=>y<c.top-c.OH*.02*(1+3*c.rnd()),
+    vel(x,y,s,L,c){const near=Math.abs(x-c.cx)/c.OW,[gx,gy]=c.grad(x,y),b=c.bs(x,y);if(near>.13&&y>c.OH*.8)return[Math.sign(c.cx-x),.22*Math.sin(x/c.OW*40+L.ph)];
+      return[gx*40+(c.cx-x)/c.OW*.8*(1-b),-1*L.up-.2+gy*14*(1-b)+.25*Math.sin(y/c.OH*30+L.ph)]}},
+  field:{seed(u,c){const a=u*6.283,r=c.OW*.012;return{x:c.cx+Math.cos(a)*r,y:c.top+Math.sin(a)*r}},len:c=>.5+1.6*c.t,
+    stop:(x,y,c)=>Math.hypot(x-c.cx,y-c.bot)<c.OW*.012,
+    vel(x,y,s,L,c){let ex=0,ey=0;for(const [qx,qy,q] of [[c.cx,c.top,1],[c.cx,c.bot,-1]]){const dx=x-qx,dy=y-qy,r=Math.hypot(dx,dy)+c.OW*.004,r3=r*r*r;ex+=q*dx/r3;ey+=q*dy/r3}return[ex,ey]}}
+};
+function renderStill(k,i,w,h,square){const d=DATA[k],row=d.rows[i],dpr=Math.min(2,devicePixelRatio||1);
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr));const g=cv.getContext('2d');
+  const OW=cv.width,OH=cv.height,rnd=rngOf(hashS('flow:'+k+':'+i)),Fx=hiField('human',OW,OH,square),M=FLOW[k];
+  const B=blurF(Fx.F,Fx.RW,Fx.RH,Math.max(2,Math.round(Fx.RW*.022))),bs=upField(B,Fx.RW,Fx.RH,OW,OH),e=OW*.012;
+  let sx=0,sy=0,sm=0,top=OH,bot=0;for(let y=0;y<Fx.RH;y++)for(let x=0;x<Fx.RW;x++){const v=B[y*Fx.RW+x];if(v>.3){sx+=x*v;sy+=y*v;sm+=v;const yy=(y+.5)*OH/Fx.RH;if(yy<top)top=yy;if(yy>bot)bot=yy}}
+  const cx=sm?(sx/sm+.5)*OW/Fx.RW:OW/2,cy=sm?(sy/sm+.5)*OH/Fx.RH:OH/2;
+  const t=row.v==null?0:tOf(d,row.v),hr=d.rows.find(r=>r.img==='human'),th=hr&&hr.v!=null?tOf(d,hr.v):0;
+  let beyond=1;if(row.img==='human')beyond=0;else if(th>0){if(d.range){const tl=tLo(d,row),hl=tLo(d,hr);beyond=clamp((Math.max(0,hl-tl)+Math.max(0,t-th))/Math.max(.001,t-tl))}else beyond=clamp((t-th)/Math.max(t,.001))}
+  if(k==='colour')beyond=row.uv?row.uv/row.v:0;
+  const c={OW,OH,bs,grad:(x,y)=>[bs(x+e,y)-bs(x-e,y),bs(x,y+e)-bs(x,y-e)],t,rnd,cx,cy,top:top+(bot-top)*.12,bot:bot-(bot-top)*.06,row};
+  g.fillStyle='#d6d4cf';g.fillRect(0,0,OW,OH);
+  const small=OW<260*dpr,N=Math.round((small?120:1300)*(.4+.95*t)),S=small?90:240,ds=OW/(small?70:170),steps=Math.round(S*(M.len?M.len(c):1));
+  let hues=null;if(k==='colour'){const vis=row.v-row.uv;hues=[];for(let q=0;q<vis;q++)hues.push(waveRGB(vis===1?540:445+q*(185/(vis-1))));for(let q=0;q<row.uv;q++)hues.push(F_VIO)}
+  g.lineWidth=Math.max(.5,dpr*.45);g.lineJoin='round';
+  const dots=[];
+  for(let n=0;n<N;n++){const L=M.seed((n+.5)/N,c),far=hues?null:rnd()<beyond,col=hues?hues[n%hues.length]:(far?F_VIO:F_VER);
+    let x=L.x,y=L.y,px=0,py=0;g.beginPath();g.moveTo(x,y);let s=0;
+    for(;s<steps;s++){let [vx,vy]=M.vel(x,y,s/steps,L,c);const m=Math.hypot(vx,vy)||1;vx/=m;vy/=m;if(s){vx=px*.72+vx*.28;vy=py*.72+vy*.28;const m2=Math.hypot(vx,vy)||1;vx/=m2;vy/=m2}px=vx;py=vy;x+=vx*ds;y+=vy*ds;
+      if(x<-4||y<-4||x>OW+4||y>OH+4)break;g.lineTo(x,y);if(M.stop&&M.stop(x,y,c))break;
+      if(!small&&rnd()<.004)dots.push([x,y,dpr*.9,col])}
+    g.strokeStyle=`rgba(${col[0]},${col[1]},${col[2]},${small?.5:.26})`;g.stroke();
+    dots.push([L.x,L.y,dpr*(small?.6:1),col]);dots.push([x,y,dpr*(rnd()<.05&&!small?3.4:small?.6:1.1),col])}
+  g.globalCompositeOperation='source-over';for(const [x,y,r,col] of dots){g.fillStyle=`rgb(${col[0]},${col[1]},${col[2]})`;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}
+  return cv}
+
 /* ---------- shared drawing pieces ---------- */
 const TAGS=['','Thermal','Motion','Vision','Vibration','Electric'];
 const FONT='Inter Tight, Helvetica, Arial, sans-serif';
@@ -1215,10 +1337,10 @@ const pb=$('pbar');for(let i=0;i<32;i++)pb.appendChild(document.createElement('i
 function setScene(ch){
   const s=ch.dataset.scene;if(s===scene)return;
   snap.width=sc.width;snap.height=sc.height;snap.getContext('2d').drawImage(sc,0,0);
-  scene=s;trans=0;
+  scene=s;trans=1;if(typeof winMake==='function')winMake();
 
   $('figL').textContent=ch.dataset.fig;$('figR').textContent=ch.dataset.range;$('figTag').textContent=ch.dataset.tag;
-  document.querySelector('.panel').classList.toggle('has-lv',!!DATA[s]);document.querySelector('.panel').classList.toggle('cam-scene',s==='standard'||s==='windows');document.querySelector('.panel').classList.toggle('true-colour',s==='colour'||s==='heat');buildLevels(s);hideTip();
+  document.querySelector('.panel').classList.toggle('has-lv',!!DATA[s]);document.querySelector('.panel').classList.toggle('cam-scene',s==='standard'||s==='windows');document.querySelector('.panel').classList.toggle('true-colour',!!DATA[s]);buildLevels(s);hideTip();
   if(DATA[s]){selRow(s);gCur=tOf(DATA[s],DATA[s].rows[SEL[s]].v)}
 }
 
@@ -1430,8 +1552,8 @@ document.querySelectorAll('.chart').forEach(el=>{const k=el.dataset.k,d=DATA[k],
   let html=`<div class="ch-h"><span>${d.title}</span><em>${d.scale}</em></div><div class="rows">`;
   const hr=d.rows.find(x=>x.img==='human'),nhl=d.range&&hr?Math.round(tLo(d,hr)*24):0;
   d.rows.forEach((r,i)=>{const t=tOf(d,r.v),n=Math.round(t*24),nl=Math.round(tLo(d,r)*24),me=r.img==='human';
-    const bar=r.v==null?'<span class="bar none"></span>':`<span class="bar">${Array.from({length:24},(_,j)=>`<i class="${j>=n||j<nl?'':(me||(j<nh&&j>=nhl))?'on':'ex'}"></i>`).join('')}</span>`;
-    html+=`<button class="ch-r${me?' hum':''}" data-i="${i}" style="--i:${i}" aria-pressed="false" aria-label="${r.n}: ${r.v==null?'no organ':fmtR(d,r)}"><span class="nm">${r.n}</span>${bar}<b>${fmtR(d,r)}</b><i class="ln lt"></i><i class="ln lr"></i><i class="ln lb"></i><i class="ln ll"></i></button>`});
+    const bar=r.v==null?'<span class="bar none"></span>':`<span class="bar">${Array.from({length:24},(_,j)=>`<i style="--j:${j}" class="${j>=n||j<nl?'':(me||(j<nh&&j>=nhl))?'on':'ex'}"></i>`).join('')}</span>`;
+    html+=`<button class="ch-r${me?' hum':''}" data-i="${i}" style="--i:${i}" aria-pressed="false" aria-label="${r.n}: ${r.v==null?'no organ':fmtR(d,r)}"><span class="nm">${r.n}</span>${bar}<b>${fmtR(d,r)}</b></button>`});
   html+=`${th>0?`<span class="ref h" style="--u:${th}" data-lab="${nhl?'':'human limit'}"></span>`:''}${nhl?`<span class="ref h" style="--u:${tLo(d,hr)}" data-lab="human range"></span>`:''}<span class="ref s" style="--u:0"></span></div>`;
   html+=`<div class="axis"><span></span><span><em>${d.inverse?d.fmt(d.max):d.fmt(d.min)}</em><em>${d.inverse?d.fmt(d.min)+' · more sensitive':d.fmt(d.max)}</em></span><span></span></div>`;
   html+=`<div class="lg"><span><i class="on"></i>shared with humans</span><span><i class="ex"></i>beyond humans</span>${th>0?'<span><i class="hl"></i>human limit</span>':''}<span><i class="sl"></i>selected</span></div>`;
@@ -1456,40 +1578,47 @@ function paintLevels(k){LVS.forEach(o=>{const r=o.cv.getBoundingClientRect(),w=r
 // until the visitor points at something, step through the chart on its own
 setInterval(()=>{if(!auto||!DATA[scene])return;const d=DATA[scene];SEL[scene]=(SEL[scene]+1)%d.rows.length;syncSel(scene)},4800);
 
-/* ---------- COMPONENTS: one way of being made ----------
-   Every control is built the same way: four separate lines arrive, each from its own side,
-   they close into a shape, and the shape becomes the component (it fills, its label appears).
-   Lines are one pixel, ink. Violet marks only what is live or beyond the human range. */
+/* ---------- COMPONENTS ----------
+   Two families, each with one job.
+   CELLS: everything you operate (button, slider, toggle, loader, list marks) is made of round cells
+   that touch, fuse and let go, like living tissue (an SVG "goo" filter joins neighbours).
+   WINDOW: every space that shows something (the picture, the menu) is made by four lines that
+   arrive one by one and close a frame; only then does its content appear.
+   Violet marks only what is live or beyond the human range. */
 function mk(el){for(const c of ['lt','lr','lb','ll']){const i=document.createElement('i');i.className='ln '+c;i.setAttribute('aria-hidden','true');el.appendChild(i)}el.classList.add('mk');return el}
 const mkIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.3});
 const mkWatch=el=>{mkIO.observe(el);return el};
 
-/* BUTTON: lines close into a block, the block fills, the label appears */
-function facetButton(b){const f=document.createElement('span');f.className='fill';const n=document.createElement('span');n.className='nu';b.prepend(n);b.prepend(f);mk(b);mkWatch(b);
-  // alive: the label and nucleus lean a little toward the pointer
-  b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5).toFixed(3));b.style.setProperty('--my',((e.clientY-r.top)/r.height-.5).toFixed(3))});
-  b.addEventListener('pointerleave',()=>{b.style.setProperty('--mx',0);b.style.setProperty('--my',0)});return b}
+/* BUTTON: a body of fused cells; they gather when it appears, breathe, and one buds toward the pointer */
+function facetButton(b){const goo=document.createElement('span');goo.className='goo';goo.setAttribute('aria-hidden','true');const n=document.createElement('span');n.className='nu';b.prepend(n);b.prepend(goo);
+  let lw=0;const build=()=>{const w=b.offsetWidth,h=b.offsetHeight;if(!w||w===lw)return;lw=w;const k=Math.max(3,Math.round((w-h)/(h*.55))+1);goo.innerHTML='';
+    for(let j=0;j<k;j++){const c=document.createElement('i');c.style.left=(j/(k-1)*(w-h))+'px';c.style.setProperty('--k',j);goo.appendChild(c)}
+    const bud=document.createElement('i');bud.className='bud';goo.appendChild(bud)};
+  build();new ResizeObserver(build).observe(b);mkWatch(b);
+  b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.setProperty('--px',(e.clientX-r.left)+'px');b.style.setProperty('--sy',e.clientY-r.top<r.height/2?-1:1)});
+  return b}
 
-/* SLIDER: a long frame is drawn, it fills up to the value; the thumb is a small shape of its own */
-function facetSlider(el,{value=1,onInput}={}){
-  el.innerHTML='<div class="trk"><div class="fillb"></div></div><div class="th"></div>';mk(el.firstChild);mk(el.lastChild);mkWatch(el);
+/* SLIDER: a chain of cells; up to the value they swell and fuse, beyond it they stay small and apart. The thumb is a cell with a nucleus. */
+function facetSlider(el,{cells=34,value=1,onInput}={}){
+  el.innerHTML='<div class="goo" aria-hidden="true">'+Array.from({length:cells},(_,k)=>`<i style="--k:${k};left:calc(12px + (100% - 24px)*${k/(cells-1)})"></i>`).join('')+'<b></b></div><span class="nuc" aria-hidden="true"></span>';
+  const cs=[...el.querySelectorAll('.goo i')];mkWatch(el);
   el.setAttribute('role','slider');el.tabIndex=0;el.setAttribute('aria-valuemin','0');el.setAttribute('aria-valuemax','100');
   const st={el,v:value};
-  const paint=()=>{el.style.setProperty('--v',st.v);el.classList.toggle('zero',st.v<.02);el.setAttribute('aria-valuenow',Math.round(st.v*100))};
+  const paint=()=>{el.style.setProperty('--v',st.v);el.classList.toggle('zero',st.v<.02);cs.forEach((c,k)=>c.classList.toggle('on',k/(cells-1)<=st.v+.001));el.setAttribute('aria-valuenow',Math.round(st.v*100))};
   const set=v=>{st.v=clamp(v);paint();onInput&&onInput(st.v)};
-  const at=e=>{const r=el.getBoundingClientRect();set((e.clientX-r.left-11)/(r.width-22))};
+  const at=e=>{const r=el.getBoundingClientRect();set((e.clientX-r.left-12)/(r.width-24))};
   el.addEventListener('pointerdown',e=>{el.classList.add('drag');el.setPointerCapture(e.pointerId);at(e)});
   el.addEventListener('pointermove',e=>{if(el.classList.contains('drag'))at(e)});
   const up=()=>el.classList.remove('drag');el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('keydown',e=>{const s=e.shiftKey?.2:.05;if(e.key==='ArrowRight'||e.key==='ArrowUp'){set(st.v+s);e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){set(st.v-s);e.preventDefault()}else if(e.key==='Home')set(0);else if(e.key==='End')set(1)});
   st.set=v=>{st.v=clamp(v);paint()};paint();return st}
 
-/* LOADER: the same making, on a loop: four lines close a square, it fills, then everything lets go */
-function facetLoader(el){el.setAttribute('role','status');el.innerHTML='<i class="ln lt"></i><i class="ln lr"></i><i class="ln lb"></i><i class="ln ll"></i><b></b>';return el}
+/* LOADER: six cells (the six senses) leave a centre cell, stretch their bridges, and are drawn back in */
+function facetLoader(el){el.setAttribute('role','status');el.innerHTML=Array.from({length:6},(_,k)=>`<i style="--k:${k}"></i>`).join('')+'<b></b>';return el}
 /* ---------- wiring the facet components into the story ---------- */
 const DIST={};
 ['goCam'].forEach(id=>{const b=$(id);facetButton(b);b.classList.add('fb-ready')});
-facetLoader($('pLoad'));facetLoader($('bootL'));document.querySelectorAll('.chart').forEach(mkWatch);mkWatch(mk(document.querySelector('.win')));
+facetLoader($('pLoad'));facetLoader($('bootL'));document.querySelectorAll('.chart').forEach(mkWatch);const WIN=mk(document.querySelector('.win'));function winMake(){WIN.classList.remove('in');void WIN.offsetWidth;WIN.classList.add('in')}winMake();
 $('goCam').onclick=()=>{if(srcMode!=='cam')startCam();glide($('c1').getBoundingClientRect().top+scrollY-document.querySelector('.top').offsetHeight)};
 function slLabel(k){const el=document.querySelector(`.fsl[data-k="${k}"]`);if(!el)return;const r=DATA[k].rows[SEL[k]];
   el.querySelector('.to').textContent=r.img==='human'?'You':r.n;el.querySelector('.v').textContent=Math.round(DIST[k]*100)+'%'}
@@ -1504,6 +1633,7 @@ addEventListener('load',()=>setTimeout(endBoot,900));setTimeout(endBoot,3000);
 {const dd=$('dd'),tb=$('tSenses');let tmo=0;
  dd.innerHTML=['c2','c3','c4','c4b','c5','c6'].map((id,n)=>{const c=$(id),k=c.dataset.scene,d=DATA[k];
   return `<div class="g"><h4><span>0${n+1}</span><b>${c.dataset.tag}</b></h4>`+d.rows.map((r,i)=>`<a role="menuitem" tabindex="0" data-c="${id}" data-k="${k}" data-i="${i}" class="${r.img==='human'?'hum':''}"><i></i><span>${r.n}</span><small>${r.v==null?'—':fmtR(d,r)}</small></a>`).join('')+'</div>'}).join('');
+ mk(dd);
  const place=()=>{const r=tb.getBoundingClientRect();dd.style.left=Math.max(16,Math.min(r.left,innerWidth-dd.offsetWidth-16))+'px'};
  const open=()=>{clearTimeout(tmo);place();dd.classList.add('open');tb.setAttribute('aria-expanded','true')};
  const close=()=>{tmo=setTimeout(()=>{dd.classList.remove('open');tb.setAttribute('aria-expanded','false')},160)};
