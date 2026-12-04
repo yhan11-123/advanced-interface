@@ -411,6 +411,18 @@ button.tg b::after{content:none!important}
 .dd{border:0;transform:none;transition:opacity .2s,visibility .2s}
 .dd .g{opacity:0;transition:opacity .3s}.dd.open .g{opacity:1;transition-delay:.45s}
 @media (prefers-reduced-motion:reduce){.fb .goo i,.fl i,.fl b,.win.in>.ln,.win.in canvas,.dd.open>.ln{animation:none!important}.fb .goo i,.fs .goo i,.fs .goo b{transition:none!important}}
+
+/* button = a liquid cell that divides */
+.fb .goo i{transition:scale .7s cubic-bezier(.3,1.4,.4,1) calc(var(--k,0)*70ms),translate .6s cubic-bezier(.3,1.5,.4,1)}
+.fb.in:hover .goo i.l{translate:-7px 0}.fb.in:hover .goo i.r{translate:7px 0}
+.fb.in:hover .goo i.m{scale:.6;transition-delay:0s}
+.fb.in.div .goo i.l{translate:-20px 0}.fb.in.div .goo i.r{translate:20px 0}
+.fb.in.div .goo i.m,.fb.in.div .goo i.bud{scale:0;transition-delay:0s;transition-duration:.3s}
+.fb .nu::before{content:'';position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid var(--page);opacity:0;transition:translate .5s cubic-bezier(.3,1.5,.4,1),opacity .2s}
+.fb.div .nu::before{translate:13px 0;opacity:1}
+.fb.div .nu{translate:-4px 0}.fb .nu{transition:opacity .3s,background .3s,box-shadow .3s,translate .5s cubic-bezier(.3,1.5,.4,1)}
+.fb .lb{transition:opacity .35s,letter-spacing .5s cubic-bezier(.3,1.5,.4,1)}.fb.div .lb{letter-spacing:.06em}
+.dd.mk{position:fixed}
 </style>
 </head>
 <body>
@@ -1589,13 +1601,16 @@ function mk(el){for(const c of ['lt','lr','lb','ll']){const i=document.createEle
 const mkIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.3});
 const mkWatch=el=>{mkIO.observe(el);return el};
 
-/* BUTTON: a body of fused cells; they gather when it appears, breathe, and one buds toward the pointer */
+/* BUTTON: one liquid cell. It gathers from smaller cells, breathes, pinches in the middle when you come near,
+   and divides into two daughter cells when pressed, which then fuse again */
 function facetButton(b){const goo=document.createElement('span');goo.className='goo';goo.setAttribute('aria-hidden','true');const n=document.createElement('span');n.className='nu';b.prepend(n);b.prepend(goo);
   let lw=0;const build=()=>{const w=b.offsetWidth,h=b.offsetHeight;if(!w||w===lw)return;lw=w;const k=Math.max(3,Math.round((w-h)/(h*.55))+1);goo.innerHTML='';
-    for(let j=0;j<k;j++){const c=document.createElement('i');c.style.left=(j/(k-1)*(w-h))+'px';c.style.setProperty('--k',j);goo.appendChild(c)}
+    for(let j=0;j<k;j++){const c=document.createElement('i');c.style.left=(j/(k-1)*(w-h))+'px';c.style.setProperty('--k',j);const u=j/(k-1);c.className=Math.abs(u-.5)<.5/(k-1)+.01?'m':u<.5?'l':'r';goo.appendChild(c)}
     const bud=document.createElement('i');bud.className='bud';goo.appendChild(bud)};
   build();new ResizeObserver(build).observe(b);mkWatch(b);
   b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.setProperty('--px',(e.clientX-r.left)+'px');b.style.setProperty('--sy',e.clientY-r.top<r.height/2?-1:1)});
+  // pressing it makes the cell divide: two daughter cells part, then fuse again
+  let dv=0;b.addEventListener('click',()=>{b.classList.add('div');clearTimeout(dv);dv=setTimeout(()=>b.classList.remove('div'),720)});
   return b}
 
 /* SLIDER: a chain of cells; up to the value they swell and fuse, beyond it they stay small and apart. The thumb is a cell with a nucleus. */
