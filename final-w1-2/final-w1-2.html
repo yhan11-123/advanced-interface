@@ -140,14 +140,14 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--faint)}
   <div class="callout"><b>How to use</b>Move your cursor over each note’s graph and it links to the signals it reaches. Drag the handles on the axis below to change what can be linked.</div>
   <div class="row"><a class="btn pri" href="#hear">Open the first note</a></div>
  </div>
- <div class="embed"><div class="ehead"><span>What a human is linked to now</span><span>grey lines = human senses</span></div><div class="mini" id="mini"></div></div>
+ <div class="embed"><div class="ehead"><span>What a human is linked to now</span><span>colour = part of each sense’s range</span></div><div class="mini" id="mini"></div></div>
  </div>
 </section>
 <div id="chapters"></div>
 <section class="note" id="map">
  <div class="crumb">Range of Senses / <b>Sensory map</b></div>
  <h1>My sensory map</h1>
- <p>The ranges you set in the earlier notes come together in one graph. Violet lines are links human senses could never reach. Keep changing them in the panel on the right, and drag any node to move it.</p>
+ <p>The ranges you set in the earlier notes come together in one graph. Bright lines are links human senses could never reach; faint ones are what a human already has. Keep changing them in the panel on the right, and drag any node to move it.</p>
  <div class="counts"><div><b id="cH">0</b><span>signals a human reaches</span></div><div><b id="cU" style="color:var(--ac2)">0</b><span>signals you reach now</span></div><div><b id="cA" style="color:var(--mut)">0</b><span>signals in the world</span></div></div>
  <div class="gwrap" id="gwrap">
   <div class="big" id="big"><button class="btn pbtn" id="bPoster">View as poster</button><div class="ptitle"><b id="pName">Sensory fingerprint</b><span id="pSub"></span></div></div>
@@ -222,6 +222,11 @@ function fmt(s,v){
  return +v.toPrecision(3)+' '+s.unit}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const subs=[];const changed=()=>subs.forEach(f=>f());
+const PAL=['#ff5a4a','#ffcf5c','#f59ac6','#5a6bff','#4fd3ff','#3fe0a0'];
+const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const spec=t=>{const x=Math.max(0,Math.min(.999,t))*(PAL.length-1),i=x|0,f=x-i,a=hx(PAL[i]),b=hx(PAL[i+1]);return`rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')})`};
+const SC={hear:'#5a6bff',see:'#f59ac6',heat:'#ff5a4a',vib:'#3fe0a0',elec:'#ffcf5c',time:'#4fd3ff'};
+const mix=(h,t)=>{const a=hx(h),k=.75+t*.5;return`rgb(${a.map(v=>Math.min(255,Math.round(v*k))).join(',')})`};
 const ICON='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/></svg>';
 
 document.getElementById('side').innerHTML=[['intro','Intro'],...S.map(s=>[s.id,s.name]),['map','Sensory map'],['read','The graph that reads you']].map(a=>`<li><a href="#${a[0]}">${ICON}${a[1]}</a></li>`).join('');
@@ -252,7 +257,7 @@ function axis(el,s,compact){
   <button class="h" data-h="0" aria-label="${s.name} range, low end"></button><button class="h" data-h="1" aria-label="${s.name} range, high end"></button></div>`;
  const ax=el.querySelector('.ax'),rb=el.querySelector('.rb'),hs=el.querySelectorAll('.h'),sg=el.querySelectorAll('.sg'),rt=el.querySelector('[data-k=rt]');
  const paint=()=>{const[a,b]=st[s.id];rb.style.left=a*100+'%';rb.style.width=(b-a)*100+'%';hs[0].style.left=a*100+'%';hs[1].style.left=b*100+'%';
-  rt.textContent=fmt(s,V(s,a))+' – '+fmt(s,V(s,b));sg.forEach((d,i)=>{const g=s.g[i];d.className='sg'+(inU(s,g)?' in':inH(s,g)?' hu':'')})};
+  rt.textContent=fmt(s,V(s,a))+' – '+fmt(s,V(s,b));sg.forEach((d,i)=>{const g=s.g[i],on=inU(s,g)||inH(s,g);d.className='sg';d.style.background=on?spec(g.t):'#4a4a4a';d.style.opacity=on?1:.6})};
  const set=(k,t)=>{const r=st[s.id];t=Math.max(0,Math.min(1,t));if(k)r[1]=Math.max(t,r[0]+.03);else r[0]=Math.min(t,r[1]-.03);r[0]=Math.max(0,r[0]);r[1]=Math.min(1,r[1]);changed()};
  hs.forEach(h=>{const k=+h.dataset.h;
   h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);e.preventDefault()});
@@ -287,13 +292,13 @@ function graph(box,build,o={}){
   if(!W)return;const reach=step();cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   const nb=new Set();if(hov){nb.add(hov);E.forEach(e=>{if(e.a===hov)nb.add(e.b);if(e.b===hov)nb.add(e.a)})}
   const dim=n=>hov&&!nb.has(n);
-  E.forEach(e=>{const on=hov&&(e.a===hov||e.b===hov);cx.globalAlpha=hov&&!on?.12:1;cx.strokeStyle=e.t==='u'?(on?'#b9a6ff':'rgba(139,108,246,.75)'):on?'#e6e6e6':'rgba(170,170,170,.38)';cx.lineWidth=on?1.6:1;cx.beginPath();cx.moveTo(e.a.x,e.a.y);cx.lineTo(e.b.x,e.b.y);cx.stroke()});
+  E.forEach(e=>{const on=hov&&(e.a===hov||e.b===hov),col=e.b.col||e.a.col||'#aaa';cx.globalAlpha=hov&&!on?.08:e.t==='m'?.35:e.t==='u'?.9:.45;cx.strokeStyle=e.t==='m'?'#888':col;cx.lineWidth=on?1.6:e.t==='u'?1.1:.8;cx.beginPath();cx.moveTo(e.a.x,e.a.y);cx.lineTo(e.b.x,e.b.y);cx.stroke()});
   if(cur&&o.reach){cx.globalAlpha=1;cx.strokeStyle='rgba(169,147,255,.18)';cx.setLineDash([2,4]);cx.beginPath();cx.arc(cur[0],cur[1],o.R(),0,7);cx.stroke();cx.setLineDash([]);
-   reach.forEach(n=>{cx.strokeStyle='#a993ff';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(cur[0],cur[1]);cx.lineTo(n.x,n.y);cx.stroke()});
+   reach.forEach(n=>{cx.strokeStyle=n.col||'#a993ff';cx.lineWidth=1.3;cx.beginPath();cx.moveTo(cur[0],cur[1]);cx.lineTo(n.x,n.y);cx.stroke()});
    cx.fillStyle='#a993ff';cx.beginPath();cx.arc(cur[0],cur[1],4,0,7);cx.fill()}
   cx.textAlign='center';
-  N.forEach(n=>{const r=rad(n),lit=reach.includes(n),c=n===hov?'#a993ff':n.k==='me'?'#f0f0f0':lit||n.c==='u'?'#a993ff':n.deg?'#b5b5b5':'#4d4d4d';
-   cx.globalAlpha=dim(n)?.18:1;cx.fillStyle=c;cx.beginPath();cx.arc(n.x,n.y,r,0,7);cx.fill();
+  N.forEach(n=>{const r=rad(n),lit=reach.includes(n),c=n.k==='me'?'#f4f4f4':n.col||'#b5b5b5',off=n.k==='sig'&&!n.deg&&!lit;
+   cx.globalAlpha=dim(n)?.15:off?.28:1;cx.fillStyle=c;cx.beginPath();cx.arc(n.x,n.y,r,0,7);cx.fill();
    if(n===hov&&n.k==='hub'){cx.font='600 13.5px Inter,sans-serif';cx.fillStyle='#e6e6e6';cx.lineWidth=4;cx.strokeStyle='#1e1e1e';cx.strokeText(n.lab,n.x,n.y+r+15);cx.fillText(n.lab,n.x,n.y+r+15)}});
   cx.globalAlpha=1;o.frame&&o.frame(reach)}
  const pick=(x,y)=>{let best=null,bd=1e9;N.forEach(n=>{const d=Math.hypot(n.x-x,n.y-y);if(d<rad(n)+8&&d<bd){bd=d;best=n}});return best};
@@ -313,7 +318,7 @@ function graph(box,build,o={}){
 document.querySelectorAll('.gv').forEach(box=>{
  const s=S.find(x=>x.id===box.dataset.s),emb=box.closest('.embed'),kh=emb.querySelector('[data-k=h]'),ku=emb.querySelector('[data-k=u]'),kr=emb.querySelector('[data-k=r]');
  let G;const R=()=>Math.max(90,Math.min(box.clientWidth,box.clientHeight)*.24);
- G=graph(box,()=>({nodes:[{id:'me',lab:'me',k:'me'},...s.g.map(g=>({id:g.id,k:'sig',g}))],
+ G=graph(box,()=>({nodes:[{id:'me',lab:'me',k:'me'},...s.g.map(g=>({id:g.id,k:'sig',g,col:spec(g.t)}))],
   links:s.g.filter(g=>inH(s,g)).map(g=>({a:'me',b:g.id,t:'h'}))}),
   {pinMe:true,len:80,rep:420,R,
    reach:c=>c?[...G.nodes().values()].filter(n=>n.g&&!inH(s,n.g)&&inU(s,n.g)&&Math.hypot(n.x-c[0],n.y-c[1])<R()):[],
@@ -323,8 +328,8 @@ document.querySelectorAll('.gv').forEach(box=>{
 
 /* full vault graph */
 function vault(human){return()=>{const nodes=[{id:'me',lab:'me',k:'me'}],links=[];
- S.forEach(s=>{nodes.push({id:'hub'+s.id,lab:s.name,k:'hub'});links.push({a:'me',b:'hub'+s.id,t:'m'});
-  s.g.forEach(g=>{const c=human?inH(s,g):inU(s,g);nodes.push({id:g.id,k:'sig',c:c&&!inH(s,g)?'u':''});if(c)links.push({a:'hub'+s.id,b:g.id,t:inH(s,g)?'h':'u'})})});
+ S.forEach(s=>{nodes.push({id:'hub'+s.id,lab:s.name,k:'hub',col:SC[s.id]});links.push({a:'me',b:'hub'+s.id,t:'m'});
+  s.g.forEach(g=>{const c=human?inH(s,g):inU(s,g);nodes.push({id:g.id,k:'sig',col:mix(SC[s.id],g.t)});if(c)links.push({a:'hub'+s.id,b:g.id,t:inH(s,g)?'h':'u'})})});
  return{nodes,links}}}
 graph(document.getElementById('mini'),vault(true),{pinMe:true,len:24,rep:160,small:true});
 const all=S.reduce((a,s)=>a+s.g.length,0);
