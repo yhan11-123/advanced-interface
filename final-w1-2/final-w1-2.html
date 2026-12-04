@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Range of Senses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE art piece, quiet; a personal knowledge vault
+   IDEA a note-taking vault whose graph view is the work: links = the human wish to connect with other things
+   PICTURE a force graph per note; the cursor reaches out and links to signals the chosen range can sense
+   COLOUR graphite ground #1e1e1e, grey nodes and links, one violet accent for every connection beyond the human
+   TYPE Inter + Noto Sans KR, JetBrains Mono for values
+   LAYOUT sidebar of notes left, note pane right (text column + graph embed); final note = full graph with a settings panel */
+:root{color-scheme:dark;--bg:#1e1e1e;--bg2:#262626;--side:#181818;--bd:#363636;--ink:#dadada;--mut:#9a9a9a;--faint:#666;--ac:#8b6cf6;--ac2:#a993ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+aside{background:var(--side);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5;padding:8px max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+aside .vault{display:none}
+aside ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+aside a{display:flex;align-items:center;gap:8px;color:var(--mut);text-decoration:none;font-size:14px;padding:5px 10px;border-radius:5px;white-space:nowrap}
+aside a svg{flex:none;opacity:.7}
+aside li{flex:none}
+aside a:hover{background:#2a2a2a;color:var(--ink)}
+aside a.on{background:#2f2a40;color:#fff}
+main{min-width:0}
+.note{padding:clamp(36px,5vw,64px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(40px,5vw,72px) max(5vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--bd)}
+.crumb{font-size:13px;color:var(--faint);margin-bottom:18px}
+.crumb b{color:var(--mut);font-weight:500}
+h1{font-size:clamp(32px,3.6vw,44px);line-height:1.15;letter-spacing:-.02em;margin:0 0 18px;font-weight:700}
+h1.hero{font-size:clamp(36px,4.4vw,54px)}
+p{margin:0 0 14px;color:#c9c9c9;max-width:36em}
+.wl{color:var(--ac2);text-decoration:none;border-bottom:1px solid rgba(169,147,255,.3)}
+.wl:hover{border-color:var(--ac2)}
+.wl::before{content:"[[";opacity:.45}.wl::after{content:"]]";opacity:.45}
+.props{margin:0 0 22px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:8px 0;max-width:36em}
+.props div{display:grid;grid-template-columns:8.5em 1fr;gap:10px;padding:3px 0;font-size:14px}
+.props dt{color:var(--mut);display:flex;gap:8px;align-items:center}
+.props dt::before{content:"";width:10px;height:10px;border:1.5px solid var(--faint);border-radius:2px}
+.props dd{margin:0;font:13.5px/1.7 "JetBrains Mono",monospace}
+.tag{display:inline-block;font:500 12.5px Inter,sans-serif;color:var(--ac2);background:rgba(139,108,246,.14);padding:1px 9px;border-radius:999px;margin-right:4px}
+.callout{border-left:2px solid var(--ac);background:rgba(139,108,246,.08);padding:12px 16px;border-radius:0 6px 6px 0;margin:18px 0;max-width:36em;font-size:15px;color:#d4d4d4}
+.callout b{display:block;color:var(--ac2);font-size:14px;margin-bottom:2px}
+.split{display:grid;gap:30px}
+.embed{border:1px solid var(--bd);border-radius:8px;background:var(--bg);overflow:hidden}
+.ehead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--bd);background:var(--bg2);font-size:13px;color:var(--mut)}
+.ehead b{color:var(--ink);font-weight:500}
+.ehead .u b{color:var(--ac2)}
+.ehead span{white-space:nowrap}
+.gv{position:relative;height:clamp(360px,56vh,540px);cursor:crosshair;touch-action:pan-y}
+.gv canvas{position:absolute;inset:0;width:100%;height:100%}
+.ghint{position:absolute;left:14px;bottom:10px;font-size:13px;color:var(--faint);pointer-events:none}
+.axis{position:relative;height:84px;border-top:1px solid var(--bd);background:var(--bg2);user-select:none;touch-action:none}
+.axl{position:absolute;left:18px;top:9px;font-size:13px;color:var(--mut)}
+.axl b{color:var(--ink);font-weight:500}
+.axr{position:absolute;right:18px;top:9px;font-size:13px;color:var(--faint)}
+.ax{position:absolute;left:26px;right:26px;top:44px;height:4px;border-radius:2px;background:#3a3a3a}
+.tick{position:absolute;top:10px;width:1px;height:5px;background:#4a4a4a}
+.tick span{position:absolute;top:6px;left:0;transform:translateX(-50%);font:12px "JetBrains Mono",monospace;color:var(--faint);white-space:nowrap}
+.hb{position:absolute;top:-2px;height:8px;border-radius:4px;border:1.5px solid var(--ink)}
+.rb{position:absolute;top:0;height:4px;border-radius:2px;background:var(--ac)}
+.sg{position:absolute;top:-12px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#4a4a4a;transition:background .2s}
+.sg.in{background:var(--ac2)}.sg.hu{background:var(--ink)}
+.h{position:absolute;top:-7px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#f2f2f2;border:0;box-shadow:0 0 0 3px var(--bg2),0 0 0 4px var(--ac);cursor:ew-resize;padding:0}
+.h:hover{background:#fff;box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--ac2)}
+.h:focus-visible,.btn:focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
+.btn{appearance:none;border:1px solid var(--bd);background:#2a2a2a;color:var(--ink);font:500 14px Inter,"Noto Sans KR",sans-serif;height:40px;padding:0 14px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{background:#333}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.pri:hover{background:#7a58f0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.mini{position:relative;height:clamp(340px,48vh,480px)}
+.mini canvas{position:absolute;inset:0;width:100%;height:100%}
+.gwrap{position:relative;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--bg)}
+.big{position:relative;height:min(84vh,820px);min-height:480px;touch-action:none}
+.big canvas{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--bg2);border-top:1px solid var(--bd);padding:6px 0 14px}
+.pg{padding:10px 16px 2px;font-size:13px;color:var(--mut);display:flex;justify-content:space-between}
+.pg b{color:var(--ink);font-weight:600}
+.panel .axis{height:66px;border-top:0;background:transparent}
+.panel .axl{top:2px;left:16px}.panel .axr{top:2px;right:16px}.panel .ax{top:36px;left:22px;right:22px}
+.panel .tick span{display:none}
+.panel .row{margin:10px 16px 0}
+.counts{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 22px}
+.counts div{display:grid}
+.counts b{font:500 clamp(28px,3vw,38px)/1 "JetBrains Mono",monospace;letter-spacing:-.03em}
+.counts span{font-size:13px;color:var(--mut);margin-top:6px}
+.ptitle{display:none;position:absolute;left:24px;bottom:20px;pointer-events:none}
+.poster .ptitle{display:block}
+.poster .panel{display:none}
+.ptitle b{display:block;font:700 26px/1.15 Inter,"Noto Sans KR",sans-serif;letter-spacing:-.02em}
+.ptitle span{font:13px "JetBrains Mono",monospace;color:var(--mut)}
+.pbtn{position:absolute;right:12px;top:12px;z-index:2}
+.rd{display:grid;gap:0}
+.rv{position:relative;height:min(84vh,820px);min-height:480px;touch-action:none;background:#111;cursor:none}
+.rv canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
+.rv video{display:none}
+.chips{display:grid;gap:0;padding:4px 16px}
+.chips div{display:grid;grid-template-columns:6.5em 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:13.5px}
+.chips dt{color:var(--mut)}
+.chips dd{margin:0;height:4px;border-radius:2px;background:#3a3a3a;position:relative;overflow:hidden}
+.chips dd i{position:absolute;left:0;top:0;bottom:0;background:var(--ac);border-radius:2px;width:0}
+.chips span{font:12.5px "JetBrains Mono",monospace;color:var(--mut);min-width:4.2em;text-align:right;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;background:#555}
+.pnote{padding:10px 16px 0;font-size:13px;color:var(--mut);line-height:1.6}
+.pnote b{color:var(--ink);font-weight:500}
+@media(min-width:900px){.rd{grid-template-columns:minmax(0,1fr) 300px}.rd .panel{border-top:0;border-left:1px solid var(--bd)}}
+@media(max-width:600px){.rv{height:520px;min-height:0}}
+footer{padding:24px max(5vw,16px);font-size:13px;color:var(--faint)}
+@media(min-width:900px){
+ .app{grid-template-columns:232px minmax(0,1fr)}
+ aside{height:100vh;border-bottom:0;border-right:1px solid var(--bd);padding:18px 10px}
+ aside .vault{display:block;font-size:13px;color:var(--mut);padding:0 10px 12px;font-weight:600}
+ aside ul{display:grid;gap:1px;overflow:visible}
+ .note{padding-left:clamp(28px,4vw,64px);padding-right:clamp(28px,4vw,64px)}
+ .gwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px}
+ .panel{border-top:0;border-left:1px solid var(--bd)}
+ .poster .gwrap{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1200px){.split{grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start}.split .txt{position:sticky;top:40px}}
+@media(max-width:600px){.gv{height:400px}.big{height:520px;min-height:0}.axr{display:none}.tick:nth-child(even) span{display:none}}
+</style>
+</head>
+<body>
+
+<div class="app">
+<aside><div class="vault">Range of Senses</div><ul id="side"></ul></aside>
+<main>
+<section class="note" id="intro">
+ <div class="split">
+ <div class="txt">
+  <div class="crumb">Range of Senses / <b>Intro</b></div>
+  <h1 class="hero">The wish to connect with something</h1>
+  <dl class="props"><div><dt>tags</dt><dd><span class="tag">#mind</span><span class="tag">#senses</span><span class="tag">#communication</span></dd></div><div><dt>notes</dt><dd>intro + 6 senses + map</dd></div></dl>
+  <p>When we decide whether something has a mind, we ask whether it can communicate with us. Underneath that question is a longing: to connect with something else, and to know it.</p>
+  <p>Change the standard to “what can it sense, and how widely,” and humans connect only within a narrow band. The notes in this vault widen <a class="wl" href="#hear">Hearing</a>, <a class="wl" href="#see">Vision</a>, <a class="wl" href="#heat">Heat</a>, <a class="wl" href="#vib">Vibration</a>, <a class="wl" href="#elec">Electric</a> and <a class="wl" href="#time">Time</a> one by one, then join them all in the <a class="wl" href="#map">Sensory map</a>.</p>
+  <div class="callout"><b>How to use</b>Move your cursor over each note’s graph and it links to the signals it reaches. Drag the handles on the axis below to change what can be linked.</div>
+  <div class="row"><a class="btn pri" href="#hear">Open the first note</a></div>
+ </div>
+ <div class="embed"><div class="ehead"><span>What a human is linked to now</span><span>grey lines = human senses</span></div><div class="mini" id="mini"></div></div>
+ </div>
+</section>
+<div id="chapters"></div>
+<section class="note" id="map">
+ <div class="crumb">Range of Senses / <b>Sensory map</b></div>
+ <h1>My sensory map</h1>
+ <p>The ranges you set in the earlier notes come together in one graph. Violet lines are links human senses could never reach. Keep changing them in the panel on the right, and drag any node to move it.</p>
+ <div class="counts"><div><b id="cH">0</b><span>signals a human reaches</span></div><div><b id="cU" style="color:var(--ac2)">0</b><span>signals you reach now</span></div><div><b id="cA" style="color:var(--mut)">0</b><span>signals in the world</span></div></div>
+ <div class="gwrap" id="gwrap">
+  <div class="big" id="big"><button class="btn pbtn" id="bPoster">View as poster</button><div class="ptitle"><b id="pName">Sensory fingerprint</b><span id="pSub"></span></div></div>
+  <div class="panel" id="panel">
+   <div class="pg"><b>Filters · sense ranges</b><span>outlined = human</span></div>
+   <div id="paxes"></div>
+   <div class="row"><button class="btn" id="bHuman">Human default</button><button class="btn" id="bOpen">Open all</button><button class="btn" id="bRand">Random body</button></div>
+  </div>
+ </div>
+</section>
+<section class="note" id="read">
+ <div class="crumb">Range of Senses / <b>The graph that reads you</b></div>
+ <h1>Now the graph reads you</h1>
+ <p>With the body you chose, it now senses the person in front of the screen. How you play with the cursor, the colour you wear, the sound around you and the way you move all change the shape of the connections. The wider you opened a sense, the more sensitive it is to that input.</p>
+ <div class="callout"><b>Play with the cursor</b>Branches grow from the centre and reach toward your cursor. Stay still and they gather; move fast and they split and scatter; draw circles and they curl.</div>
+ <div class="gwrap rd" id="rdwrap">
+  <div class="rv" id="rv"><video id="cam" playsinline muted></video><button class="btn pbtn" id="rPoster">View as poster</button><div class="ptitle"><b id="rName">A person, read</b><span id="rSub"></span></div></div>
+  <div class="panel">
+   <div class="pg"><b>Inputs · what is being read</b><span id="rMode">cursor only</span></div>
+   <dl class="chips" id="chips"></dl>
+   <div class="row"><button class="btn pri" id="rStart">Turn on camera and mic</button><button class="btn" id="rSim">Simulated input</button></div>
+   <p class="pnote" id="rMsg">Nothing is recorded or saved. No sound is ever played; only loudness and pitch are read.</p>
+   <p class="pnote"><b>Senses and inputs</b><br>Hearing → sensitivity to sound<br>Vision → how strongly clothing colour is read<br>Vibration → sensitivity to body movement<br>Time → how fast it reacts to the cursor<br>Electric → how far branches reach<br>Heat → how warm the lines turn</p>
+  </div>
+ </div>
+</section>
+<footer>Values are approximate figures reported across studies. No sound is ever played; every sense is translated only into connections on screen.</footer>
+</main>
+</div>
+
+<script>
+{
+const S=[
+{id:'hear',name:'Hearing',unit:'Hz',min:1,max:200000,hu:[20,20000],
+ q:'How low, and how high, can you hear?',
+ t:['Sound is air shaking. The human ear only takes vibrations between 20 and 20,000 times a second as sound.','Infrasound below that travels for kilometres; ultrasound above it can draw the shape of things in the dark. This note never plays sound. What is heard only becomes a line.'],
+ f:[['human','20 Hz – 20 kHz'],['lower','down to ~1 Hz'],['higher','up to ~200 kHz']],
+ g:[2,14,250,600,4000,25000,45000,70000,120000]},
+{id:'see',name:'Vision',unit:'nm',min:250,max:1200,hu:[380,740],tk:[300,400,500,600,800,1000],
+ q:'Which wavelengths of light do you see as colour?',
+ t:['The human eye sees only light between 380 and 740 nanometres as colour. The whole rainbow fits inside that narrow band.','Widen toward ultraviolet and hidden paths on petals and patterns on wings appear; widen toward infrared and you link to remote controls and security cameras.'],
+ f:[['human','380 – 740 nm'],['ultraviolet','from ~300 nm'],['near infrared','up to ~1100 nm']],
+ g:[300,350,365,470,550,600,680,850,940]},
+{id:'heat',name:'Heat',unit:'°C',min:.0001,max:100,hu:[.5,45],
+ q:'How small a warmth can you feel from a metre away?',
+ t:['Skin needs a change of about half a degree to feel warmth, and above 45 °C it stops being a sense and becomes pain.','Read heat from a distance and you link to a mouse in the grass or a wildfire tens of kilometres away. The axis is the temperature change felt at one metre.'],
+ f:[['human','~0.5 – 45 °C'],['more sensitive','~0.001 °C'],['measured as','change at 1 m']],
+ g:[.0005,.002,.004,.03,.2,1,8,25]},
+{id:'vib',name:'Vibration',unit:'Hz',min:.5,max:10000,hu:[10,1000],
+ q:'How much of the shaking through ground and body do you feel?',
+ t:['If sound is air, vibration is ground and body. Human skin feels shaking best between 10 and 1,000 times a second.','Read it through the soles of the feet and you link to the first tremor of a distant earthquake and movement under the sand.'],
+ f:[['human','~10 – 1000 Hz'],['most sensitive','~250 Hz'],['wider','~0.5 Hz – 10 kHz']],
+ g:[1,3,20,170,300,1500,3000]},
+{id:'elec',name:'Electric',unit:'V/m',min:1e-7,max:1e6,hu:[1e4,1e6],
+ q:'How faint an electric field from living things can you feel?',
+ t:['Every muscle and heart gives off a very weak electric field. Humans only feel something at the level of static that makes hair stand up.','This axis spans 13 orders of magnitude. Widen it downward and you link to the heartbeat of a fish hidden in sand and the charge on a flower.'],
+ f:[['human','above ~10 kV/m'],['fainter','~0.0000005 V/m'],['gap','~10 billion ×']],
+ g:[5e-7,3e-6,1e-3,30,200,5e4,3e5]},
+{id:'time',name:'Time',unit:'Hz',min:.5,max:1000,hu:[.5,60],
+ q:'Into how many pieces do you cut one second?',
+ t:['Humans cut a second into about 60 pieces. Faster flicker looks like steady light, and fast wings blur into a circle.','Widen this band and you link to every flicker of a fluorescent lamp and every single wingbeat.'],
+ f:[['human','up to ~60 Hz'],['finer','~300 Hz and above'],['what changes','blur → separate frames']],
+ g:[1.2,2,24,50,120,200,300,600]}
+];
+const L=Math.log10,T=(s,v)=>(L(v)-L(s.min))/(L(s.max)-L(s.min)),V=(s,t)=>10**(L(s.min)+t*(L(s.max)-L(s.min)));
+const st={};S.forEach(s=>{st[s.id]=[0,1];s.ht=[T(s,s.hu[0]),T(s,s.hu[1])];{let q=s.id.length*7919+11;const r=()=>(q=q*16807%2147483647)/2147483647;const vs=[...s.g];while(vs.length<48)vs.push(V(s,r()));s.g=vs.sort((x,y)=>x-y).map((v,i)=>({id:s.id+i,v,t:T(s,v),s}))}});
+const inH=(s,g)=>g.t>=s.ht[0]-1e-9&&g.t<=s.ht[1]+1e-9,inU=(s,g)=>g.t>=st[s.id][0]&&g.t<=st[s.id][1];
+function fmt(s,v){
+ if(s.unit==='V/m'){if(v>=1000)return +(v/1000).toPrecision(2)+' kV/m';if(v>=1)return +v.toPrecision(2)+' V/m';if(v>=1e-3)return +(v*1e3).toPrecision(2)+' mV/m';if(v>=1e-6)return +(v*1e6).toPrecision(2)+' μV/m';return +(v*1e9).toPrecision(2)+' nV/m'}
+ if(s.unit==='Hz'&&v>=1000)return +(v/1000).toPrecision(3)+' kHz';
+ if(s.unit==='°C'&&v<.01)return +v.toPrecision(1)+' °C';
+ return +v.toPrecision(3)+' '+s.unit}
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const subs=[];const changed=()=>subs.forEach(f=>f());
+const ICON='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/></svg>';
+
+document.getElementById('side').innerHTML=[['intro','Intro'],...S.map(s=>[s.id,s.name]),['map','Sensory map'],['read','The graph that reads you']].map(a=>`<li><a href="#${a[0]}">${ICON}${a[1]}</a></li>`).join('');
+document.getElementById('chapters').innerHTML=S.map((s,i)=>`
+<section class="note" id="${s.id}"><div class="split">
+ <div class="txt">
+  <div class="crumb">Range of Senses / <b>${s.name}</b></div>
+  <h1>${s.q}</h1>
+  <dl class="props">${s.f.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}<div><dt>tags</dt><dd><span class="tag">#${s.name.toLowerCase()}</span></dd></div></dl>
+  ${s.t.map(p=>`<p>${p}</p>`).join('')}
+  <div class="row">${i?`<a class="btn" href="#${S[i-1].id}">← ${S[i-1].name}</a>`:''}${i<S.length-1?`<a class="btn pri" href="#${S[i+1].id}">${S[i+1].name} →</a>`:`<a class="btn pri" href="#map">Sensory map →</a>`}</div>
+ </div>
+ <div class="embed">
+  <div class="ehead"><span>human <b data-k="h">0</b></span><span class="u">reached now <b data-k="u">0</b></span><span>in range <b data-k="r">0</b> / ${s.g.length}</span></div>
+  <div class="gv" data-s="${s.id}"><div class="ghint">move your cursor over the graph</div></div>
+  <div class="axis" data-a="${s.id}"></div>
+ </div>
+</div></section>`).join('');
+
+/* range axis: the one control used everywhere */
+function axis(el,s,compact){
+ const ticks=s.tk?[...s.tk]:[];if(!s.tk)for(let e=Math.ceil(L(s.min));e<=Math.floor(L(s.max));e++)ticks.push(10**e);
+ const step=s.tk?1:Math.ceil(ticks.length/7);
+ el.innerHTML=`<div class="axl"><b>${s.name}</b> <span class="mono" data-k="rt"></span></div><div class="axr">${compact?'':'human '+esc(fmt(s,s.hu[0]))+' – '+esc(fmt(s,s.hu[1]))}</div><div class="ax">
+  ${ticks.filter((_,i)=>i%step===0).map(v=>`<div class="tick" style="left:${T(s,v)*100}%"><span>${fmt(s,v)}</span></div>`).join('')}
+  <div class="rb"></div><div class="hb" style="left:${s.ht[0]*100}%;width:${(s.ht[1]-s.ht[0])*100}%"></div>
+  ${s.g.map(g=>`<div class="sg" title="${esc(fmt(s,g.v))}" style="left:${g.t*100}%"></div>`).join('')}
+  <button class="h" data-h="0" aria-label="${s.name} range, low end"></button><button class="h" data-h="1" aria-label="${s.name} range, high end"></button></div>`;
+ const ax=el.querySelector('.ax'),rb=el.querySelector('.rb'),hs=el.querySelectorAll('.h'),sg=el.querySelectorAll('.sg'),rt=el.querySelector('[data-k=rt]');
+ const paint=()=>{const[a,b]=st[s.id];rb.style.left=a*100+'%';rb.style.width=(b-a)*100+'%';hs[0].style.left=a*100+'%';hs[1].style.left=b*100+'%';
+  rt.textContent=fmt(s,V(s,a))+' – '+fmt(s,V(s,b));sg.forEach((d,i)=>{const g=s.g[i];d.className='sg'+(inU(s,g)?' in':inH(s,g)?' hu':'')})};
+ const set=(k,t)=>{const r=st[s.id];t=Math.max(0,Math.min(1,t));if(k)r[1]=Math.max(t,r[0]+.03);else r[0]=Math.min(t,r[1]-.03);r[0]=Math.max(0,r[0]);r[1]=Math.min(1,r[1]);changed()};
+ hs.forEach(h=>{const k=+h.dataset.h;
+  h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);e.preventDefault()});
+  h.addEventListener('pointermove',e=>{if(!h.hasPointerCapture(e.pointerId))return;const r=ax.getBoundingClientRect();set(k,(e.clientX-r.left)/r.width)});
+  h.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'||e.key==='ArrowUp'?.02:e.key==='ArrowLeft'||e.key==='ArrowDown'?-.02:0;if(d){e.preventDefault();set(k,st[s.id][k]+d)}})});
+ subs.push(paint);paint();
+}
+document.querySelectorAll('.axis[data-a]').forEach(el=>axis(el,S.find(s=>s.id===el.dataset.a),false));
+document.getElementById('paxes').innerHTML=S.map(s=>`<div class="axis" data-p="${s.id}"></div>`).join('');
+document.querySelectorAll('.axis[data-p]').forEach(el=>axis(el,S.find(s=>s.id===el.dataset.p),true));
+
+/* graph view: force layout, hover highlights neighbours, nodes can be dragged */
+function graph(box,build,o={}){
+ const cv=document.createElement('canvas');box.prepend(cv);const cx=cv.getContext('2d');
+ let W=0,H=0,dpr=1,N=new Map(),E=[],hov=null,drag=null,cur=null,vis=false,heat=1,seed=7;
+ const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr};
+ function rebuild(){const b=build();const keep=new Map();
+  b.nodes.forEach(n=>{const old=N.get(n.id);if(old){Object.assign(old,n);keep.set(n.id,old)}else{const a=rnd()*6.28,r=40+rnd()*Math.min(W||400,H||400)*.35;keep.set(n.id,{...n,x:(W||400)/2+Math.cos(a)*r,y:(H||400)/2+Math.sin(a)*r,vx:0,vy:0})}});
+  N=keep;E=b.links.map(l=>({a:N.get(l.a),b:N.get(l.b),t:l.t}));N.forEach(n=>n.deg=0);E.forEach(e=>{e.a.deg++;e.b.deg++});heat=1;o.after&&o.after(b)}
+ const rad=n=>n.k==='me'?(o.small?6:9):n.k==='hub'?(o.small?4.5:6.5):(o.small?2:3)+Math.min(n.deg,2)*.4;
+ function step(){
+  const ns=[...N.values()],cxm=W/2,cym=H/2,reach=o.reach?o.reach(cur):[];
+  for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const a=ns[i],b=ns[j];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.01;if(d2>160000)continue;const f=(o.rep||700)/d2,d=Math.sqrt(d2);dx/=d;dy/=d;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}
+  E.forEach(e=>{const dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,d=Math.hypot(dx,dy)||1,len=e.t==='m'?Math.min(W,H)*.2:o.len||60,f=(d-len)*.012;e.a.vx+=dx/d*f;e.a.vy+=dy/d*f;e.b.vx-=dx/d*f;e.b.vy-=dy/d*f});
+  reach.forEach(n=>{n.vx+=(cur[0]-n.x)*.004;n.vy+=(cur[1]-n.y)*.004});
+  ns.forEach(n=>{const g=n.deg?.006:.0035;n.vx+=(cxm-n.x)*g;n.vy+=(cym-n.y)*g*(W/H);
+   if(n===drag||(n.k==='me'&&o.pinMe)){n.vx=n.vy=0;if(n.k==='me'&&n!==drag){n.x=cxm;n.y=cym}return}
+   n.vx*=.82;n.vy*=.82;n.x+=n.vx*heat;n.y+=n.vy*heat;n.x=Math.max(16,Math.min(W-16,n.x));n.y=Math.max(16,Math.min(H-16,n.y))});
+  heat=Math.max(.35,heat*.995);return reach}
+ function draw(){
+  if(!W)return;const reach=step();cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  const nb=new Set();if(hov){nb.add(hov);E.forEach(e=>{if(e.a===hov)nb.add(e.b);if(e.b===hov)nb.add(e.a)})}
+  const dim=n=>hov&&!nb.has(n);
+  E.forEach(e=>{const on=hov&&(e.a===hov||e.b===hov);cx.globalAlpha=hov&&!on?.12:1;cx.strokeStyle=e.t==='u'?(on?'#b9a6ff':'rgba(139,108,246,.75)'):on?'#e6e6e6':'rgba(170,170,170,.38)';cx.lineWidth=on?1.6:1;cx.beginPath();cx.moveTo(e.a.x,e.a.y);cx.lineTo(e.b.x,e.b.y);cx.stroke()});
+  if(cur&&o.reach){cx.globalAlpha=1;cx.strokeStyle='rgba(169,147,255,.18)';cx.setLineDash([2,4]);cx.beginPath();cx.arc(cur[0],cur[1],o.R(),0,7);cx.stroke();cx.setLineDash([]);
+   reach.forEach(n=>{cx.strokeStyle='#a993ff';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(cur[0],cur[1]);cx.lineTo(n.x,n.y);cx.stroke()});
+   cx.fillStyle='#a993ff';cx.beginPath();cx.arc(cur[0],cur[1],4,0,7);cx.fill()}
+  cx.textAlign='center';
+  N.forEach(n=>{const r=rad(n),lit=reach.includes(n),c=n===hov?'#a993ff':n.k==='me'?'#f0f0f0':lit||n.c==='u'?'#a993ff':n.deg?'#b5b5b5':'#4d4d4d';
+   cx.globalAlpha=dim(n)?.18:1;cx.fillStyle=c;cx.beginPath();cx.arc(n.x,n.y,r,0,7);cx.fill();
+   if(n===hov&&n.k==='hub'){cx.font='600 13.5px Inter,sans-serif';cx.fillStyle='#e6e6e6';cx.lineWidth=4;cx.strokeStyle='#1e1e1e';cx.strokeText(n.lab,n.x,n.y+r+15);cx.fillText(n.lab,n.x,n.y+r+15)}});
+  cx.globalAlpha=1;o.frame&&o.frame(reach)}
+ const pick=(x,y)=>{let best=null,bd=1e9;N.forEach(n=>{const d=Math.hypot(n.x-x,n.y-y);if(d<rad(n)+8&&d<bd){bd=d;best=n}});return best};
+ const pos=e=>{const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ box.addEventListener('pointermove',e=>{const p=pos(e);cur=p;if(drag){drag.x=p[0];drag.y=p[1];heat=1}else hov=pick(...p)});
+ box.addEventListener('pointerleave',()=>{cur=null;if(!drag)hov=null});
+ box.addEventListener('pointerdown',e=>{const n=pick(...pos(e));if(n){drag=n;box.setPointerCapture(e.pointerId)}});
+ box.addEventListener('pointerup',()=>drag=null);
+ const ro=new ResizeObserver(()=>{const first=!W;size();if(first)rebuild()});ro.observe(box);
+ const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)loop()});io.observe(box);
+ function loop(){if(!vis)return;draw();requestAnimationFrame(loop)}
+ subs.push(()=>W&&rebuild());
+ return{nodes:()=>N};
+}
+
+/* one graph per sense: "me" is tied to what humans sense; the cursor reaches what the chosen range adds */
+document.querySelectorAll('.gv').forEach(box=>{
+ const s=S.find(x=>x.id===box.dataset.s),emb=box.closest('.embed'),kh=emb.querySelector('[data-k=h]'),ku=emb.querySelector('[data-k=u]'),kr=emb.querySelector('[data-k=r]');
+ let G;const R=()=>Math.max(90,Math.min(box.clientWidth,box.clientHeight)*.24);
+ G=graph(box,()=>({nodes:[{id:'me',lab:'me',k:'me'},...s.g.map(g=>({id:g.id,k:'sig',g}))],
+  links:s.g.filter(g=>inH(s,g)).map(g=>({a:'me',b:g.id,t:'h'}))}),
+  {pinMe:true,len:80,rep:420,R,
+   reach:c=>c?[...G.nodes().values()].filter(n=>n.g&&!inH(s,n.g)&&inU(s,n.g)&&Math.hypot(n.x-c[0],n.y-c[1])<R()):[],
+   frame:r=>{ku.textContent=r.length},
+   after:()=>{kh.textContent=s.g.filter(g=>inH(s,g)).length;kr.textContent=s.g.filter(g=>inU(s,g)).length}});
+});
+
+/* full vault graph */
+function vault(human){return()=>{const nodes=[{id:'me',lab:'me',k:'me'}],links=[];
+ S.forEach(s=>{nodes.push({id:'hub'+s.id,lab:s.name,k:'hub'});links.push({a:'me',b:'hub'+s.id,t:'m'});
+  s.g.forEach(g=>{const c=human?inH(s,g):inU(s,g);nodes.push({id:g.id,k:'sig',c:c&&!inH(s,g)?'u':''});if(c)links.push({a:'hub'+s.id,b:g.id,t:inH(s,g)?'h':'u'})})});
+ return{nodes,links}}}
+graph(document.getElementById('mini'),vault(true),{pinMe:true,len:24,rep:160,small:true});
+const all=S.reduce((a,s)=>a+s.g.length,0);
+graph(document.getElementById('big'),vault(false),{pinMe:true,len:34,rep:300,small:true,after:b=>{
+ const nh=S.reduce((a,s)=>a+s.g.filter(g=>inH(s,g)).length,0),nu=S.reduce((a,s)=>a+s.g.filter(g=>inU(s,g)).length,0);
+ cH.textContent=nh;cU.textContent=nu;cA.textContent=all;
+ const wide=S.filter(s=>st[s.id][1]-st[s.id][0]>(s.ht[1]-s.ht[0])+.02).map(s=>s.name);
+ pName.textContent=nu<=nh?'A body close to human':wide.length>=5?'A body linked to almost everything':'A body linked through '+wide.slice(0,2).join(' and ').toLowerCase();
+ pSub.textContent=`human ${nh} · this body ${nu} / ${all} signals`}});
+document.getElementById('bHuman').onclick=()=>{S.forEach(s=>st[s.id]=[...s.ht]);changed()};
+document.getElementById('bOpen').onclick=()=>{S.forEach(s=>st[s.id]=[0,1]);changed()};
+document.getElementById('bRand').onclick=()=>{S.forEach(s=>{const a=Math.random()*.6,b=a+.25+Math.random()*(1-a-.25);st[s.id]=[a,Math.min(1,b)]});changed()};
+document.getElementById('bPoster').onclick=e=>{const on=document.getElementById('gwrap').classList.toggle('poster');e.target.textContent=on?'Back to the map':'View as poster'};
+
+const links=[...document.querySelectorAll('aside a')];
+const nio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section.note').forEach(s=>nio.observe(s));
+
+/* reading the visitor: cursor play, clothing colour, sound, movement drive a generative graph */
+{
+const box=document.getElementById('rv'),cv=document.createElement('canvas');box.prepend(cv);const cx=cv.getContext('2d');
+const K=id=>{const s=S.find(x=>x.id===id);return Math.max(.25,Math.min(3,(st[id][1]-st[id][0])/(s.ht[1]-s.ht[0])))};
+let W=0,H=0,dpr=1,vis=false,cur=null,prev=null,spd=0,still=0,spin=0,ang=0,trail=[];
+let cam=null,an=null,buf=null,live=false,sim=false,col=[139,108,246],snd=0,pitch=.5,mov=0,cells=new Float32Array(16*12),last=null;
+const vid=document.getElementById('cam'),off=document.createElement('canvas');off.width=64;off.height=48;const ox=off.getContext('2d',{willReadFrequently:true});
+const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr};
+new ResizeObserver(size).observe(box);
+new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)loop()}).observe(box);
+const pos=e=>{const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+box.addEventListener('pointermove',e=>{cur=pos(e)});box.addEventListener('pointerleave',()=>{cur=null});
+const chips=[['Cursor speed','spd'],['Hesitation','still'],['Circling','spin'],['Clothing','col'],['Sound','snd'],['Movement','mov']];
+document.getElementById('chips').innerHTML=chips.map(c=>`<div><dt>${c[0]}</dt><dd><i data-m="${c[1]}"></i></dd><span data-v="${c[1]}">0</span></div>`).join('');
+const M={},Vv={};chips.forEach(c=>{M[c[1]]=document.querySelector(`[data-m=${c[1]}]`);Vv[c[1]]=document.querySelector(`[data-v=${c[1]}]`)});
+const msg=document.getElementById('rMsg'),mode=document.getElementById('rMode');
+document.getElementById('rStart').onclick=async()=>{
+ try{cam=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240},audio:true});
+  vid.srcObject=cam;await vid.play();const ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaStreamSource(cam);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);buf=new Uint8Array(an.frequencyBinCount);
+  live=true;sim=false;mode.textContent='camera · mic · cursor';msg.textContent='On. Nothing is recorded or saved, and no sound is played.'}
+ catch(err){msg.textContent='Camera and mic are blocked in this preview. They work when the file is opened directly in a browser or hosted on a site. For now, try the simulated input.'}};
+document.getElementById('rSim').onclick=e=>{sim=!sim;if(sim)live=false;e.target.textContent=sim?'Stop simulation':'Simulated input';mode.textContent=sim?'simulated · cursor':live?'camera · mic · cursor':'cursor only'};
+function readCam(t){
+ if(sim){const h=(t*.02)%1;col=hsl(h,.7,.6);snd=Math.max(0,Math.sin(t*1.3)*.5+Math.sin(t*3.1)*.3);pitch=.5+.4*Math.sin(t*.4);
+  cells.fill(0);const cxl=(Math.sin(t*.7)*.4+.5)*16|0;for(let y=3;y<10;y++)for(let x=cxl-2;x<=cxl+2;x++)if(x>=0&&x<16)cells[y*16+x]=.6+.4*Math.sin(t*5+y);mov=.45+.3*Math.sin(t*.9);return}
+ if(!live)return;
+ ox.drawImage(vid,0,0,64,48);const d=ox.getImageData(0,0,64,48).data;
+ let r=0,g=0,b=0,n=0;for(let y=30;y<46;y++)for(let x=20;x<44;x++){const i=(y*64+x)*4;r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+ const sat=Math.min(1,.35*K('see'));const c=rgb2hsl(r/n,g/n,b/n);col=hsl(c[0],Math.min(1,c[1]*1.6*sat+.15),Math.max(.45,Math.min(.7,c[2])));
+ if(last){let tot=0;cells.fill(0);for(let y=0;y<48;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4,df=Math.abs(d[i]-last[i])+Math.abs(d[i+1]-last[i+1])+Math.abs(d[i+2]-last[i+2]);if(df>60){const ci=((y/4|0)*16)+(15-(x/4|0));cells[ci]+=1/16;tot++}}mov=mov*.8+Math.min(1,tot/600*K('vib'))*.2}
+ last=d.slice();
+ an.getByteFrequencyData(buf);let sum=0,w=0;for(let i=1;i<buf.length;i++){sum+=buf[i];w+=buf[i]*i}const lv=sum/buf.length/255;snd=snd*.7+Math.min(1,lv*3*K('hear'))*.3;pitch=sum?Math.min(1,w/sum/120):pitch}
+function hsl(h,s,l){const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))};return[f(0)|0,f(8)|0,f(4)|0]}
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h,s,l]}
+let t0=performance.now(),fr=0,B=[],rs=3,core=null;
+const rr=()=>(rs=rs*16807%2147483647)/2147483647;
+const ov=document.createElement('canvas');ov.style.pointerEvents='none';box.appendChild(ov);const vx=ov.getContext('2d');
+new ResizeObserver(()=>{ov.width=W*dpr;ov.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#111';cx.fillRect(0,0,W,H);B=[];core=[W/2,H/2]}).observe(box);
+function pal(){const c=rgb2hsl(...col),sat=Math.min(1,.35+.25*K('see')),wm=(K('heat')-1)*.03;return[0,.07,-.09,.5,.16].map(o=>'rgb('+hsl(((c[0]+o+wm)%1+1)%1,sat,.62).join(',')+')')}
+function spawn(n,straight){const P=pal();for(let k=0;k<n;k++){const a=rr()*6.283,ci=Math.floor(((a/6.283)*5+fr/900)%5);
+ B.push({x:core[0],y:core[1],a,g:0,len:0,max:(straight?160:90+rr()*150)*Math.min(1.9,.6+.35*K('elec')),c:P[ci],w:straight?.7:1.5,s:straight})}}
+function frame(){
+ const t=(performance.now()-t0)/1000;fr++;if(fr%3===0)readCam(t);
+ const kt=Math.min(1,.06*K('time')+.02);
+ if(cur&&prev){const dx=cur[0]-prev[0],dy=cur[1]-prev[1],v=Math.hypot(dx,dy);spd+=(Math.min(1,v/40)-spd)*kt;
+  if(v<1.5)still=Math.min(1,still+.008);else still=Math.max(0,still-.05);
+  if(v>2){const a=Math.atan2(dy,dx);let da=a-ang;da=Math.atan2(Math.sin(da),Math.cos(da));spin+=(Math.min(1,Math.abs(da)*3)*(da>0?1:-1)-spin)*.05;ang=a}else spin*=.97}
+ else{spd*=.95;still*=.98;spin*=.97}
+ prev=cur?[...cur]:null;
+ if(!W)return;
+ const tx=cur?W/2+(cur[0]-W/2)*.25*still:W/2,ty=cur?H/2+(cur[1]-H/2)*.25*still:H/2;core[0]+=(tx-core[0])*.02;core[1]+=(ty-core[1])*.02;
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.globalCompositeOperation='source-over';cx.fillStyle='rgba(17,17,17,.012)';cx.fillRect(0,0,W,H);
+ const sp=Math.min(2.2,.5+.5*K('time'));
+ if(fr%14===0&&B.length<260)spawn(2+(spd*4|0),false);
+ if(snd>.22&&fr%3===0)spawn(1+(snd*6|0),true);
+ cx.globalCompositeOperation='lighter';cx.lineCap='round';
+ const nb=[];
+ for(const b of B){
+  for(let k=0;k<2;k++){
+   if(cur&&!b.s){const ta=Math.atan2(cur[1]-b.y,cur[0]-b.x);let d=ta-b.a;d=Math.atan2(Math.sin(d),Math.cos(d));b.a+=d*(.012+still*.09)}
+   if(!b.s){b.tr=((b.tr||0)+(rr()-.5)*(.06+spd*.25))*.88;const oa=Math.atan2(b.y-core[1],b.x-core[0]);let od=oa-b.a;od=Math.atan2(Math.sin(od),Math.cos(od));b.a+=b.tr+od*.025*(1-still)+spin*.05}
+   const ci=(Math.min(11,Math.max(0,b.y/H*12|0)))*16+Math.min(15,Math.max(0,b.x/W*16|0)),m=cells[ci]||0;if(m>.15)b.a+=(rr()-.5)*m*2.4;
+   const st2=(b.s?3.2:2.2)*sp*(1+mov*.6),nx=b.x+Math.cos(b.a)*st2,ny=b.y+Math.sin(b.a)*st2;
+   cx.globalAlpha=b.s?.4:.62;cx.strokeStyle=b.c;cx.lineWidth=Math.max(.35,b.w*(1-b.g*.17));cx.beginPath();cx.moveTo(b.x,b.y);cx.lineTo(nx,ny);cx.stroke();
+   b.x=nx;b.y=ny;b.len+=st2;
+   if(!b.s&&b.g<6&&rr()<.018*(1+spd*4)){const da=(.25+rr()*.5)*(rr()<.5?-1:1);nb.push({...b,a:b.a+da,g:b.g+1,len:0,max:b.max*.72});b.a-=da*.4}
+   if(b.len>b.max||nx<0||ny<0||nx>W||ny>H){b.dead=1;cx.globalAlpha=.95;cx.fillStyle=b.c;cx.beginPath();cx.arc(nx,ny,b.s?1.4:1.6+Math.max(0,3-b.g)*.5,0,7);cx.fill();break}
+  }}
+ B=B.filter(b=>!b.dead).concat(nb).slice(-600);
+ cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+ vx.setTransform(dpr,0,0,dpr,0,0);vx.clearRect(0,0,W,H);
+ vx.fillStyle='#f4f4f4';vx.beginPath();vx.arc(core[0],core[1],3.5+snd*4,0,7);vx.fill();
+ if(cur){vx.strokeStyle='rgba(240,240,240,.25)';vx.setLineDash([2,5]);vx.beginPath();vx.moveTo(core[0],core[1]);vx.lineTo(cur[0],cur[1]);vx.stroke();vx.setLineDash([]);vx.fillStyle='#fff';vx.beginPath();vx.arc(cur[0],cur[1],4,0,7);vx.fill();
+  vx.strokeStyle='rgba(255,255,255,.35)';vx.beginPath();vx.arc(cur[0],cur[1],10+still*26,0,7);vx.stroke()}
+ const P=pal(),lc=P[0],hex='#'+col.map(v=>(v|0).toString(16).padStart(2,'0')).join('');
+ const vals={spd,still,spin:Math.abs(spin),col:1,snd,mov};
+ for(const k in vals){M[k].style.width=(vals[k]*100|0)+'%';if(k==='col'){M[k].style.background=lc;Vv[k].textContent=hex}else Vv[k].textContent=(vals[k]*100|0)+'%'}
+ rName.textContent=spd>.4?'Someone who swings fast':still>.5?'Someone who stays and waits':Math.abs(spin)>.3?'Someone who circles':snd>.3?'Someone making sound':'Someone quietly watching';
+ rSub.textContent='clothing '+hex+' · '+B.length+' growing branches';
+}
+function loop(){if(!vis)return;frame();requestAnimationFrame(loop)}
+document.getElementById('rPoster').onclick=e=>{const on=document.getElementById('rdwrap').classList.toggle('poster');e.target.textContent=on?'Back':'View as poster'};
+}
+}
+</script>
+</body>
+</html>
