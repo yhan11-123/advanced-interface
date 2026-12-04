@@ -1360,7 +1360,7 @@ setInterval(()=>{if(!auto||!DATA[scene])return;const d=DATA[scene];SEL[scene]=(S
    Button = a block of tiles that lifts toward the pointer and scatters when pressed.
    Slider = a row of tiles; the thumb tile pulls its neighbours as it moves.
    Loader = tiles that fly in, settle into a square, then let go. Red = one tile beyond the human. */
-const CRED='#3b2bff',CINK='#141414',CWHITE='#ececec';
+const CRED='#3b2bff',CVIO_A=a=>`rgba(59,43,255,${a})`,CINK='#141414',CWHITE='#ececec';
 const chash=(i,k)=>{let h=(i*374761393+k*668265263)|0;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967296};
 const CRM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COMPS=[];
@@ -1378,15 +1378,7 @@ function facetButton(b){
     const M=14,W=r.width,H=r.height,g=cvFit(cv,W+M*2,H+M*2);g.clearRect(0,0,W+M*2,H+M*2);
     st.h+=(st.hov-st.h)*.12;st.p+=(st.down-st.p)*.25;st.kick*=.9;
     const on=b.getAttribute('aria-pressed')==='true',ask=b.dataset.st==='ask',dark=b.classList.contains('dark');
-    const fill=dark?CWHITE:CINK,ts=Math.max(6,Math.round(H/5)),nx=Math.ceil(W/ts),ny=Math.ceil(H/ts);
-    g.fillStyle=fill;
-    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=i*ts,y=j*ts,cx=x+ts/2,cy=y+ts/2;
-      const d=Math.hypot(cx-st.px,cy-st.py),near=Math.exp(-d*d/(2*Math.pow(H*.8,2)))*st.h;
-      const idle=CRM?0:Math.max(0,Math.sin(t*1.3+chash(k,1)*40)-.975)*10;   // a few tiles twitch while it waits
-      const amt=near*.38+idle*.4+st.kick*1.4*chash(k,5)+(ask?.35*(.5+.5*Math.sin(t*6+i*.5)):0);
-      const a=Math.atan2(cy-H/2,cx-W/2),ox=(chash(k,2)-.5)*ts*1.6*amt+Math.cos(a)*ts*amt*.8,oy=(chash(k,3)-.5)*ts*1.6*amt-near*ts*.5+Math.sin(a)*ts*amt*.8;
-      const s=ts-(amt>.05?1:0)-st.p*1.2,rot=(chash(k,4)-.5)*.9*amt;
-      g.save();g.translate(M+cx+ox,M+cy+oy);if(rot)g.rotate(rot);g.fillRect(-s/2,-s/2,s,s);g.restore()}
+    const fill=dark?CWHITE:CINK;g.fillStyle=fill;g.fillRect(M,M,W,H);
     // nucleus tile: hollow off, red on, pulsing while asking
     const es=Math.round(H*.26),ex=M+H*.5-es/2,ey=M+H/2-es/2;
     g.fillStyle=on?CRED:(dark?CINK:CWHITE);g.fillRect(ex,ey,es,es);
@@ -1411,7 +1403,7 @@ function facetSlider(el,{cells=28,value=1,onInput}={}){
     const prev=st.show;st.show+=(st.v-st.show)*.16;st.pull=st.pull*.88+Math.abs(st.show-prev)*14;
     const cw=(W-12)/cells,cs=Math.max(3,cw-2),cy=H/2,tx=6+st.show*(W-12);
     for(let k=0;k<cells;k++){const x=6+k*cw+cw/2,f=(k+.5)/cells,on=f<=st.show;
-      const d=Math.abs(x-tx)/cw,near=Math.exp(-d*d/6)*(st.pull+st.hov*.25+st.drag*.4);
+      const near=0;
       const dy=(chash(k,7)-.5)*cs*2.2*near,rot=(chash(k,8)-.5)*1.1*near;
       g.save();g.translate(x,cy+dy);g.rotate(rot);
       if(on){g.fillStyle=CINK;g.fillRect(-cs/2,-cs/2,cs,cs)}else{g.strokeStyle='rgba(20,20,20,.45)';g.lineWidth=1;g.strokeRect(-cs/2+.5,-cs/2+.5,cs-1,cs-1)}
