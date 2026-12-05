@@ -313,16 +313,16 @@ footer small{font:500 10px var(--m);letter-spacing:.07em;text-transform:uppercas
     <tbody>
       <tr><td>High sound</td><td>waves</td><td class="muted">Low sound, same axis</td></tr>
       <tr><td>Low sound</td><td>echo</td><td class="muted">High sound</td></tr>
-      <tr><td>Motion</td><td>turn of the marks</td><td class="muted">Sharpness</td></tr>
-      <tr><td>Colour</td><td>hue</td><td class="muted">Field of view</td></tr>
+      <tr><td>Strength</td><td>turn of the marks</td><td class="muted">Memory</td></tr>
+      <tr><td>Colour</td><td>hue</td><td class="muted">Heat</td></tr>
       <tr><td>Smell</td><td>centre, left to right</td><td class="muted">Taste</td></tr>
-      <tr><td>Sharpness</td><td>grain</td><td class="muted">Motion</td></tr>
+      <tr><td>Sharpness</td><td>grain</td><td class="muted">Field of view</td></tr>
       <tr><td>Taste</td><td>line weight</td><td class="muted">Smell</td></tr>
-      <tr><td>Field of view</td><td>size</td><td class="muted">Colour</td></tr>
-      <tr><td>Heat</td><td>ground</td><td class="muted">Electric</td></tr>
-      <tr><td>Electric</td><td>balance of the two marks</td><td class="muted">Heat</td></tr>
-      <tr><td>Memory</td><td>centre, top to bottom</td><td class="muted">Signal speed</td></tr>
-      <tr><td>Signal speed</td><td>speed</td><td class="muted">Memory</td></tr>
+      <tr><td>Field of view</td><td>size</td><td class="muted">Sharpness</td></tr>
+      <tr><td>Heat</td><td>ground</td><td class="muted">Colour</td></tr>
+      <tr><td>Electric</td><td>balance of the two marks</td><td class="muted">Signal speed</td></tr>
+      <tr><td>Memory</td><td>centre, top to bottom</td><td class="muted">Strength</td></tr>
+      <tr><td>Signal speed</td><td>speed</td><td class="muted">Electric</td></tr>
     </tbody>
   </table>
   <p class="muted" style="margin-top:18px;max-width:64ch">In step 3 the visitor is read on top of this: movement moves the centre and speeds the waves, sound scatters the marks and grows them, light shifts the balance, and the camera's two colours are mixed into the two mark colours.</p>
@@ -373,7 +373,7 @@ document.querySelectorAll('button.fb').forEach(b=>{let t;b.addEventListener('cli
 $('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('steps').querySelectorAll('button').forEach(o=>o===b?o.setAttribute('aria-current','step'):o.removeAttribute('aria-current'))});
 
 /* sense list: names and counts from the final */
-const S=[['High sound',45],['Low sound',34],['Motion',22],['Colour',34],['Smell',28],['Sharpness',28],['Taste',13],['Field of view',16],['Heat',6],['Electric',8],['Memory',13],['Signal speed',12]],ON=new Set([0,1,3]);
+const S=[['High sound',45],['Low sound',34],['Strength',16],['Colour',34],['Smell',28],['Sharpness',28],['Taste',13],['Field of view',16],['Heat',6],['Electric',8],['Memory',13],['Signal speed',12]],ON=new Set([0,1,3]);
 $('list').innerHTML=S.map(([n,k],i)=>`<li><button data-i="${i}" aria-pressed="${ON.has(i)}"><span class="cell"><i></i></span>${n}<small>${k}</small></button></li>`).join('');
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
 
@@ -386,7 +386,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b
 
 /* diamond handles: a sketch of the step-2 behaviour (paired senses on one axis, drag along the line, tooltip on hover) */
 {const c=$('hd'),w=440,h=320,x=size(c,w,h),O=[w/2,h/2],L=120;
- const H=[{n:'High sound',p:'waves',d:[0,-1],v:.35},{n:'Low sound',p:'echo',d:[0,1],v:.5},{n:'Colour',p:'hue',d:[.94,-.34],v:.62},{n:'Field of view',p:'size',d:[-.94,.34],v:.8}];
+ const H=[{n:'High sound',p:'waves',d:[0,-1],v:.35},{n:'Low sound',p:'echo',d:[0,1],v:.5},{n:'Colour',p:'hue',d:[.94,-.34],v:.62},{n:'Heat',p:'ground',d:[-.94,.34],v:.8}];
  let hov=-1,drag=-1;const pos=k=>{const r=L*(.12+.88*H[k].v);return[O[0]+H[k].d[0]*r,O[1]+H[k].d[1]*r]};
  const dia=(px,py,z)=>{x.beginPath();x.moveTo(px,py-z);x.lineTo(px+z,py);x.lineTo(px,py+z);x.lineTo(px-z,py);x.closePath()};
  const draw=()=>{x.clearRect(0,0,w,h);x.lineCap='round';
