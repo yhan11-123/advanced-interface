@@ -3,8 +3,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--page:#d6d4cf;--ink:#141414;--dim:#55565a;--faint:#a3a4a8;--ver:#fa4515;--vio:#3b2bff;--f:'Inter Tight',system-ui,sans-serif}
-:root[data-theme="dark"]{--page:#d6d4cf;--ink:#141414}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#d6d4cf;--ink:#141414}}
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{background:var(--page);color:var(--ink);font:300 14px/1.45 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:opacity .5s}
@@ -105,12 +103,14 @@ button.tg b{position:absolute;top:1px;left:0;width:12px;height:12px;border-radiu
 #boot .ttl{display:flex;flex-direction:column;align-items:center;gap:22px;transition:opacity .45s,transform .6s cubic-bezier(.6,0,.2,1)}#boot.load .ttl{opacity:0;transform:translateY(-60px);pointer-events:none}
 #boot .ldw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;transition:opacity .4s .25s;pointer-events:none}#boot.load .ldw{opacity:1}
 #bootN{font:700 12px var(--m);letter-spacing:.1em}
-.scr{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:26px;font:700 12px var(--m);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}.scr svg{animation:nudge 1.6s cubic-bezier(.5,0,.3,1) infinite}@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}.scr:focus-visible{outline:1px dashed var(--ink);outline-offset:8px}
+.scr{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;margin-top:30px;color:var(--ink)}
+.scr canvas{display:block}
+.scr:focus-visible{outline:1px dashed var(--ink);outline-offset:8px}
 .src{position:fixed;right:max(2.2vw,16px);top:max(2.4vh,16px);font-size:11px;color:var(--dim);max-width:30ch;text-align:right}
 @media (max-width:760px){.side{width:150px}.list button{font-size:12px;padding:3px 0}.sub,.src{display:none}}
 
 /* ---------- flight deck: one instrument style for every component ---------- */
-:root,:root[data-theme="dark"],:root[data-theme="light"]{color-scheme:dark;--page:#0a0a0b;--ink:#f3f3f0;--dim:#8d8e92;--faint:#4a4b4f;--vio:#6f62ff;--m:'JetBrains Mono',ui-monospace,monospace;--ln:rgba(255,255,255,.22)}
+:root,:root[data-theme="dark"],:root[data-theme="light"],:root:not([data-theme="light"]){color-scheme:dark;--page:#0a0a0b;--ink:#f3f3f0;--dim:#8d8e92;--faint:#4a4b4f;--vio:#6f62ff;--m:'JetBrains Mono',ui-monospace,monospace;--ln:rgba(255,255,255,.22)}
 body{background:var(--page) linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/96px 96px,var(--page);background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:96px 96px;background-color:var(--page)}
 .sub{font-size:13px}
 .lab,.fsl-h,.list button,button.tg,.key,.src,.fb,.ax,.rw b,.rw small,.win h2 em,#hud{font-family:var(--m);text-transform:uppercase;letter-spacing:.07em}
@@ -246,7 +246,7 @@ button.tg[aria-checked=true]{font-weight:700}
 <p class="src" id="src"></p>
 <div class="win" id="win" aria-live="polite"><i class="ln lt"></i><i class="ln lr"></i><i class="ln lb"></i><i class="ln ll"></i><div class="body" id="winB"></div></div>
 <div id="hud" aria-hidden="true"><span>Turn<b id="h1">0°</b></span><span>Tilt<b id="h2">0°</b></span><span>Zoom<b id="h3">1.0×</b></span><span>Senses<b id="h4">0/12</b></span></div>
-<div id="boot"><div class="ttl"><h1>Many Minds</h1><p>We decide what has a mind by our own senses. Here is everything around that measure.</p><button class="scr" id="scr" aria-label="Scroll to begin"><span>Scroll</span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg></button></div>
+<div id="boot"><div class="ttl"><h1>Many Minds</h1><p>We decide what has a mind by our own senses. Here is everything around that measure.</p><button class="scr" id="scr" aria-label="Scroll down to begin"><canvas id="spi"></canvas></button></div>
 <div class="ldw"><canvas id="bootL" role="status" aria-label="Loading"></canvas><span id="bootN">00/14</span></div></div>
 <script>
 (()=>{
@@ -297,7 +297,8 @@ SENSES.forEach((s,si)=>{const us=s.rows.map(([n,v])=>{let u=s.h!=null?lg(v/s.h):
     const node={s:si,sp:n,v,q,j,m:s.rows.length,far:s.h==null||q>0.001};NODES.push(node);(SP[n]=SP[n]||[]).push(node)})});
 /* ---------- a real space: every sense is a direction in 3D (the twelve corners of an icosahedron), you are the origin ---------- */
 const PHI=(1+Math.sqrt(5))/2,nrm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const DIRS=[[0,-PHI,1],[PHI,-1,0],[1,0,PHI],[-1,0,PHI],[-PHI,-1,0],[0,-PHI,-1],[PHI,1,0],[0,PHI,1],[-PHI,1,0],[1,0,-PHI],[-1,0,-PHI],[0,PHI,-1]].map(nrm);
+/* senses that belong together sit on one line through you, at its two ends: hearing runs straight up (high) and down (low) */
+const PAIRS=[[0,1],[2,5],[3,7],[4,6],[8,9],[10,11]],DIRS=[];PAIRS.forEach(([a,b],k)=>{let d;if(k===0)d=[0,-1,0];else{const an=(k-1)*2*Math.PI/5+.3,h=1/Math.sqrt(5),r=2/Math.sqrt(5);d=[Math.cos(an)*r,-h,Math.sin(an)*r]}DIRS[a]=d;DIRS[b]=[-d[0],-d[1],-d[2]]});
 const BAS=DIRS.map(d=>{const e1=nrm(crs(d,Math.abs(d[1])<.9?[0,1,0]:[1,0,0]));return[e1,crs(d,e1)]});
 const K=14;let KPER=14,DIST=1,PX=new Float32Array(0),PY=new Float32Array(0),FL=new Uint8Array(0),ride=null,lastTouch=-99,OX=0,OY=0;
 function place(){const dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;D=dpr;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
@@ -315,7 +316,7 @@ function place(){const dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerH
   // the same one measured in two senses: a faint thread between its two places
   LINKS=[];for(const [n,ns] of Object.entries(SP))for(let a=0;a<ns.length;a++)for(let b=a+1;b<ns.length;b++)LINKS.push({a:ns[a],b:ns[b],n,k:.15+hash(a*31+b,ns.length)*.3});frame()}
 /* ---------- state ---------- */
-let reach=0,reachT=0,selS=-1,hov=null,pin=null,names=false,time=0,started=false,sideW=0;const AL=SENSES.map(()=>1),MET=new Set(),ON=new Set([0,3,6,9]);let pat=false,mk=false,you=false,PR={x:0,y:0,w:1,h:1,a:1,fr:0};
+let reach=0,reachT=0,selS=-1,hov=null,pin=null,names=false,time=0,started=false,sideW=0;const AL=SENSES.map(()=>1),MET=new Set(),ON=new Set([0,1,3,6]);let pat=false,mk=false,you=false,PR={x:0,y:0,w:1,h:1,a:1,fr:0};
 /* the camera looks at a point in the space (x,y,w), from a turn (r) and a tilt (t), at a zoom (z). Every change is a move, never a cut. */
 const cam={x:0,y:0,w:0,z:1,r:.5,t:.35},camT={x:0,y:0,w:0,z:1,r:.5,t:.35},PT={x:-1e4,y:-1e4,on:false};
 const b3=(C,t,q)=>{const u=1-t;return u*u*u*C[q]+3*u*u*t*C[3+q]+3*u*t*t*C[6+q]+t*t*t*C[9+q]};
@@ -388,6 +389,7 @@ function draw(now){time=now/1000;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H
   // words
   if(!pat){
   g.font='400 10.5px "JetBrains Mono",monospace';g.textBaseline='middle';try{g.letterSpacing='.8px'}catch(e){}
+  for(const [a,b] of PAIRS){if(!ON.has(a)||!ON.has(b))continue;const A=P3(DIRS[a][0]*rMax,DIRS[a][1]*rMax,DIRS[a][2]*rMax),B=P3(DIRS[b][0]*rMax,DIRS[b][1]*rMax,DIRS[b][2]*rMax);if(!A||!B)continue;g.globalAlpha=1;g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=1;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
   SENSES.forEach((s,i)=>{if(!ON.has(i)||(mk&&!pat))return;const d=DIRS[i],r=rMax+26,q=P3(d[0]*r,d[1]*r,d[2]*r);if(!q)return;const lx=q[0],ly=q[1];if(lx<sideW||lx>W-10||ly<8||ly>H-8)return;g.globalAlpha=clamp(.25+AL[i])*(q[3]>VC[4]?.5:1);g.fillStyle='#b9babd';g.textAlign=lx>OX+20?'left':lx<OX-20?'right':'center';g.fillText(s.name.toUpperCase(),lx,ly);});
   g.globalAlpha=1;
   if(names||show){g.font='300 9.5px "JetBrains Mono",monospace';try{g.letterSpacing='0px'}catch(e){}for(const p of NODES){if(p.g<.5||p.sc===0)continue;const on=show?p.sp===show:(names&&(SP[p.sp].length>4||cam.z>2));if(!on)continue;
@@ -512,12 +514,29 @@ $('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('tCam').onclick=()=>YOU.cam?camOff():camOn();$('tMic').onclick=()=>YOU.mic?micOff():micOn();$('home').classList.add('in');$('take').classList.add('in');
 $('home').onclick=()=>{pin=null;ride=null;card(null);camT.z=1;camT.r=cam.r+Math.atan2(Math.sin(.5-cam.r),Math.cos(.5-cam.r));camT.t=.35;frame();move()};$('take').onclick=()=>setTimeout(poster,500);
 /* the loader: points scattered at random, joined one to the next by a line. When every point is joined, loading is over. */
+/* the way in: a line winding down around a tall cylinder, always travelling downward */
+(function(){const c=$('spi'),x=c.getContext('2d'),w=96,h=190,d=Math.min(2,devicePixelRatio||1);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';
+  const R=26,cx=w/2,top=14,bot=h-22,TURNS=4.5,N=220;
+  (function f(now){if(started)return;const t=RM?0:now/1000;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.lineCap='round';
+    const ph=-t*1.6,pt=u=>{const a=u*TURNS*6.283+ph;return[cx+Math.cos(a)*R,top+(bot-top)*u+Math.sin(a)*R*.28,Math.sin(a)]};
+    for(const front of[0,1]){x.strokeStyle=front?'#f3f3f0':'rgba(243,243,240,.22)';x.lineWidth=front?2.2:1.2;x.beginPath();let pen=false;
+      for(let i=0;i<=N;i++){const u=i/N,q=pt(u);if((q[2]>=0)==!!front){pen?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);pen=true}else pen=false}x.stroke()}
+    // a diamond rides the line down and leaves through the bottom
+    const u=(t*.32)%1,a=u*TURNS*6.283+ph-t*1.6+0,q=[cx+Math.cos(u*TURNS*6.283+ph)*R,top+(bot-top)*u+Math.sin(u*TURNS*6.283+ph)*R*.28,Math.sin(u*TURNS*6.283+ph)],z=q[2]>=0?6:4;
+    x.globalAlpha=(q[2]>=0?1:.4)*Math.min(1,u*8,(1-u)*8);x.fillStyle='#f3f3f0';x.beginPath();x.moveTo(q[0],q[1]-z);x.lineTo(q[0]+z,q[1]);x.lineTo(q[0],q[1]+z);x.lineTo(q[0]-z,q[1]);x.fill();x.globalAlpha=1;
+    // the line runs off the bottom, pointing the way
+    const e=pt(1),o=((t*.9)%1);x.strokeStyle='#f3f3f0';x.lineWidth=2.2;x.globalAlpha=1-o;x.beginPath();x.moveTo(cx,bot+8+o*6);x.lineTo(cx,bot+16+o*6);x.stroke();x.globalAlpha=1;
+    if(!RM)requestAnimationFrame(f)})(performance.now())})();
 function loader(c,lab,done){const x=c.getContext('2d'),w=340,h=230,d=Math.min(2,devicePixelRatio||1);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';
-  const N=14,P=[];while(P.length<N){const q=[18+Math.random()*(w-36),18+Math.random()*(h-36)];if(P.every(o=>Math.hypot(o[0]-q[0],o[1]-q[1])>34))P.push(q)}const t0=performance.now(),T=RM?200:2600;
-  (function f(now){const u=clamp((now-t0)/T)*(N-1),k=Math.floor(u),fr=u-k;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#f3f3f0';x.lineWidth=2;x.lineJoin='round';
-    x.beginPath();x.moveTo(P[0][0],P[0][1]);for(let i=1;i<=k;i++)x.lineTo(P[i][0],P[i][1]);if(k<N-1)x.lineTo(P[k][0]+(P[k+1][0]-P[k][0])*fr,P[k][1]+(P[k+1][1]-P[k][1])*fr);x.stroke();
-    P.forEach((q,i)=>{const on=i<=u;x.globalAlpha=on?1:.45;x.beginPath();x.arc(q[0],q[1],on?5:2.5,0,6.283);x.fill();if(on){x.globalAlpha=1;x.fillStyle='#0a0a0b';x.beginPath();x.arc(q[0],q[1],1.6,0,6.283);x.fill();x.fillStyle='#f3f3f0'}});x.globalAlpha=1;
-    lab.textContent=String(Math.min(N,k+1)).padStart(2,'0')+'/'+N;if(u<N-1)requestAnimationFrame(f);else setTimeout(done,RM?0:450)})(t0)}
+  // one ring in the middle, the others placed at random around it: a line leaves the middle for each, one after another
+  const N=9,cx=w/2,cy=h/2,R=7,P=[];for(let i=0;i<N;i++){const a=i/N*6.283+(Math.random()-.5)*.45-1.571,r=52+Math.random()*52;P.push([cx+Math.cos(a)*r*1.25,cy+Math.sin(a)*r,a,Math.hypot(Math.cos(a)*r*1.25,Math.sin(a)*r)])}
+  P.sort(()=>Math.random()-.5);const t0=performance.now(),T=RM?200:2600;
+  (function f(now){const u=clamp((now-t0)/T)*N,k=Math.floor(u);x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.strokeStyle='#f3f3f0';x.lineWidth=2;x.lineCap='round';
+    x.beginPath();x.arc(cx,cy,R,0,6.283);x.stroke();
+    P.forEach((q,i)=>{const pr=clamp(u-i),e=pr<.5?2*pr*pr:1-Math.pow(-2*pr+2,2)/2,ux=(q[0]-cx)/q[3],uy=(q[1]-cy)/q[3],a=R+5,b=q[3]-R-5;
+      x.globalAlpha=pr>=1?1:.35;x.beginPath();x.arc(q[0],q[1],R,0,6.283);x.stroke();x.globalAlpha=1;
+      if(e>0){x.beginPath();x.moveTo(cx+ux*a,cy+uy*a);x.lineTo(cx+ux*(a+(b-a)*e),cy+uy*(a+(b-a)*e));x.stroke()}});
+    lab.textContent=String(Math.min(N,k)).padStart(2,'0')+'/'+String(N).padStart(2,'0');if(u<N)requestAnimationFrame(f);else setTimeout(done,RM?0:450)})(t0)}
 let began=false;const begin=()=>{if(began)return;began=true;$('boot').classList.add('load');loader($('bootL'),$('bootN'),()=>{started=true;$('boot').classList.add('done');reachT=1;SL.set(1);rv(1)})};
 $('boot').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>2)begin()},{passive:true});let ty0=null;$('boot').addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});$('boot').addEventListener('touchmove',e=>{if(ty0!=null&&Math.abs(e.touches[0].clientY-ty0)>24)begin()},{passive:true});
 $('scr').onclick=begin;addEventListener('keydown',e=>{if(!began&&['ArrowDown','PageDown',' ','Enter'].includes(e.key))begin()});
