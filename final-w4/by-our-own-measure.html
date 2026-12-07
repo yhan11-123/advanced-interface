@@ -305,7 +305,7 @@ body.you .side{width:min(31vw,470px);bottom:auto;top:88px}body.you #who{margin-t
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="-40%" y="-90%" width="180%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter><filter id="goo2" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 14 -4"/></filter></svg>
 <div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><canvas id="c" aria-label="A field of lines between you, at the centre, and what other animals have been measured to sense"></canvas><canvas id="p" aria-hidden="true"></canvas>
 <div class="side">
-  <div><h1 class="sh">By Our Own Measure</h1><p class="sub mapO">You are the centre. Every strand is something we measured in another: an animal, a plant, a fungus, a bacterium, a machine.</p><p class="sub mkO noYou">Choose one being: an animal, a plant, a machine. What it senses becomes its texture. Few senses make a simple one, many a complex one.</p><p class="sub youO">The being you chose on the map prints its senses as a texture, and you appear through it: the camera shows you in its dots, moving and sound make it ripple. Nothing is recorded or saved, and nothing is played back.</p>
+  <div><h1 class="sh">By Our Own Measure</h1><p class="sub mapO">You are the centre. Every strand is something we measured in another: an animal, a plant, a fungus, a bacterium, a machine.</p><p class="sub mkO noYou">Choose one being: an animal, a plant, a machine. What it senses becomes its texture. Few senses make a simple one, many a complex one.</p><p class="sub youO">Every sense the being you chose has adds one fixed rule to the image, and its name is the seed. You are the material: the camera's colours tint it, your shape shows through, and where you move it pushes and ripples. Nothing is recorded or saved, and nothing is played back.</p>
     <ol class="steps" id="steps" aria-label="Steps"><li><button data-s="1"><i></i>01 Map</button></li><li><button data-s="2"><i></i>Pattern</button></li><li><button data-s="3"><i></i>You</button></li></ol></div>
   <div class="subj mkO noYou" id="subj" aria-label="Choose one"></div>
   <ul class="list noYou" id="list" aria-label="Senses"></ul>
@@ -519,6 +519,90 @@ const SF=SENSES.map(s=>9+s.rows.length*.7),FARN=SENSES.map((s,i)=>NODES.filter(n
    Turning, tilting and zooming the space still act on the whole pattern. A sense that is off keeps its resting value. */
 const PN=['waves','echo','turn','hue','centre ↔','grain','line weight','size','ground','balance','centre ↕','speed'],PD=[.35,.5,.5,.5,.5,.4,.35,.55,.1,.5,.5,.35],SV=PD.slice(),HP=SENSES.map(()=>null);
 const pv=i=>ON.has(i)?SV[i]:PD[i],sm=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
+const G_VS=`#version 300 es
+in vec2 a;out vec2 vUv;void main(){vUv=a*.5+.5;gl_Position=vec4(a,0,1);}`;
+const G_FS=`#version 300 es
+precision highp float;in vec2 vUv;out vec4 o;
+uniform float uT,uW[12],uCamOn,uSeed,uA;uniform vec4 uE;uniform int uG;uniform sampler2D uCam,uMot;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21)+uSeed*.017);p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.1;a*=.5;}return s;}
+vec3 pal(int g,float t){t=clamp(t,0.,1.);
+  vec3 c[5];
+  if(g==0){c[0]=vec3(.05,.02,.03);c[1]=vec3(.86,.18,.22);c[2]=vec3(.95,.45,.25);c[3]=vec3(.96,.66,.32);c[4]=vec3(.92,.3,.6);}
+  else if(g==1){c[0]=vec3(.35,.33,.6);c[1]=vec3(.72,.35,.62);c[2]=vec3(.9,.45,.45);c[3]=vec3(.95,.66,.45);c[4]=vec3(.95,.88,.82);}
+  else if(g==2){c[0]=vec3(.9,.9,.9);c[1]=vec3(.92,.62,.7);c[2]=vec3(.25,.35,.8);c[3]=vec3(.15,.45,.25);c[4]=vec3(.2,.3,.75);}
+  else if(g==3){c[0]=vec3(.78,.82,.92);c[1]=vec3(.85,.78,.3);c[2]=vec3(.95,.7,.1);c[3]=vec3(.85,.25,.15);c[4]=vec3(.38,.12,.3);}
+  else if(g==4){c[0]=vec3(.12,.12,.18);c[1]=vec3(.2,.5,.85);c[2]=vec3(.92,.93,.95);c[3]=vec3(.85,.42,.12);c[4]=vec3(.55,.55,.6);}
+  else{c[0]=vec3(.93,.93,.92);c[1]=vec3(.75,.74,.72);c[2]=vec3(.55,.5,.44);c[3]=vec3(.35,.33,.32);c[4]=vec3(.62,.52,.36);}
+  float x=t*4.;int i=int(floor(x));float f=fract(x);if(i>=4)return c[4];
+  vec3 A=c[0],B=c[1];for(int k=0;k<4;k++){if(k==i){A=c[k];B=c[k+1];}}return mix(A,B,smoothstep(0.,1.,f));}
+vec3 thermal(float t){t=clamp(t,0.,1.);vec3 a=vec3(.78,.82,.93),b=vec3(.93,.82,.2),c=vec3(.95,.45,.12),d=vec3(.75,.15,.18),e=vec3(.32,.1,.32);
+  return t<.25?mix(a,b,t*4.):t<.5?mix(b,c,(t-.25)*4.):t<.75?mix(c,d,(t-.5)*4.):mix(d,e,(t-.75)*4.);}
+vec3 camc(vec2 u){u.x=(u.x-.5)/uA+.5;vec2 q=vec2(1.-u.x,1.-u.y);vec3 s=vec3(0);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)s+=texture(uCam,q+vec2(i,j)*.03).rgb;return s/25.;}
+float mot(vec2 u){u.x=(u.x-.5)/uA+.5;return texture(uMot,vec2(1.-u.x,1.-u.y)).r;}
+float cam(vec2 u){u.x=(u.x-.5)/uA+.5;vec2 q=vec2(1.-u.x,1.-u.y);float s=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){vec3 c=texture(uCam,q+vec2(i,j)*.012).rgb;s+=dot(c,vec3(.3,.59,.11));}return s/25.;}
+void main(){
+  float wHi=uW[0],wLo=uW[1],wSt=uW[2],wCo=uW[3],wSm=uW[4],wSh=uW[5],wTa=uW[6],wFv=uW[7],wHe=uW[8],wEl=uW[9],wMe=uW[10],wSp=uW[11],t=uT;
+  vec2 uv=vec2((vUv.x-.5)*uA+.5,vUv.y),p=uv;
+  // sight, last in the chain but it decides the grid first: low sharpness = coarse pixels
+  float pix=(wSh>0.||wCo>0.||wFv>0.)?mix(36.,140.,wSh>0.?wSh:.5):0.;vec2 cell=uv;if(pix>0.)cell=(floor(uv*pix)+.5)/pix;
+  p=cell;float M=uCamOn>.5?mot(cell):0.;{vec2 ep=vec2((uE.x-.5)*uA+.5,1.-uE.y);float de=length(cell-ep);M=max(M,clamp((.25+uE.z*1.2+uE.w)*exp(-de*de*14.),0.,1.)*(uCamOn>.5?.5:1.));}
+  // where you move, the image is pushed and ripples
+  p+=M*.06*vec2(sin(uT*3.+uv.y*20.),cos(uT*2.7+uv.x*20.));
+  // movement: the image smears into vertical streaks, sliding with speed
+  float mv=pow(max(wSt,wSp),1.6);mv=min(1.,mv+M*.6*(wSt+wSp>0.?1.:0.));if(mv>0.){float cols=mix(80.,14.,wSt);float cx=floor(p.x*cols)/cols;p.x=mix(p.x,cx+h(vec2(cx,3.))*.02,.85*mv);p.y=p.y*mix(1.,.06,mv)+t*.04*(.3+wSp)+h(vec2(cx,7.))*mv;}
+  // the material: a slow warped field, and your camera when it is on
+  vec2 q=p*2.2+uSeed*.13;float warp=.8+1.6*wLo;vec2 w=vec2(fbm(q+t*.05),fbm(q+7.3-t*.04));
+  float F=fbm(q+w*warp);if(uCamOn>.5)F=mix(F,1.-cam(p),.55)+M*.35;
+  vec3 col=pal(uG,F);
+  // hearing: marbled bands with dark lines between them
+  float hs=wHi+wLo;if(hs>0.){float fr=mix(4.,26.,wHi);float b=F*fr+fbm(q*1.7+w)*2.;float band=fract(b);vec3 bc=pal(uG,fract(floor(b)*.37+.1));col=mix(col,bc,.85*min(1.,hs));
+    float line=smoothstep(.06,.0,min(band,1.-band))*(.6+.4*wHi);col=mix(col,vec3(.03),line*min(1.,hs));}
+  // heat: everything is read by warmth, soft, with the fine lines of a heat camera
+  if(wHe>0.){float tf=smoothstep(.2,.9,F+.15*sin(t*.7));vec3 th=thermal(tf);th*=.93+.07*sin(uv.x*900.);col=mix(col,th,.5+.5*wHe);}
+  // electric: a glowing body rises from below
+  if(wEl>0.){vec2 c=vec2(.5+(h(vec2(uSeed,1.))-.5)*.3,.42);vec2 d=uv-c;float r=.16+.08*wEl;float sd=length(vec2(d.x,max(d.y,0.)))-r;sd=d.y<0.?abs(d.x)-r:sd;
+    float glow=exp(-max(sd,0.)*14.)*smoothstep(-.35,.1,d.y+.3);vec3 gc=mix(vec3(.95,.4,.15),vec3(.5,.8,.25),smoothstep(-.1,.3,d.y));col=mix(col,gc,clamp(glow*(.5+.5*wEl),0.,1.)*(sd<0.?1.:.8));}
+  // taste: it splits into rounded cells with dark gaps
+  if(wTa>0.){vec2 g=p*mix(5.,11.,wTa)+w*.5;vec2 i=floor(g),f=fract(g);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 b=vec2(x,y),r=b+vec2(h(i+b),h(i+b+9.))*.8+.1-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
+    float e=smoothstep(.0,.18,sqrt(d2)-sqrt(d1));col=mix(col,mix(vec3(.02),col*1.1+.05,e),.75+.25*wTa);}
+  // smell: drifting specks in three inks along the flow
+  if(wSm>0.){vec2 g=floor(uv*420.);float r=h(g);float fl=fbm(vec2(p.x*3.+F*2.,p.y*9.)+t*.03);float dens=smoothstep(.35,.75,fl)*(.35+.6*wSm);
+    if(r<dens){float k=h(g+3.1);vec3 ink=k<.45?vec3(.24,.33,.78):k<.75?vec3(.9,.6,.68):vec3(.15,.45,.25);col=mix(col,ink,.9);}else col=mix(col,vec3(.9),.35*wSm*(1.-dens));}
+  // memory: ink washes that pool at their edges and echo
+  if(wMe>0.){float e1=fbm(q*.8+w+1.),e2=fbm(q*.8+w+1.+vec2(.06,-.04));float pool=smoothstep(.02,0.,abs(e1-.5))*.5+smoothstep(.015,0.,abs(e2-.5))*.3;
+    vec3 wash=mix(vec3(.94,.93,.91),vec3(.4,.37,.34),smoothstep(.35,.75,e1));col=mix(col,wash,.55*wMe);col*=1.-pool*.45*wMe;
+    float dots=step(h(floor(uv*300.)),.5)*smoothstep(.03,0.,abs(e2-.55));col=mix(col,vec3(.97),dots*.8*wMe);}
+  // sight: fewer colours survive when it has fewer kinds of receptor; light opens as wide as it sees
+  if(pix>0.){float lv=2.+floor((wCo>0.?wCo:.3)*10.);col=floor(col*lv+.5)/lv;vec2 f=fract(uv*pix)-.5;float dot_=smoothstep(.32,.22,length(f));col=mix(col,col*1.18+.04,dot_*.35);
+    float fv=wFv>0.?wFv:.6;col*=mix(.35,1.,smoothstep(.15+.55*fv,.05+.3*fv,length((vUv-.5)*vec2(.85,1.))));}
+  // your colours: what the camera sees tints the being's palette, stronger where you move
+  if(uCamOn>.5){vec3 cc=camc(cell);float lum=dot(col,vec3(.3,.59,.11));vec3 tint=cc*(.4+lum*1.2);col=mix(col,tint,.3+.4*M);}
+  o=vec4(col,1);}`;
+/* generative senses: one rule chain, each sense the being has adds its technique; the being's name is the seed, the visitor's camera is the material */
+const G_GOF=[0,0,4,1,2,1,2,1,3,3,5,4];let G_=null;
+function G_init(){if(G_!==null)return G_;G_=false;try{const c=document.createElement('canvas'),gl=c.getContext('webgl2',{preserveDrawingBuffer:true,premultipliedAlpha:false});if(!gl)return G_;
+  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,G_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,G_FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error('link');gl.useProgram(pr);
+  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  const U={};['uT','uW','uCamOn','uSeed','uG','uA','uE','uCam','uMot'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+  const mk=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
+  gl.activeTexture(gl.TEXTURE0);const tc=mk();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]));
+  gl.activeTexture(gl.TEXTURE1);const tm=mk();gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);const MW=64,MH=48,MOT=new Uint8Array(MW*MH);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,MW,MH,0,gl.RED,gl.UNSIGNED_BYTE,MOT);gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1i(U.uCam,0);gl.uniform1i(U.uMot,1);const mc=document.createElement('canvas');mc.width=MW;mc.height=MH;
+  G_={c,gl,U,tc,tm,MW,MH,MOT,MF:new Float32Array(MW*MH),prev:null,mx:mc.getContext('2d',{willReadFrequently:true}),lc:0}}catch(e){console.warn('generative senses off',e);G_=false}return G_}
+function G_cam(G){const gl=G.gl,now=performance.now();if(now-G.lc<33)return;G.lc=now;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tc);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,vid);
+  const{mx,MW,MH,MF,MOT}=G;mx.save();mx.scale(1,-1);mx.drawImage(vid,0,-MH,MW,MH);mx.restore();const d=mx.getImageData(0,0,MW,MH).data,L=new Float32Array(MW*MH);
+  for(let i=0;i<MW*MH;i++){L[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)/255;MF[i]*=.9;if(G.prev){const df=Math.abs(L[i]-G.prev[i]);if(df>.04)MF[i]=Math.min(1,MF[i]+df*3)}MOT[i]=MF[i]*255}G.prev=L;
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tm);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,MW,MH,gl.RED,gl.UNSIGNED_BYTE,MOT);gl.activeTexture(gl.TEXTURE0)}
+function glDraw(q,X,Y,w,h,tm,E){const G=G_init();if(!G)return false;const gl=G.gl,DPR=Math.min(q.getTransform().a||1,1.5),s=Math.min(1,640/Math.max(w*DPR,h*DPR)),cw=Math.max(2,Math.round(w*DPR*s)),chh=Math.max(2,Math.round(h*DPR*s));
+  if(G.c.width!==cw||G.c.height!==chh){G.c.width=cw;G.c.height=chh;gl.viewport(0,0,cw,chh)}
+  const camOK=!!(E&&E.cam&&vid&&vid.readyState>=2);if(camOK)G_cam(G);
+  const W12=new Array(12).fill(0);let top=-1,tv=-1;for(const i of ON){W12[i]=Math.min(1,Math.max(.08,SV[i]));if(SV[i]>tv){tv=SV[i];top=i}}
+  gl.uniform1f(G.U.uT,RM?0:tm);gl.uniform1fv(G.U.uW,W12);gl.uniform1f(G.U.uCamOn,camOK?1:0);gl.uniform1f(G.U.uSeed,SEED%1000);gl.uniform1i(G.U.uG,top<0?5:G_GOF[top]);gl.uniform1f(G.U.uA,w/h);
+  gl.uniform4f(G.U.uE,E?E.x:.5,E?E.y:.5,E?E.mot:0,E?E.snd:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  q.globalCompositeOperation='source-over';q.drawImage(G.c,X,Y,w,h);return true}
 function render(q,X,Y,w,h,tm,frame,E){const m=Math.min(w,h);let freq=pv(0),mix=pv(1),rotp=pv(2),hue=pv(3),cxp=pv(4),den=pv(5),wt=pv(6),rch=pv(7),gr=pv(8),th=pv(9),cyp=pv(10),spd=pv(11);
   if(E){cxp+=(E.x-.5)*.6;cyp+=(E.y-.5)*.6;freq=clamp(freq+E.mot*.5);spd=clamp(spd+E.mot*.6);th=clamp(th+(E.lum-.5)*.45,.08,.92);rch=clamp(rch*(.75+E.snd*1.1))}
   const n=Math.min(120,Math.round((24+den*66)*Math.sqrt(clamp(cam.z,.5,3)))),sz=m/n,cols=Math.ceil(w/sz),rows=Math.ceil(h/sz),ox=(w-cols*sz)/2,oy=(h-rows*sz)/2;
@@ -532,7 +616,7 @@ function render(q,X,Y,w,h,tm,frame,E){const m=Math.min(w,h);let freq=pv(0),mix=p
   /* ---- one material: every sense the being has is one halftone plate, printed at its own screen angle in that sense's ink, overprinted like a riso print.
      What each plate shows follows the sense's rule; the dot shape is where the being lives (habitat marks); the NAME is the seed for where and how. ---- */
   q.save();q.beginPath();q.rect(X,Y,w,h);q.clip();q.fillStyle='#f4f1ea';q.fillRect(X,Y,w,h);
-  {const PF=plateFields(),tk=RM?0:tm,sp=m/(52+20*(ON.has(5)?SV[5]:.4)),cx0=X+w/2,cy0=Y+h/2,E2=E?{x:clamp(E.x),y:clamp(E.y),k:.5+E.mot*.8+E.snd*.6}:null;
+  if(!glDraw(q,X,Y,w,h,tm,E)){const PF=plateFields(),tk=RM?0:tm,sp=m/(52+20*(ON.has(5)?SV[5]:.4)),cx0=X+w/2,cy0=Y+h/2,E2=E?{x:clamp(E.x),y:clamp(E.y),k:.5+E.mot*.8+E.snd*.6}:null;
     q.globalCompositeOperation='multiply';q.lineCap='round';const CL=E&&E.cam&&E.L?E.L:null,CM=CL?E.lm:.5,ar=w/h,cA=ar>=4/3?1:ar/(4/3),cB=ar>=4/3?(4/3)/ar:1;
     const ck=PFK+'|'+X.toFixed(0)+','+Y.toFixed(0)+','+w.toFixed(0)+','+h.toFixed(0)+'|'+formA+formB+(E2?'e':''),DPR=q.getTransform().a||1;
     if(ck!==PCK.k||Math.abs(tk-PCK.t)>.14||(E2&&!PCK.e)){PCK.k=ck;PCK.t=tk;PCK.e=!!E2;const OC=PCK.c||(PCK.c=document.createElement('canvas')),cw=Math.ceil(w*DPR),chh=Math.ceil(h*DPR);if(OC.width!==cw||OC.height!==chh){OC.width=cw;OC.height=chh}
