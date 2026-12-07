@@ -575,8 +575,7 @@ void main(){
     vec3 wash=mix(vec3(.94,.93,.91),vec3(.4,.37,.34),smoothstep(.35,.75,e1));col=mix(col,wash,.55*wMe);col*=1.-pool*.45*wMe;
     float dots=step(h(floor(uv*300.)),.5)*smoothstep(.03,0.,abs(e2-.55));col=mix(col,vec3(.97),dots*.8*wMe);}
   // sight: fewer colours survive when it has fewer kinds of receptor; light opens as wide as it sees
-  if(pix>0.){float lv=2.+floor((wCo>0.?wCo:.3)*10.);col=floor(col*lv+.5)/lv;vec2 f=fract(uv*pix)-.5;float dot_=smoothstep(.32,.22,length(f));col=mix(col,col*1.18+.04,dot_*.35);
-    float fv=wFv>0.?wFv:.6;col*=mix(.35,1.,smoothstep(.15+.55*fv,.05+.3*fv,length((vUv-.5)*vec2(.85,1.))));}
+  if(pix>0.){float lv=2.+floor((wCo>0.?wCo:.3)*10.);col=floor(col*lv+.5)/lv;vec2 f=fract(uv*pix)-.5;float dot_=smoothstep(.32,.22,length(f));col=mix(col,col*1.18+.04,dot_*.35);}
   // your colours: what the camera sees tints the being's palette, stronger where you move
   if(uCamOn>.5){vec3 cc=camc(cell);float lum=dot(col,vec3(.3,.59,.11));vec3 tint=cc*(.4+lum*1.2);col=mix(col,tint,.3+.4*M);}
   o=vec4(col,1);}`;
