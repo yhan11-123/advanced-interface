@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generative Senses</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--page:#0a0b0e;--ink:#c6d0ee;--dim:#8691b0;--faint:#3a4157;--m:'JetBrains Mono',ui-monospace,monospace;--f:'Inter Tight',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html,body{background:var(--page);color:var(--ink);font:300 14px/1.45 var(--f)}
+body{padding:28px 32px 40px}
+h1{font-weight:500;font-size:28px;letter-spacing:-.03em}.s{color:var(--dim);max-width:80ch;margin:6px 0 18px;font-size:13px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+button{all:unset;cursor:pointer;font:500 10.5px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:6px 12px;border:1px solid var(--faint);border-radius:999px}
+button:hover,button[aria-pressed=true]{color:var(--page);background:var(--ink);border-color:var(--ink)}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.c{display:flex;flex-direction:column;gap:6px}.c canvas{width:100%;aspect-ratio:1;display:block;background:#111}
+.c b{font:700 10px var(--m);letter-spacing:.08em;text-transform:uppercase}.c small{font:400 10px/1.5 var(--m);color:var(--dim)}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 18px;margin:22px 0 0;font:400 10.5px/1.6 var(--m);color:var(--dim)}.k b{color:var(--ink);font-weight:700}
+</style></head><body>
+<h1>Generative senses</h1>
+<p class="s">One rule set. Every sense always does the same thing to the image (its technique comes from one of the references); what a being has decides which techniques run and how strongly. The name is the seed, your camera is the material.</p>
+<div class="bar"><button id="cam" aria-pressed="false">Camera</button><button id="more">Other beings</button><span id="cst" style="font:400 10.5px var(--m);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)">Camera off: the patterns use only their own field</span><video id="pv" muted playsinline style="height:54px;transform:scaleX(-1);border:1px solid var(--faint);display:none"></video></div>
+<div class="g" id="g"></div>
+<div class="k" id="k"></div>
+<script>
+const SP={"Evening primrose": ["plant", [[0, -1]]], "Tuna": ["", [[0, -0.976], [1, -0.298]]], "Chicken": ["", [[0, -0.821], [1, -0.501], [3, 0.275], [4, -0.237], [5, -0.408], [6, -1], [7, 0.734], [11, 0.065]]], "Mosquito": ["", [[0, -0.821], [4, -0.475], [5, -1], [8, 0.219]]], "Goldfish": ["", [[0, -0.71], [1, 0], [3, 0.275], [5, -0.576], [10, -0.39]]], "Bullfrog": ["", [[0, -0.71], [1, -0.455], [11, -0.193]]], "Tree frog": ["", [[0, -0.628]]], "Catfish": ["", [[0, -0.628], [1, -0.298], [6, 1], [9, 0.769]]], "Pigeon": ["", [[0, -0.515], [1, 1], [3, 0.275], [5, -0.265], [6, -0.962], [7, 0.919], [11, 0.082]]], "Canary": ["", [[0, -0.411], [1, -0.637]]], "AI speech model": ["machine", [[0, -0.411]]], "Parakeet": ["", [[0, -0.391], [3, 0.275], [5, -0.356]]], "Elephant": ["", [[0, -0.265], [1, 0.122], [2, -0.79], [4, 1], [5, -0.317], [10, -0.169]]], "Owl": ["", [[0, -0.265], [1, -0.595], [5, -0.486], [7, -1]]], "Smartphone": ["machine", [[0, 0], [1, 0]]], "Chinchilla": ["", [[0, 0.108], [1, -0.432]]], "Chimpanzee": ["", [[0, 0.217], [3, 0], [4, -0.036], [5, 0.032], [10, -0.114]]], "Sheep": ["", [[0, 0.241], [1, -0.455], [7, 0.734]]], "Horse": ["", [[0, 0.288], [1, -0.321], [3, -0.474], [4, 0.698], [5, -0.223], [7, 0.961]]], "Macaque": ["", [[0, 0.301], [1, -0.141], [3, 0], [4, -0.12], [5, -0.085]]], "Cow": ["", [[0, 0.306], [1, -0.073], [3, -0.474], [4, 0.754], [5, -0.543], [6, 0.449], [7, 0.876]]], "Goat": ["", [[0, 0.329], [1, -0.401], [6, 0.267], [7, 0.876]]], "Raccoon": ["", [[0, 0.36], [1, -0.455], [3, -1]]], "Sea lion": ["", [[0, 0.36], [1, -0.595], [10, -0.181]]], "Pig": ["", [[0, 0.365], [1, -0.254], [3, -0.474], [4, 0.721], [6, 0.267], [7, 0.784]]], "Rabbit": ["", [[0, 0.379], [1, -0.705], [3, -0.474], [4, 0.514], [5, -0.524], [6, 0.315], [7, 1]]], "Ferret": ["", [[0, 0.396], [1, 0.122]]], "Dog": ["", [[0, 0.405], [1, -0.367], [3, -0.474], [4, 0.546], [5, -0.329], [6, -0.397], [7, 0.429], [11, 0.053]]], "Hedgehog": ["", [[0, 0.405], [1, -0.637]]], "Hamster": ["", [[0, 0.413], [1, -0.446]]], "Guinea pig": ["", [[0, 0.444], [1, -0.316], [4, 0.535], [11, -0.042]]], "Gerbil": ["", [[0, 0.508], [1, -0.455]]], "Cat": ["", [[0, 0.531], [1, -0.288], [3, -0.474], [4, 0.438], [5, -0.356], [6, -0.61], [7, -0.144], [11, 0]]], "Opossum": ["", [[0, 0.531], [1, -0.764], [4, 0.755], [5, -0.63]]], "Seal": ["", [[0, 0.584], [3, -1]]], "Rat": ["", [[0, 0.588], [1, -0.595], [3, -0.474], [4, 0.763], [5, -0.662], [11, -0.081]]], "Mouse": ["", [[0, 0.647], [1, -0.885], [3, -0.474], [4, 0.729], [5, -0.745]]], "Killer whale": ["", [[0, 0.677], [1, -0.764]]], "Little brown bat": ["", [[0, 0.707], [1, -1], [6, -0.526]]], "Big brown bat": ["", [[0, 0.721]]], "Beluga": ["", [[0, 0.741], [1, -0.885], [3, -1]]], "Bottlenose dolphin": ["", [[0, 0.801], [1, -0.392], [3, -1], [4, -0.846], [5, -0.372], [10, -0.133]]], "Porpoise": ["", [[0, 0.82]]], "Bat detector": ["machine", [[0, 0.885]]], "Wax moth": ["", [[0, 1]]], "Industrial robot arm": ["machine", [[2, -1]]], "Delivery drone": ["machine", [[2, -0.47]]], "Forklift": ["machine", [[2, -0.374]]], "Honeybee": ["", [[2, -0.201], [3, 0], [4, -0.294], [5, -0.824], [11, 0.156]]], "Wedge-tailed eagle": ["", [[2, 0], [5, 0.22]]], "Ox": ["", [[2, 0.078]]], "Tiger": ["", [[2, 0.162]]], "Warehouse robot": ["machine", [[2, 0.229]]], "Gorilla": ["", [[2, 0.273]]], "Coconut crab": ["", [[2, 0.352]]], "Leafcutter ant": ["", [[2, 0.595]]], "Rhinoceros beetle": ["", [[2, 0.672]]], "Dung beetle": ["", [[2, 0.924]]], "Mite": ["", [[2, 0.927]]], "Mantis shrimp": ["", [[2, 1], [3, 0.894]]], "Owl monkey": ["", [[3, -1]]], "Octopus": ["", [[3, -1]]], "Squid": ["", [[3, -1], [11, -0.212]]], "Shark": ["", [[3, -1], [9, 1]]], "AI camera": ["machine", [[3, 0]]], "Zebrafish": ["", [[3, 0.275], [4, -0.325], [5, -0.724]]], "Mould": ["fungus", [[3, 0.275]]], "Starling": ["", [[3, 0.275], [6, -0.738], [11, 0.082]]], "Green iguana": ["", [[3, 0.275], [11, 0.053]]], "Fruit fly": ["", [[3, 0.423], [4, -0.527], [5, -0.937], [10, -0.513]]], "Swallowtail butterfly": ["", [[3, 0.532]]], "Thale cress": ["plant", [[3, 0.933], [11, -0.958]]], "Earth-watching satellite": ["machine", [[3, 0.933]]], "Bluebottle butterfly": ["", [[3, 1]]], "E. coli": ["bacterium", [[4, -1], [10, -1]]], "Electronic nose": ["machine", [[4, -0.662]]], "Silk moth": ["", [[4, -0.513]]], "Platypus": ["", [[4, -0.17], [9, 0.599]]], "Orangutan": ["", [[4, -0.134]]], "Ant": ["", [[4, -0.073]]], "Marmoset": ["", [[4, -0.054]]], "Clawed frog": ["", [[4, 0.555]]], "Nematode": ["", [[4, 0.802], [9, 0.12], [10, -0.57]]], "Dragonfly": ["", [[5, -0.576], [7, 1], [11, 0.194]]], "Jumping spider": ["", [[5, -0.329], [7, 1]]], "Ostrich": ["", [[5, -0.247]]], "Giraffe": ["", [[5, -0.194]]], "Falcon": ["", [[5, 0.073]]], "Space telescope": ["machine", [[5, 1]]], "Parrot": ["", [[6, -0.655]]], "Duck": ["", [[6, -0.635], [7, 1]]], "Woodcock": ["", [[7, 1]]], "Self-driving car": ["machine", [[7, 1]]], "Vampire bat": ["", [[8, 0.12]]], "Python": ["", [[8, 0.165]]], "Pit viper": ["", [[8, 0.242]]], "Thermal camera": ["machine", [[8, 0.642]]], "Fire beetle": ["", [[8, 1]]], "Ray": ["", [[9, 0.97]]], "Lamprey": ["", [[9, 0.87]]], "Guiana dolphin": ["", [[9, 0.703]]], "Echidna": ["", [[9, 0.443]]], "Venus flytrap": ["plant", [[10, -0.924], [11, -0.658]]], "Mimosa": ["plant", [[10, -0.448], [11, -0.752]]], "Clark's nutcracker": ["", [[10, -0.333]]], "Salmon": ["", [[10, -0.238]]], "Data archive tape": ["machine", [[10, -0.103]]], "Fungal mycelium": ["fungus", [[11, -1]]], "Jellyfish": ["", [[11, -0.542]]], "Cockroach": ["", [[11, -0.3]]], "Cane toad": ["", [[11, -0.269]]], "Earthworm": ["", [[11, -0.235]]], "European eel": ["", [[11, -0.201]]], "Leatherback turtle": ["", [[11, -0.193]]], "Tiger salamander": ["", [[11, -0.115]]], "AI watching video": ["machine", [[11, -0.115]]], "Swordfish": ["", [[11, -0.077]]], "Tuatara": ["", [[11, -0.056]]], "Shrimp": ["", [[11, 0.082]]], "Ground squirrel": ["", [[11, 0.103]]], "Tsetse fly": ["", [[11, 0.124]]], "Pied flycatcher": ["", [[11, 0.124]]], "Sports camera": ["machine", [[11, 0.173]]], "Blowfly": ["", [[11, 0.177]]], "AI data centre": ["machine", [[11, 1]]]};
+const SN=['High sound','Low sound','Strength','Colour','Smell','Sharpness','Taste','Field of view','Heat','Electric','Memory','Speed'];
+const RULE=[['High sound','marbled bands get finer (ref 3)'],['Low sound','bands swell and warp wider (ref 3)'],['Strength','colour smears into vertical streaks (ref 4)'],['Colour','more colours survive (ref 7)'],['Smell','drifting specks in three inks (ref 2)'],['Sharpness','pixel grid gets finer (ref 7)'],['Taste','splits into rounded cells (ref 8)'],['Field of view','how wide the light opens (ref 7)'],['Heat','seen as a heat camera, soft and lined (ref 1)'],['Electric','a glowing body rises (ref 5)'],['Memory','washes and echoes like ink in water (ref 6)'],['Speed','streaks slide faster (ref 4)']];
+document.getElementById('k').innerHTML=RULE.map(r=>`<span><b>${r[0]}</b> · ${r[1]}</span>`).join('');
+const VS=`#version 300 es
+in vec2 a;out vec2 vUv;void main(){vUv=a*.5+.5;gl_Position=vec4(a,0,1);}`;
+const FS=`#version 300 es
+precision highp float;in vec2 vUv;out vec4 o;
+uniform float uT,uW[12],uCamOn,uSeed;uniform int uG;uniform sampler2D uCam,uMot;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21)+uSeed*.017);p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.1;a*=.5;}return s;}
+vec3 pal(int g,float t){t=clamp(t,0.,1.);
+  vec3 c[5];
+  if(g==0){c[0]=vec3(.05,.02,.03);c[1]=vec3(.86,.18,.22);c[2]=vec3(.95,.45,.25);c[3]=vec3(.96,.66,.32);c[4]=vec3(.92,.3,.6);}
+  else if(g==1){c[0]=vec3(.35,.33,.6);c[1]=vec3(.72,.35,.62);c[2]=vec3(.9,.45,.45);c[3]=vec3(.95,.66,.45);c[4]=vec3(.95,.88,.82);}
+  else if(g==2){c[0]=vec3(.9,.9,.9);c[1]=vec3(.92,.62,.7);c[2]=vec3(.25,.35,.8);c[3]=vec3(.15,.45,.25);c[4]=vec3(.2,.3,.75);}
+  else if(g==3){c[0]=vec3(.78,.82,.92);c[1]=vec3(.85,.78,.3);c[2]=vec3(.95,.7,.1);c[3]=vec3(.85,.25,.15);c[4]=vec3(.38,.12,.3);}
+  else if(g==4){c[0]=vec3(.12,.12,.18);c[1]=vec3(.2,.5,.85);c[2]=vec3(.92,.93,.95);c[3]=vec3(.85,.42,.12);c[4]=vec3(.55,.55,.6);}
+  else{c[0]=vec3(.93,.93,.92);c[1]=vec3(.75,.74,.72);c[2]=vec3(.55,.5,.44);c[3]=vec3(.35,.33,.32);c[4]=vec3(.62,.52,.36);}
+  float x=t*4.;int i=int(floor(x));float f=fract(x);if(i>=4)return c[4];
+  vec3 A=c[0],B=c[1];for(int k=0;k<4;k++){if(k==i){A=c[k];B=c[k+1];}}return mix(A,B,smoothstep(0.,1.,f));}
+vec3 thermal(float t){t=clamp(t,0.,1.);vec3 a=vec3(.78,.82,.93),b=vec3(.93,.82,.2),c=vec3(.95,.45,.12),d=vec3(.75,.15,.18),e=vec3(.32,.1,.32);
+  return t<.25?mix(a,b,t*4.):t<.5?mix(b,c,(t-.25)*4.):t<.75?mix(c,d,(t-.5)*4.):mix(d,e,(t-.75)*4.);}
+vec3 camc(vec2 u){vec2 q=vec2(1.-u.x,1.-u.y);vec3 s=vec3(0);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)s+=texture(uCam,q+vec2(i,j)*.03).rgb;return s/25.;}
+float mot(vec2 u){return texture(uMot,vec2(1.-u.x,1.-u.y)).r;}
+float cam(vec2 u){vec2 q=vec2(1.-u.x,1.-u.y);float s=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){vec3 c=texture(uCam,q+vec2(i,j)*.012).rgb;s+=dot(c,vec3(.3,.59,.11));}return s/25.;}
+void main(){
+  float wHi=uW[0],wLo=uW[1],wSt=uW[2],wCo=uW[3],wSm=uW[4],wSh=uW[5],wTa=uW[6],wFv=uW[7],wHe=uW[8],wEl=uW[9],wMe=uW[10],wSp=uW[11],t=uT;
+  vec2 uv=vUv,p=uv;
+  // sight, last in the chain but it decides the grid first: low sharpness = coarse pixels
+  float pix=(wSh>0.||wCo>0.||wFv>0.)?mix(36.,140.,wSh>0.?wSh:.5):0.;vec2 cell=uv;if(pix>0.)cell=(floor(uv*pix)+.5)/pix;
+  p=cell;float M=uCamOn>.5?mot(cell):0.;
+  // where you move, the image is pushed and ripples
+  p+=M*.06*vec2(sin(uT*3.+uv.y*20.),cos(uT*2.7+uv.x*20.));
+  // movement: the image smears into vertical streaks, sliding with speed
+  float mv=pow(max(wSt,wSp),1.6);mv=min(1.,mv+M*.6*(wSt+wSp>0.?1.:0.));if(mv>0.){float cols=mix(80.,14.,wSt);float cx=floor(p.x*cols)/cols;p.x=mix(p.x,cx+h(vec2(cx,3.))*.02,.85*mv);p.y=p.y*mix(1.,.06,mv)+t*.04*(.3+wSp)+h(vec2(cx,7.))*mv;}
+  // the material: a slow warped field, and your camera when it is on
+  vec2 q=p*2.2+uSeed*.13;float warp=.8+1.6*wLo;vec2 w=vec2(fbm(q+t*.05),fbm(q+7.3-t*.04));
+  float F=fbm(q+w*warp);if(uCamOn>.5)F=mix(F,1.-cam(p),.55)+M*.35;
+  vec3 col=pal(uG,F);
+  // hearing: marbled bands with dark lines between them
+  float hs=wHi+wLo;if(hs>0.){float fr=mix(4.,26.,wHi);float b=F*fr+fbm(q*1.7+w)*2.;float band=fract(b);vec3 bc=pal(uG,fract(floor(b)*.37+.1));col=mix(col,bc,.85*min(1.,hs));
+    float line=smoothstep(.06,.0,min(band,1.-band))*(.6+.4*wHi);col=mix(col,vec3(.03),line*min(1.,hs));}
+  // heat: everything is read by warmth, soft, with the fine lines of a heat camera
+  if(wHe>0.){float tf=smoothstep(.2,.9,F+.15*sin(t*.7));vec3 th=thermal(tf);th*=.93+.07*sin(uv.x*900.);col=mix(col,th,.5+.5*wHe);}
+  // electric: a glowing body rises from below
+  if(wEl>0.){vec2 c=vec2(.5+(h(vec2(uSeed,1.))-.5)*.3,.42);vec2 d=uv-c;float r=.16+.08*wEl;float sd=length(vec2(d.x,max(d.y,0.)))-r;sd=d.y<0.?abs(d.x)-r:sd;
+    float glow=exp(-max(sd,0.)*14.)*smoothstep(-.35,.1,d.y+.3);vec3 gc=mix(vec3(.95,.4,.15),vec3(.5,.8,.25),smoothstep(-.1,.3,d.y));col=mix(col,gc,clamp(glow*(.5+.5*wEl),0.,1.)*(sd<0.?1.:.8));}
+  // taste: it splits into rounded cells with dark gaps
+  if(wTa>0.){vec2 g=p*mix(5.,11.,wTa)+w*.5;vec2 i=floor(g),f=fract(g);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 b=vec2(x,y),r=b+vec2(h(i+b),h(i+b+9.))*.8+.1-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
+    float e=smoothstep(.0,.18,sqrt(d2)-sqrt(d1));col=mix(col,mix(vec3(.02),col*1.1+.05,e),.75+.25*wTa);}
+  // smell: drifting specks in three inks along the flow
+  if(wSm>0.){vec2 g=floor(uv*420.);float r=h(g);float fl=fbm(vec2(p.x*3.+F*2.,p.y*9.)+t*.03);float dens=smoothstep(.35,.75,fl)*(.35+.6*wSm);
+    if(r<dens){float k=h(g+3.1);vec3 ink=k<.45?vec3(.24,.33,.78):k<.75?vec3(.9,.6,.68):vec3(.15,.45,.25);col=mix(col,ink,.9);}else col=mix(col,vec3(.9),.35*wSm*(1.-dens));}
+  // memory: ink washes that pool at their edges and echo
+  if(wMe>0.){float e1=fbm(q*.8+w+1.),e2=fbm(q*.8+w+1.+vec2(.06,-.04));float pool=smoothstep(.02,0.,abs(e1-.5))*.5+smoothstep(.015,0.,abs(e2-.5))*.3;
+    vec3 wash=mix(vec3(.94,.93,.91),vec3(.4,.37,.34),smoothstep(.35,.75,e1));col=mix(col,wash,.55*wMe);col*=1.-pool*.45*wMe;
+    float dots=step(h(floor(uv*300.)),.5)*smoothstep(.03,0.,abs(e2-.55));col=mix(col,vec3(.97),dots*.8*wMe);}
+  // sight: fewer colours survive when it has fewer kinds of receptor; light opens as wide as it sees
+  if(pix>0.){float lv=2.+floor((wCo>0.?wCo:.3)*10.);col=floor(col*lv+.5)/lv;vec2 f=fract(uv*pix)-.5;float dot_=smoothstep(.32,.22,length(f));col=mix(col,col*1.18+.04,dot_*.35);
+    float fv=wFv>0.?wFv:.6;col*=mix(.35,1.,smoothstep(.15+.55*fv,.05+.3*fv,length(uv-.5)));}
+  // your colours: what the camera sees tints the being's palette, stronger where you move
+  if(uCamOn>.5){vec3 cc=camc(cell);float lum=dot(col,vec3(.3,.59,.11));vec3 tint=cc*(.4+lum*1.2);col=mix(col,tint,.3+.4*M);}
+  o=vec4(col,1);}`;
+const BEINGS=Object.keys(SP).filter(n=>SP[n][1].length);let page=0;
+const PICK0=['Pigeon','Catfish','Mantis shrimp','Elephant','Dog','Pit viper','Bat detector','Venus flytrap'];
+function hashName(n){return([...n].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7)&0xffff)%1000}
+function weights(n){const W=new Array(12).fill(0);for(const[s,q]of SP[n][1])W[s]=Math.min(1,Math.max(.08,(q+1)/2));return W}
+const GOF=[0,0,4,1,2,1,2,1,3,3,5,4];
+function strongest(n){return SP[n][1].slice().sort((a,b)=>b[1]-a[1])[0]}
+// one shared GL context, drawn into each tile
+const glc=document.createElement('canvas');const gl=glc.getContext('webgl2',{preserveDrawingBuffer:true});
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+const U=k=>gl.getUniformLocation(pr,k);const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]));
+let vid=null,camOn=false;const MW=64,MH=48,mc=document.createElement('canvas');mc.width=MW;mc.height=MH;const mx=mc.getContext('2d',{willReadFrequently:true});let prevL=null;const MOT=new Uint8Array(MW*MH),MF=new Float32Array(MW*MH);
+const mtex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mtex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,MW,MH,0,gl.RED,gl.UNSIGNED_BYTE,MOT);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U('uCam'),0);gl.uniform1i(U('uMot'),1);
+function readMot(){mx.save();mx.scale(1,-1);mx.drawImage(vid,0,-MH,MW,MH);mx.restore();const d=mx.getImageData(0,0,MW,MH).data;const L=new Float32Array(MW*MH);for(let i=0;i<MW*MH;i++){L[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)/255;MF[i]*=.9;if(prevL){const df=Math.abs(L[i]-prevL[i]);if(df>.04)MF[i]=Math.min(1,MF[i]+df*3)}MOT[i]=MF[i]*255}prevL=L;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mtex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,MW,MH,gl.RED,gl.UNSIGNED_BYTE,MOT);gl.activeTexture(gl.TEXTURE0)}
+document.getElementById('cam').onclick=async e=>{if(camOn){vid.srcObject.getTracks().forEach(t=>t.stop());camOn=false;e.target.setAttribute('aria-pressed',false);return}
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:320},height:{ideal:240}}});vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=st;await vid.play();const pv=document.getElementById('pv');pv.srcObject=st;pv.play();pv.style.display='block';document.getElementById('cst').textContent='Camera on: your shape, colours and movement go into every pattern';camOn=true;e.target.setAttribute('aria-pressed',true)}catch(err){e.target.textContent='No camera here';document.getElementById('cst').textContent='This page cannot use a camera here (claude.ai blocks it). It works on your class site.'}};
+let tiles=[];
+function build(list){const g=document.getElementById('g');g.innerHTML='';tiles=list.map(n=>{const d=document.createElement('div');d.className='c';const c=document.createElement('canvas');c.width=c.height=360;const top=strongest(n);
+  d.innerHTML=`<b>${n}</b><small>${SP[n][1].length} sense${SP[n][1].length>1?'s':''} · strongest ${SN[top[0]].toLowerCase()} · ${SP[n][1].map(x=>SN[x[0]].toLowerCase()).join(', ')}</small>`;d.prepend(c);g.appendChild(d);return{n,c,x:c.getContext('2d'),W:weights(n),G:GOF[top[0]],S:hashName(n)}})}
+document.getElementById('more').onclick=()=>{page++;const L=BEINGS.slice().sort((a,b)=>hashName(a+page)-hashName(b+page)).slice(0,8);build(L)};
+build(PICK0.filter(n=>SP[n]));
+glc.width=glc.height=360;gl.viewport(0,0,360,360);
+function frame(now){const t=now/1000;if(camOn&&vid.readyState>=2){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,vid);readMot()}
+  for(const T of tiles){gl.uniform1f(U('uT'),t);gl.uniform1fv(U('uW'),T.W);gl.uniform1f(U('uCamOn'),camOn?1:0);gl.uniform1f(U('uSeed'),T.S);gl.uniform1i(U('uG'),T.G);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);T.x.drawImage(glc,0,0)}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);document.body.dataset.ok=1;
+</script></body></html>
