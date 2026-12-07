@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Final W3-2 &middot; Components of Many Minds Field &middot; Advanced Interface</title>
+<meta name="description" content="The component concept behind Many Minds Field: an interface that answers the visitor in its own language, because we can only ever read another mind through its responses.">
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--page:#0a0a0b;--ink:#f3f3f0;--dim:#8d8e92;--faint:#4a4b4f;--ver:#fa4515;--vio:#6f62ff;--ln:rgba(255,255,255,.14);
+  --f:'Inter Tight',system-ui,sans-serif;--m:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background-color:var(--page);background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:96px 96px;color:var(--ink);font:300 16px/1.55 var(--f);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.mono,.lab,nav,.k,.num,figcaption,.rule b,.tbl th,.tbl td:first-child{font-family:var(--m);text-transform:uppercase;letter-spacing:.07em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:rgba(10,10,11,.88);backdrop-filter:blur(6px);border-bottom:1.5px solid var(--ink)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+.top nav{display:flex;gap:22px;font-size:10.5px;font-weight:500}
+.top nav a{text-decoration:none;color:var(--dim)}.top nav a:hover{color:var(--ink)}
+.brand{font:700 11px var(--m);letter-spacing:.07em;text-transform:uppercase;text-decoration:none}
+
+/* head */
+header.hd{padding:96px 0 56px}
+.k{font-size:11px;font-weight:700;color:var(--dim)}
+h1{font-weight:600;font-size:clamp(44px,7vw,96px);line-height:.95;letter-spacing:-.03em;margin:14px 0 22px}
+.lead{font-size:clamp(18px,2vw,22px);max-width:40ch;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:26px}
+.tags span{font:700 9.5px var(--m);letter-spacing:.07em;text-transform:uppercase;border:1.5px solid var(--faint);color:var(--dim);border-radius:999px;padding:4px 10px}
+.tags span:first-child{background:var(--ink);border-color:var(--ink);color:var(--page)}
+
+section{padding:56px 0;border-top:1.5px solid var(--ink)}
+section>.wrap>h2{font-weight:600;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em;line-height:1.05;margin:10px 0 18px}
+.num{font-size:11px;font-weight:700;display:flex;align-items:center;gap:10px}
+.num::before{content:'';width:12px;height:12px;border:2px solid var(--ink);border-radius:50%;box-shadow:inset 0 0 0 2px var(--page),inset 0 0 0 8px var(--ink)}
+p+p{margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.muted{color:var(--dim)}
+.big{font-size:20px;max-width:46ch}
+
+/* colour + type keys */
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--ink);margin-top:28px}
+.keys>div{padding:16px 16px 18px;border-right:1px solid var(--ln)}.keys>div:last-child{border-right:0}
+.sw{height:56px;border-radius:0;margin-bottom:12px;border:1px solid var(--ln)}
+.keys b{display:block;font:700 10.5px var(--m);letter-spacing:.07em;text-transform:uppercase}
+.keys small{display:block;font:400 10.5px/1.5 var(--m);color:var(--dim);margin-top:4px}
+
+/* flow strip */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:28px;counter-reset:f}
+.flow figure{counter-increment:f}
+.flow img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border:1.5px solid var(--faint)}
+figcaption{font-size:10px;font-weight:500;color:var(--dim);margin-top:8px;line-height:1.5}
+figcaption b{color:var(--ink);font-weight:700}
+
+/* component cards */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+.card{border:1.5px solid var(--ink);display:flex;flex-direction:column;background:rgba(10,10,11,.75)}
+.card.wide{grid-column:1/-1}
+.card h3{background:var(--ink);color:var(--page);font:700 11px var(--m);letter-spacing:.07em;text-transform:uppercase;padding:9px 16px;display:flex;justify-content:space-between;gap:12px}
+.card h3 em{font-style:normal;color:#55565a}
+.stage{min-height:220px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;padding:28px 20px;border-bottom:1px solid var(--ln);position:relative}
+.stage img{max-width:100%;display:block}
+.why{padding:14px 16px 18px;font-size:14.5px}
+.why p{margin:0}.why p+p{margin-top:8px}
+.why .use{font:500 10px/1.6 var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-top:10px}
+.hint{position:absolute;left:12px;bottom:8px;font:500 9.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+
+/* ===== the real components, same values as the final ===== */
+/* pill button with a target */
+.fb{all:unset;position:relative;display:inline-flex;align-items:center;cursor:pointer;background:var(--ink);color:var(--page);border:1.5px solid var(--ink);border-radius:999px;height:42px;padding:0 20px 0 42px;font:700 11.5px/1 var(--m);letter-spacing:.07em;text-transform:uppercase;transition:background .25s,color .25s;box-sizing:border-box}
+.fb.sm{height:32px;padding:0 14px 0 32px;font-size:10.5px}
+.fb .nu{position:absolute;left:14px;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box}
+.fb.sm .nu{left:10px;width:14px;height:14px;margin-top:-7px}
+.fb .nu::before{content:'';position:absolute;inset:3px;border-radius:50%;background:currentColor;transition:inset .25s cubic-bezier(.3,1.6,.4,1)}
+.fb:hover{background:transparent;color:var(--ink)}.fb:hover .nu::before,.fb.div .nu::before{inset:0}
+.fb:focus-visible,.tg:focus-visible,.steps button:focus-visible,.list button:focus-visible,.fs:focus-visible,.chip:focus-visible{outline:1px dashed var(--ink);outline-offset:4px}
+/* steps */
+.steps{list-style:none;padding:2px;margin:0;display:inline-flex;border:1.5px solid var(--ink);border-radius:999px}
+.steps button{all:unset;cursor:pointer;padding:5px 9px;border-radius:999px;font:700 9.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);transition:color .2s,background .2s}
+.steps button:hover{color:var(--ink)}.steps button[aria-current=step]{background:var(--ink);color:var(--page)}
+/* list */
+.list{list-style:none;padding:0;width:250px;border-top:1.5px solid var(--ink)}
+.list button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.09);font:500 11.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);transition:color .25s}
+.list button:hover,.list button[aria-pressed=true]{color:var(--ink)}.list button[aria-pressed=true]{font-weight:700}
+.list .cell{position:relative;width:16px;height:16px;flex:none;border:1.5px solid var(--faint);border-radius:50%;transition:background .2s,border-color .2s}
+.list .cell::before,.list .cell::after{content:'';position:absolute;background:var(--faint);left:50%;top:50%}
+.list .cell::before{width:1.5px;height:8px;margin:-4px 0 0 -.75px}.list .cell::after{width:8px;height:1.5px;margin:-.75px 0 0 -4px}
+.list .cell i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--page);scale:0;z-index:1;transition:scale .35s cubic-bezier(.3,1.5,.4,1)}
+.list button:hover .cell{border-color:var(--ink)}.list button:hover .cell::before,.list button:hover .cell::after{background:var(--ink)}
+.list button[aria-pressed=true] .cell{background:var(--ink);border-color:var(--ink)}.list button[aria-pressed=true] .cell::before,.list button[aria-pressed=true] .cell::after{display:none}.list button[aria-pressed=true] .cell i{scale:1}
+.list small{margin-left:auto;font:700 11px var(--m);color:inherit}
+/* slider */
+.sl{width:260px}
+.fsl-h{display:flex;justify-content:space-between;align-items:baseline;font:500 10.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}.fsl-h .v{color:var(--ink);font-weight:700}
+.fs{position:relative;height:28px;--v:.5;cursor:ew-resize;touch-action:none;outline:none}
+.fs::before{content:'';position:absolute;left:12px;right:12px;top:50%;height:10px;margin-top:-5px;background:repeating-linear-gradient(115deg,var(--faint) 0 1.5px,transparent 1.5px 6px)}
+.fs::after{content:'';position:absolute;left:12px;top:50%;height:10px;margin-top:-5px;width:calc((100% - 24px)*var(--v));background:repeating-linear-gradient(115deg,var(--ink) 0 3.5px,transparent 3.5px 6px)}
+.fs b{position:absolute;z-index:1;top:50%;left:calc(12px + (100% - 24px)*var(--v));width:14px;height:14px;margin:-7px;background:var(--ink);rotate:45deg;box-shadow:0 0 0 3px var(--page);transition:scale .25s}
+.fs.drag b,.fs:hover b{scale:1.35}
+/* toggle */
+.tg{all:unset;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:500 11px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+.tg i{position:relative;display:block;width:34px;height:18px;border:1.5px solid var(--faint);border-radius:999px;box-sizing:border-box;transition:background .25s,border-color .25s}
+.tg b{position:absolute;top:2.5px;left:3px;width:10px;height:10px;border-radius:50%;background:var(--dim);transition:left .45s cubic-bezier(.6,0,.2,1),background .25s}
+.tg[aria-checked=true]{color:var(--ink);font-weight:700}.tg[aria-checked=true] i{background:var(--ink);border-color:var(--ink)}.tg[aria-checked=true] b{left:18px;background:var(--page)}
+.col{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+/* readout */
+.rd{display:grid;grid-template-columns:1fr auto;gap:5px 10px;width:250px;font:500 10.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);border-top:1.5px solid var(--ink);padding-top:9px}
+.rd b{color:var(--ink);font-weight:700;text-align:right}.rd .c{display:inline-flex;gap:3px}.rd .c i{width:18px;height:11px;border-radius:3px;display:block}
+/* mark chips */
+.chips{display:flex;gap:6px}
+.chip{all:unset;cursor:default;width:36px;height:36px;border:1.5px solid var(--faint);border-radius:9px;display:grid;place-items:center;color:var(--dim);box-sizing:border-box;transition:color .2s,border-color .2s,background .2s}
+.chip svg{width:22px;height:22px}.chip svg *{stroke-width:2.6}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip[data-sel=a]{background:var(--ver);border-color:var(--ver);color:var(--page)}.chip[data-sel=b]{background:var(--vio);border-color:var(--vio);color:var(--page)}
+.habs{display:grid;grid-template-columns:repeat(5,auto);gap:4px 14px;font:500 9.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-top:10px;text-align:center}
+/* window that draws itself */
+.win{position:relative;width:300px;padding:0 18px 16px;background:rgba(10,10,11,.9)}
+.win .ln{position:absolute;background:var(--ink)}
+.win .lt,.win .lb{left:0;right:0;height:1.5px}.win .lr,.win .ll{top:0;bottom:0;width:1.5px}
+.win .lt{top:0;transform-origin:0 50%}.win .lr{right:0;transform-origin:50% 0}.win .lb{bottom:0;transform-origin:100% 50%}.win .ll{left:0;transform-origin:50% 100%}
+@keyframes lnH{from{transform:scaleX(0)}to{transform:none}}@keyframes lnV{from{transform:scaleY(0)}to{transform:none}}@keyframes show{from{opacity:0}to{opacity:1}}
+.win.in .lt{animation:lnH .4s cubic-bezier(.7,0,.2,1) both}.win.in .lr{animation:lnV .4s cubic-bezier(.7,0,.2,1) .08s both}.win.in .lb{animation:lnH .4s cubic-bezier(.7,0,.2,1) .16s both}.win.in .ll{animation:lnV .4s cubic-bezier(.7,0,.2,1) .24s both}
+.win.in .body{animation:show .35s .35s both}
+.win h4{background:var(--ink);color:var(--page);margin:0 -18px 12px;padding:9px 18px;font:600 18px var(--f);letter-spacing:-.01em}
+.win p{font:400 10.5px/1.5 var(--m);color:var(--dim);letter-spacing:.04em}
+/* diamond handle demo */
+#hd{display:block;touch-action:none;cursor:default}
+
+/* rules table */
+.tbl{width:100%;border-collapse:collapse;margin-top:24px;font-size:14px}
+.tbl th{font-size:10px;font-weight:700;text-align:left;color:var(--dim);padding:0 10px 8px 0;border-bottom:1.5px solid var(--ink)}
+.tbl td{padding:7px 10px 7px 0;border-bottom:1px solid var(--ln);vertical-align:top}
+.tbl td:first-child{font-size:11px;font-weight:700;white-space:nowrap}
+.tbl td:nth-child(2){font-family:var(--m);font-size:12px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1.5px solid var(--ink);margin-top:24px}
+.rule{padding:16px;border-right:1px solid var(--ln)}.rule:last-child{border-right:0}
+.rule b{display:block;font-size:10.5px;font-weight:700;margin-bottom:6px}
+.rule p{font-size:14.5px}
+
+.shot{border:1.5px solid var(--faint);width:100%;display:block}
+footer{border-top:1.5px solid var(--ink);padding:28px 0 60px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer small{font:500 10px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+
+@media (max-width:860px){.two,.grid,.rules{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,1fr)}.keys{grid-template-columns:1fr 1fr}.keys>div:nth-child(2){border-right:0}.rule{border-right:0;border-bottom:1px solid var(--ln)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <a class="brand" href="../index.html">Advanced Interface</a>
+  <nav><a href="../index.html">Timeline</a><a href="many-minds-field.html">Open the final</a><a href="#components">Components</a><a href="#rules">Rules</a></nav>
+</div></div>
+
+<header class="hd"><div class="wrap">
+  <div class="k">Final W3-2 &middot; Dec 5, 2026</div>
+  <h1>Components of<br>Many Minds Field</h1>
+  <p class="lead">We cannot look inside another mind. We only ever see how it responds. So every component in this final is built to <em>respond</em> rather than explain.</p>
+  <div class="tags"><span>final</span><span>components</span><span>design system</span><span>many minds</span></div>
+</div></header>
+
+<section><div class="wrap two">
+  <div>
+    <div class="num">The idea</div>
+    <h2>An interpreter that is not human</h2>
+    <p>This final is combined with my Many Minds class. There, the question is how we decide that something has a mind. Usually we judge by our own standard: can it talk to us, does it notice what we notice. An octopus, a fungus or a machine fails that test because the test is ours.</p>
+    <p>In philosophy of mind, behaviour is the only window we have into another mind. I took that literally for the interface. The site never tells the visitor what it is. It reads what they bring (where they click, how far they pull, how fast they move, their colours and sound) and answers in its own language of lines, rings and diamonds.</p>
+  </div>
+  <div>
+    <div class="num">What that means for components</div>
+    <h2>Signs, not words</h2>
+    <p>Every component is a solid white sign on black, the way instruments on a flight deck are read at a glance. Labels are short mono capitals. Meaning sits in the shape and in how it moves: a target fills, a diamond slides along a line, a box draws itself with four lines.</p>
+    <p>Colour has one job only. <span style="color:var(--ver)">Orange</span> is what a human can also sense. <span style="color:var(--vio)">Violet</span> is what lies beyond the human range. Everything else stays black and white.</p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="num">Tokens</div>
+  <h2>One style for every part</h2>
+  <div class="keys">
+    <div><div class="sw" style="background:#0a0a0b"></div><b>Ground #0A0A0B</b><small>with a 96&nbsp;px grid at 4.5&nbsp;% white</small></div>
+    <div><div class="sw" style="background:#f3f3f0"></div><b>Ink #F3F3F0</b><small>every sign, line and label</small></div>
+    <div><div class="sw" style="background:#fa4515"></div><b>Orange #FA4515</b><small>inside what you sense</small></div>
+    <div><div class="sw" style="background:#6f62ff"></div><b>Violet #6F62FF</b><small>beyond what you sense</small></div>
+  </div>
+  <div class="keys" style="border-top:0">
+    <div style="grid-column:span 2"><b style="font:600 30px/1 var(--f);letter-spacing:-.02em;text-transform:none">Inter Tight</b><small>titles 600, body 300</small></div>
+    <div style="grid-column:span 2"><b style="font-size:14px">JetBrains Mono</b><small>labels, values, buttons: capitals, 500 to 700, +7&nbsp;% tracking</small></div>
+  </div>
+  <div class="keys" style="border-top:0">
+    <div><b>Lines</b><small>1.5&nbsp;px, never hairline</small></div>
+    <div><b>Shapes</b><small>pill, target ring, diamond, slashes</small></div>
+    <div><b>Motion</b><small>one eased move, 0.25 to 1.1&nbsp;s, then still</small></div>
+    <div><b>Reduced motion</b><small>all animation off</small></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="num">Where they live</div>
+  <h2>The flow of the final</h2>
+  <div class="flow">
+    <figure><img src="images/title.jpg" alt="Title screen with a spiral line under the words Many Minds" loading="lazy"><figcaption><b>01 Title</b><br>Spiral cue, no button</figcaption></figure>
+    <figure><img src="images/map.jpg" alt="Full-screen 3D map of strands in orange and violet around a white centre" loading="lazy"><figcaption><b>02 Map</b><br>113 beings around you</figcaption></figure>
+    <figure><img src="images/pattern.jpg" alt="Map with diamond handles on the left and a pattern of dots and crosses on the right" loading="lazy"><figcaption><b>03 Pattern</b><br>The map is the tool</figcaption></figure>
+    <figure><img src="images/you.jpg" alt="Full-screen pattern with camera and microphone toggles and a readout" loading="lazy"><figcaption><b>04 You</b><br>Camera, mic, pointer</figcaption></figure>
+    <figure><img src="images/poster.jpg" alt="Take-home poster: Many Minds title, the pattern of Mosquito in rings and plus marks, and a caption" loading="lazy" style="object-fit:contain;background:#0a0a0b"><figcaption><b>05 Take home</b><br>Poster PNG, 1800 &times; 2400</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="components"><div class="wrap">
+  <div class="num">Components</div>
+  <h2>Each one, and why</h2>
+  <p class="muted" style="max-width:60ch">These are live and use the same values as the final. Try them.</p>
+
+  <div class="grid">
+
+    <article class="card">
+      <h3>Scroll cue <em>title</em></h3>
+      <div class="stage"><canvas id="spi" aria-label="A line winding downward"></canvas></div>
+      <div class="why"><p>A line winds down around an invisible tall cylinder and a diamond rides it off the bottom. There is no word &ldquo;scroll&rdquo; and no button.</p><p>The page shows a direction instead of giving an order, so people move on by instinct, the same way you would follow an animal's gaze.</p><p class="use">Used on the title. Any scroll, swipe or arrow key starts the loader.</p></div>
+    </article>
+
+    <article class="card">
+      <h3>Loader <em>hub and spoke</em></h3>
+      <div class="stage"><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><canvas id="ld" role="status" aria-label="Loading"></canvas><span class="mono" id="ldN" style="font-size:12px;font-weight:700">00/09</span></div><span class="hint">Click to replay</span></div>
+      <div class="why"><p>One ring in the middle (you) and nine rings placed at random around it. A line leaves the middle for each, one after another. When all are joined, loading is done.</p><p>It previews the map that follows: you at the centre, every other being reached by one line.</p><p class="use">Used once, between title and map. 2.6&nbsp;s.</p></div>
+    </article>
+
+    <article class="card">
+      <h3>Button <em>pill with a target</em></h3>
+      <div class="stage"><button class="fb" id="b1"><span class="nu"></span>Take it home</button><button class="fb sm" id="b2"><span class="nu"></span>Whole view</button></div>
+      <div class="why"><p>A solid white pill with a target ring at its left. On hover the pill empties and the target fills: the eye goes from the word to the sign.</p><p>The target is the same ring as the loader and the map's centre, so every action points back to &ldquo;you&rdquo;.</p><p class="use">Whole view (return the camera), Take it home (poster).</p></div>
+    </article>
+
+    <article class="card">
+      <h3>Steps <em>one pill in three parts</em></h3>
+      <div class="stage"><ol class="steps" id="steps"><li><button data-s="1" aria-current="step">01 Map</button></li><li><button data-s="2">02 Pattern</button></li><li><button data-s="3">03 You</button></li></ol></div>
+      <div class="why"><p>The three stages share one outline, and the current one is filled. It tells you where you are without a menu.</p><p>Changing step fades the screen out and in (0.32&nbsp;s) so the map, pattern and mirror feel like one space seen three ways.</p><p class="use">Top left on every stage.</p></div>
+    </article>
+
+    <article class="card">
+      <h3>Sense list <em>target that fills</em></h3>
+      <div class="stage"><ul class="list" id="list"></ul></div>
+      <div class="why"><p>Twelve senses, each with the number of beings measured for it. An empty ring with a plus means off. A filled ring means this sense is in the map and in the pattern.</p><p>The list is the &ldquo;legend&rdquo; of the other minds. Turning one on is choosing which window you look through.</p><p class="use">Left column, steps 1 to 3.</p></div>
+    </article>
+
+    <article class="card">
+      <h3>Slider <em>slashes and a diamond</em></h3>
+      <div class="stage"><div class="sl"><div class="fsl-h"><span>From you</span><span class="v" id="rv"></span></div><div class="fs" id="reach" role="slider" tabindex="0" aria-label="How far from the human range to look" aria-valuemin="0" aria-valuemax="100"><b></b></div></div></div>
+      <div class="why"><p>A bar of diagonal slashes; the part you have pulled turns thick and white. The handle is a diamond, the same sign used for the handles on the map.</p><p>Its value reads <span class="mono" style="font-size:12px">within you</span> until you pass the human range, then <span class="mono" style="font-size:12px">beyond</span>. The slider itself says where the human standard ends.</p><p class="use">&ldquo;From you&rdquo; on the map. Arrow keys work.</p></div>
+    </article>
+
+    <article class="card wide">
+      <h3>Diamond handle <em>a slider that lives on the map</em></h3>
+      <div class="stage" style="gap:40px">
+        <canvas id="hd" aria-label="Drag the diamonds along their lines"></canvas>
+        <img src="images/handles.jpg" alt="The handles in the final, with the tooltip open on High sound" style="width:320px;border:1.5px solid var(--faint)">
+        <span class="hint">Drag a diamond along its line</span>
+      </div>
+      <div class="why"><p>In last week's pattern generator there were twelve unnamed sliders. Now each slider <em>is</em> a sense on the map: a white diamond sitting on that sense's line. Pull it out from the centre and the value grows. Hover shows a white tooltip with the sense, what it sets in the pattern and its value.</p><p>Senses that belong together share one axis at its two ends (high sound up, low sound down), so a pair reads as one line through you.</p><p class="use">Step 2. Left: a live sketch of the behaviour. Right: the final.</p></div>
+    </article>
+
+    <article class="card">
+      <h3>Info box <em>Venn, you and it</em></h3>
+      <div class="stage"><img src="images/infobox.jpg" alt="Info box for Horse: for each sense, a white outlined circle for you and a filled orange or violet circle for the horse" style="width:100%;max-width:440px"></div>
+      <div class="why"><p>For each sense, two circles share an edge: yours is a white outline, the other being's is filled. Smaller and orange means less than you; larger and violet means beyond you.</p><p>The overlap is what you share. The crescent is what only one of you has. It compares without ranking.</p><p class="use">Opens when you choose a being. Hover never changes it; click outside closes it.</p></div>
+    </article>
+
+    <article class="card">
+      <h3>Window <em>made of four lines</em></h3>
+      <div class="stage"><div class="win in" id="win"><i class="ln lt"></i><i class="ln lr"></i><i class="ln lb"></i><i class="ln ll"></i><div class="body"><h4>Horse <span style="font:700 10px var(--m);color:#55565a;letter-spacing:.07em">ANIMAL</span></h4><p>A space that shows something is drawn by four lines, one after another, before its content appears.</p></div></div><span class="hint">Click to redraw</span></div>
+      <div class="why"><p>The info box does not pop in. Its frame is drawn side by side (0.4&nbsp;s each, staggered) and then the content fades in.</p><p>A window is how we look at another mind, so the window has to be built in front of you.</p><p class="use">The frame of the info box.</p></div>
+    </article>
+
+    <article class="card">
+      <h3>Mark tiles <em>where it lives</em></h3>
+      <div class="stage"><div><div class="chips" id="chips"></div><div class="habs"><span>rooted</span><span>land</span><span>air</span><span>electric</span><span>water</span></div></div></div>
+      <div class="why"><p>Five marks from last week's pattern, each tied to a habitat: water is a ring, land a plus, air a cross, rooted things a dot, electric things a star. A being that lives in two places gets two marks (orange and violet).</p><p>The visitor never picks a mark by taste; the being's world picks it.</p><p class="use">Step 2, &ldquo;Lives in&rdquo;. A display, not a control: set automatically when you choose a being (here: a seal, water + land).</p></div>
+    </article>
+
+    <article class="card">
+      <h3>Toggles <em>a pill that fills</em></h3>
+      <div class="stage"><div class="col"><button class="tg" role="switch" aria-checked="false"><i><b></b></i>Camera</button><button class="tg" role="switch" aria-checked="false"><i><b></b></i>Microphone</button><button class="tg" role="switch" aria-checked="true"><i><b></b></i>Names</button></div></div>
+      <div class="why"><p>Off is an outline with a grey dot. On fills the pill white and the dot crosses over.</p><p>Camera and microphone are opt-in only. They are read in the moment: nothing is recorded or saved, and the site never plays any sound. (These demos do not open your camera.)</p><p class="use">Step 3: Camera, Microphone. Step 1: Names. Step 2: Pattern only.</p></div>
+    </article>
+
+    <article class="card">
+      <h3>Readout <em>what it reads from you</em></h3>
+      <div class="stage"><div class="rd" id="rd"><span>Colours</span><b class="c"><i style="background:#fa4515"></i><i style="background:#6f62ff"></i></b><span>Light</span><b>---</b><span>Movement</span><b id="mv">000</b><span>Sound</span><b>---</b></div><span class="hint">Move your pointer here</span></div>
+      <div class="why"><p>Four numbers in three digits, like an instrument panel: the two colours the camera sees on you and behind you, light, movement and sound. Until the camera or microphone is on, your pointer is read instead.</p><p>It shows the visitor exactly what the interpreter takes from them, and nothing more.</p><p class="use">Step 3.</p></div>
+    </article>
+
+  </div>
+</div></section>
+
+<section id="rules"><div class="wrap">
+  <div class="num">Rules</div>
+  <h2>Nothing in the pattern is arbitrary</h2>
+  <p class="big">Choosing a being on the map sets its pattern. Every visual property comes from a stated rule.</p>
+  <div class="rules">
+    <div class="rule"><b>Where it lives &rarr; mark</b><p>Water ring, land plus, air cross, rooted dot, electric star. Two places, two marks.</p></div>
+    <div class="rule"><b>How many senses &rarr; complexity</b><p>One or two senses make a simple wave. Each extra sense adds another wave source, so many senses make a complex pattern.</p></div>
+    <div class="rule"><b>Each sense &rarr; one property</b><p>The being's measured value, compared with yours, sets that property. You can still pull each diamond.</p></div>
+  </div>
+  <table class="tbl">
+    <thead><tr><th>Sense</th><th>Pattern property</th><th>Paired with</th></tr></thead>
+    <tbody>
+      <tr><td>High sound</td><td>waves</td><td class="muted">Low sound, same axis</td></tr>
+      <tr><td>Low sound</td><td>echo</td><td class="muted">High sound</td></tr>
+      <tr><td>Strength</td><td>turn of the marks</td><td class="muted">Memory</td></tr>
+      <tr><td>Colour</td><td>hue</td><td class="muted">Heat</td></tr>
+      <tr><td>Smell</td><td>centre, left to right</td><td class="muted">Taste</td></tr>
+      <tr><td>Sharpness</td><td>grain</td><td class="muted">Field of view</td></tr>
+      <tr><td>Taste</td><td>line weight</td><td class="muted">Smell</td></tr>
+      <tr><td>Field of view</td><td>size</td><td class="muted">Sharpness</td></tr>
+      <tr><td>Heat</td><td>ground</td><td class="muted">Colour</td></tr>
+      <tr><td>Electric</td><td>balance of the two marks</td><td class="muted">Signal speed</td></tr>
+      <tr><td>Memory</td><td>centre, top to bottom</td><td class="muted">Strength</td></tr>
+      <tr><td>Signal speed</td><td>speed</td><td class="muted">Electric</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="margin-top:18px;max-width:64ch">In step 3 the visitor is read on top of this: movement moves the centre and speeds the waves, sound scatters the marks and grows them, light shifts the balance, and the camera's two colours are mixed into the two mark colours.</p>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <div class="num">Status</div>
+    <h2>Built and next</h2>
+    <p><b class="mono" style="font-size:11px">Built:</b> all components above, the 3D map of 113 beings (animals, plants, fungi, bacteria, machines), the rule-based pattern, opt-in camera and microphone, and the poster.</p>
+    <p><b class="mono" style="font-size:11px">Next:</b> the screensaver export, checking every figure against its source (they are rounded and not yet verified), and refining the motion along one line on the map.</p>
+  </div>
+  <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">
+    <a class="fb" href="many-minds-field.html"><span class="nu"></span>Open the final</a>
+    <a class="fb sm" href="../index.html"><span class="nu"></span>Back to timeline</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><small>Advanced Interface &middot; Fall 2026 &middot; Younhee Han</small><small>Final W3-2</small></div></footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,RM=matchMedia('(prefers-reduced-motion: reduce)').matches,DPR=Math.min(2,devicePixelRatio||1);
+const size=(c,w,h)=>{c.width=w*DPR;c.height=h*DPR;c.style.width=w+'px';c.style.height=h+'px';const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);return x};
+
+/* spiral scroll cue (same drawing as the final) */
+{const c=$('spi'),w=96,h=190,x=size(c,w,h),R=26,cx=w/2,top=14,bot=h-22,TURNS=4.5,N=220;
+ (function f(now){const t=RM?0:now/1000;x.clearRect(0,0,w,h);x.lineCap='round';const ph=-t*1.6,pt=u=>{const a=u*TURNS*6.283+ph;return[cx+Math.cos(a)*R,top+(bot-top)*u+Math.sin(a)*R*.28,Math.sin(a)]};
+  for(const front of[0,1]){x.strokeStyle=front?'#f3f3f0':'rgba(243,243,240,.22)';x.lineWidth=front?2.2:1.2;x.beginPath();let pen=false;for(let i=0;i<=N;i++){const q=pt(i/N);if((q[2]>=0)==!!front){pen?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);pen=true}else pen=false}x.stroke()}
+  const u=(t*.32)%1,q=pt(u),z=q[2]>=0?6:4;x.globalAlpha=(q[2]>=0?1:.4)*Math.min(1,u*8,(1-u)*8);x.fillStyle='#f3f3f0';x.beginPath();x.moveTo(q[0],q[1]-z);x.lineTo(q[0]+z,q[1]);x.lineTo(q[0],q[1]+z);x.lineTo(q[0]-z,q[1]);x.fill();x.globalAlpha=1;
+  const o=(t*.9)%1;x.strokeStyle='#f3f3f0';x.lineWidth=2.2;x.globalAlpha=1-o;x.beginPath();x.moveTo(cx,bot+8+o*6);x.lineTo(cx,bot+16+o*6);x.stroke();x.globalAlpha=1;
+  if(!RM)requestAnimationFrame(f)})(performance.now())}
+
+/* hub-and-spoke loader (same as the final), replays on click */
+{const c=$('ld'),lab=$('ldN'),w=340,h=230,x=size(c,w,h);let run=0;
+ const go=()=>{const id=++run,N=9,cx=w/2,cy=h/2,R=7,P=[];for(let i=0;i<N;i++){const a=i/N*6.283+(Math.random()-.5)*.45-1.571,r=52+Math.random()*52;P.push([cx+Math.cos(a)*r*1.25,cy+Math.sin(a)*r,a,Math.hypot(Math.cos(a)*r*1.25,Math.sin(a)*r)])}
+  P.sort(()=>Math.random()-.5);const t0=performance.now(),T=RM?200:2600;
+  (function f(now){if(id!==run)return;const u=clamp((now-t0)/T)*N,k=Math.floor(u);x.clearRect(0,0,w,h);x.strokeStyle='#f3f3f0';x.lineWidth=2;x.lineCap='round';x.beginPath();x.arc(cx,cy,R,0,6.283);x.stroke();
+   P.forEach((q,i)=>{const pr=clamp(u-i),e=pr<.5?2*pr*pr:1-Math.pow(-2*pr+2,2)/2,ux=(q[0]-cx)/q[3],uy=(q[1]-cy)/q[3],a=R+5,b=q[3]-R-5;x.globalAlpha=pr>=1?1:.35;x.beginPath();x.arc(q[0],q[1],R,0,6.283);x.stroke();x.globalAlpha=1;
+    if(e>0){x.beginPath();x.moveTo(cx+ux*a,cy+uy*a);x.lineTo(cx+ux*(a+(b-a)*e),cy+uy*(a+(b-a)*e));x.stroke()}});
+   lab.textContent=String(Math.min(N,k)).padStart(2,'0')+'/'+String(N).padStart(2,'0');if(u<N)requestAnimationFrame(f)})(t0)};
+ const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){go();io.disconnect()}});io.observe(c);c.parentElement.parentElement.addEventListener('click',go)}
+
+/* buttons: the target fills for a moment when pressed */
+document.querySelectorAll('button.fb').forEach(b=>{let t;b.addEventListener('click',()=>{b.classList.add('div');clearTimeout(t);t=setTimeout(()=>b.classList.remove('div'),720)})});
+
+/* steps */
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('steps').querySelectorAll('button').forEach(o=>o===b?o.setAttribute('aria-current','step'):o.removeAttribute('aria-current'))});
+
+/* sense list: names and counts from the final */
+const S=[['High sound',45],['Low sound',34],['Strength',16],['Colour',34],['Smell',28],['Sharpness',28],['Taste',13],['Field of view',16],['Heat',6],['Electric',8],['Memory',13],['Signal speed',12]],ON=new Set([0,1,3]);
+$('list').innerHTML=S.map(([n,k],i)=>`<li><button data-i="${i}" aria-pressed="${ON.has(i)}"><span class="cell"><i></i></span>${n}<small>${k}</small></button></li>`).join('');
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+
+/* slider: "within you" up to the human range, then "beyond" */
+{const el=$('reach'),H=.3;let v=.62,dr=false;const paint=()=>{el.style.setProperty('--v',v);el.setAttribute('aria-valuenow',Math.round(v*100));$('rv').textContent=(v<=H+.01?'within you ':'beyond ')+String(Math.round(v*100)).padStart(3,'0')};
+ const at=e=>{const r=el.getBoundingClientRect();v=clamp((e.clientX-r.left-12)/(r.width-24));paint()};
+ el.addEventListener('pointerdown',e=>{dr=true;el.classList.add('drag');el.setPointerCapture(e.pointerId);at(e)});el.addEventListener('pointermove',e=>{if(dr)at(e)});
+ const up=()=>{dr=false;el.classList.remove('drag')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('keydown',e=>{const s=e.shiftKey?.2:.05;if(e.key==='ArrowRight'||e.key==='ArrowUp'){v=clamp(v+s);e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){v=clamp(v-s);e.preventDefault()}else if(e.key==='Home')v=0;else if(e.key==='End')v=1;paint()});paint()}
+
+/* diamond handles: a sketch of the step-2 behaviour (paired senses on one axis, drag along the line, tooltip on hover) */
+{const c=$('hd'),w=440,h=320,x=size(c,w,h),O=[w/2,h/2],L=120;
+ const H=[{n:'High sound',p:'waves',d:[0,-1],v:.35},{n:'Low sound',p:'echo',d:[0,1],v:.5},{n:'Colour',p:'hue',d:[.94,-.34],v:.62},{n:'Heat',p:'ground',d:[-.94,.34],v:.8}];
+ let hov=-1,drag=-1;const pos=k=>{const r=L*(.12+.88*H[k].v);return[O[0]+H[k].d[0]*r,O[1]+H[k].d[1]*r]};
+ const dia=(px,py,z)=>{x.beginPath();x.moveTo(px,py-z);x.lineTo(px+z,py);x.lineTo(px,py+z);x.lineTo(px-z,py);x.closePath()};
+ const draw=()=>{x.clearRect(0,0,w,h);x.lineCap='round';
+  H.forEach(k=>{x.setLineDash([2,4]);x.strokeStyle='rgba(243,243,240,.35)';x.lineWidth=1;x.beginPath();x.moveTo(O[0]-k.d[0]*L*1.05,O[1]-k.d[1]*L*1.05);x.lineTo(O[0]+k.d[0]*L*1.05,O[1]+k.d[1]*L*1.05);x.stroke();x.setLineDash([])});
+  H.forEach((k,i)=>{const p=pos(i);x.strokeStyle='#f3f3f0';x.lineWidth=2;x.beginPath();x.moveTo(O[0],O[1]);x.lineTo(p[0],p[1]);x.stroke()});
+  x.fillStyle='#f3f3f0';x.beginPath();x.arc(O[0],O[1],9,0,6.283);x.fill();x.fillStyle='#0a0a0b';x.beginPath();x.arc(O[0],O[1],3,0,6.283);x.fill();
+  x.font='500 10.5px "JetBrains Mono",monospace';x.textBaseline='middle';
+  H.forEach((k,i)=>{const p=pos(i),on=i===hov||i===drag,z=on?13:10;x.fillStyle='#0a0a0b';dia(p[0],p[1],z+4);x.fill();x.fillStyle='#f3f3f0';dia(p[0],p[1],z);x.fill();x.strokeStyle='#f3f3f0';x.lineWidth=1;dia(p[0],p[1],z+4);x.stroke();x.fillStyle='#0a0a0b';x.fillRect(p[0]-1.5,p[1]-1.5,3,3);
+   if(!on){const Lf=p[0]<O[0]-1;x.textAlign=Lf?'right':'left';x.fillStyle='#f3f3f0';x.fillText(k.n.toUpperCase(),p[0]+(Lf?-20:20),p[1])}});
+  const t=drag>=0?drag:hov;if(t>=0){const p=pos(t),k=H[t],a=k.n.toUpperCase(),b='SETS '+k.p.toUpperCase()+' · '+String(Math.round(k.v*100)).padStart(3,'0'),cc='DRAG ALONG THE LINE';
+   x.font='700 11px "JetBrains Mono",monospace';const bw=Math.max(x.measureText(a).width,x.measureText(b).width*.95,x.measureText(cc).width*.95)+26,bh=58;let bx=p[0]+22,by=p[1]-bh-6;if(bx+bw>w-4)bx=p[0]-22-bw;if(by<4)by=p[1]+16;
+   x.fillStyle='#f3f3f0';x.fillRect(bx,by,bw,bh);x.fillStyle='#0a0a0b';x.textAlign='left';x.textBaseline='alphabetic';x.fillText(a,bx+12,by+18);x.font='500 10px "JetBrains Mono",monospace';x.fillText(b,bx+12,by+34);x.globalAlpha=.55;x.fillText(cc,bx+12,by+49);x.globalAlpha=1}};
+ const hit=(px,py)=>{let b=-1,bd=22*22;H.forEach((k,i)=>{const p=pos(i),d=(p[0]-px)**2+(p[1]-py)**2;if(d<bd){bd=d;b=i}});return b};
+ const loc=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ c.addEventListener('pointermove',e=>{const[px,py]=loc(e);if(drag>=0){const k=H[drag],t=((px-O[0])*k.d[0]+(py-O[1])*k.d[1])/L;k.v=clamp((t-.12)/.88);draw();return}const h2=hit(px,py);c.style.cursor=h2>=0?'pointer':'default';if(h2!==hov){hov=h2;draw()}});
+ c.addEventListener('pointerdown',e=>{const[px,py]=loc(e);const h2=hit(px,py);if(h2>=0){drag=h2;c.setPointerCapture(e.pointerId);draw()}});
+ c.addEventListener('pointerup',()=>{drag=-1;draw()});c.addEventListener('pointerleave',()=>{if(drag<0){hov=-1;draw()}});
+ document.fonts&&document.fonts.ready.then(draw);draw()}
+
+/* window: redraw on click */
+{const w=$('win');w.parentElement.addEventListener('click',()=>{w.classList.remove('in');void w.offsetWidth;w.classList.add('in')})}
+
+/* mark tiles */
+{const ANG={plus:[0,Math.PI/2],cross:[Math.PI/4,-Math.PI/4],star:[0,Math.PI/2,Math.PI/4,-Math.PI/4]},F=['dot','plus','cross','star','ring'];
+ const shp=f=>f==='dot'?'<circle r="4" fill="currentColor"/>':f==='ring'?'<circle r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>':'<path d="'+ANG[f].map(a=>`M${(-Math.cos(a)*9).toFixed(1)} ${(-Math.sin(a)*9).toFixed(1)}L${(Math.cos(a)*9).toFixed(1)} ${(Math.sin(a)*9).toFixed(1)}`).join('')+'" stroke="currentColor" stroke-width="1.5" fill="none"/>';
+ let A='ring',B='plus';const el=$('chips'),paint=()=>el.querySelectorAll('.chip').forEach(b=>b.dataset.sel=b.dataset.f===A?'a':b.dataset.f===B?'b':'');
+ el.innerHTML=F.map(f=>`<span class="chip" data-f="${f}" role="img" aria-label="${f} mark"><svg viewBox="-12 -12 24 24">${shp(f)}</svg></span>`).join('');
+ paint()}
+
+/* toggles */
+document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')));
+
+/* readout: pointer movement, as the final does without a camera */
+{const st=$('rd').parentElement,mv=$('mv');let m=0,lx=0,ly=0;st.addEventListener('pointermove',e=>{const s=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;m+=(clamp(s/70)-m)*.3});
+ setInterval(()=>{m*=.9;mv.textContent=String(Math.round(m*100)).padStart(3,'0')},90)}
+})();
+</script>
+</body>
+</html>
