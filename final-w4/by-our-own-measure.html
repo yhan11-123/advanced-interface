@@ -840,7 +840,7 @@ const OG=OSH.map(s=>s>=.5?0:1),OI=OC.map((c,k)=>OC.filter((d,j)=>j<k&&OG[j]===OG
   // six groups: the twelve measured senses gathered into the kinds a visitor already knows
   const GN=['HEARING','SIGHT','SMELL & TASTE','HEAT & ELECTRIC','MOVEMENT','MEMORY'],GI=[0,5,4,9,11,10];
   const arc=(str,r,rot,rep,col)=>{const cx=S/2,cy=S/2,fs=Math.max(9,S*.019);x.font='500 '+fs+'px "Inter Tight",system-ui,sans-serif';x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';const full=str.repeat(rep),n=full.length;for(let i=0;i<n;i++){const a=rot+i/n*6.283-1.571;x.save();x.translate(cx+Math.cos(a)*r,cy+Math.sin(a)*r);x.rotate(a+1.571);x.fillText(full[i],0,0);x.restore()}};
-  const icon=(k,cx,cy,r,col)=>{x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.25;x.lineJoin='round';ring(cx,cy,r);x.stroke();const P=(px,py)=>[cx+px*r,cy+py*r],M=(a,b)=>{const q=P(a,b);x.moveTo(q[0],q[1])},Ln=(a,b)=>{const q=P(a,b);x.lineTo(q[0],q[1])};x.beginPath();
+  const icon=(k,cx,cy,r,col)=>{x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.25;x.lineJoin='round';const P=(px,py)=>[cx+px*r,cy+py*r],M=(a,b)=>{const q=P(a,b);x.moveTo(q[0],q[1])},Ln=(a,b)=>{const q=P(a,b);x.lineTo(q[0],q[1])};x.beginPath();
     if(k===0){for(let i=0;i<=40;i++){const v=i/40*1.2-.6;i?Ln(v,Math.sin(i/40*6.283*4)*.3):M(v,0)}}
     else if(k===1){for(let i=0;i<=40;i++){const v=i/40*1.2-.6;i?Ln(v,Math.sin(i/40*6.283*1.25)*.34):M(v,0)}}
     else if(k===2){M(-.5,0);Ln(.5,0);M(-.5,-.3);Ln(-.5,.3);M(-.34,-.42);Ln(-.34,.42);M(.5,-.3);Ln(.5,.3);M(.34,-.42);Ln(.34,.42)}
@@ -867,8 +867,8 @@ const OG=OSH.map(s=>s>=.5?0:1),OI=OC.map((c,k)=>OC.filter((d,j)=>j<k&&OG[j]===OG
         
         x.globalAlpha=e*(.3+.7*q);x.strokeStyle=mixH('#5f8ea6','#e2ecff',q*q);x.lineWidth=(.8+q*.6)*(1-sh*.4);blob(cx,cy,r,ph,amp);x.stroke();x.globalAlpha=1}
       const ec=0;if(ec>0){const br=1;glow(cx,cy,S*.13*br*sc,'rgba(42,37,54,'+(.82*ec)+')','rgba(42,37,54,0)');glow(cx,cy,S*.05*br*sc,'rgba(42,37,54,'+(.6*ec)+')','rgba(42,37,54,0)')}
-      if(two&&sh>0){x.globalAlpha=sh;x.strokeStyle=WH;x.lineWidth=1.2;ring(cx,cy,r0);x.stroke();x.globalAlpha=1}if(two){const G=6;for(let k=0;k<G;k++){const a=-1.571+k/G*6.283-3.1416/G,e=ez((t-1.5-k*.2)/1);if(e<=0)continue;const ra=r0+10*u;x.strokeStyle=WH;x.lineWidth=1.2;x.globalAlpha=.92;x.setLineDash([3*u,4.5*u]);x.beginPath();x.moveTo(cx+Math.cos(a)*ra,cy+Math.sin(a)*ra);x.lineTo(cx+Math.cos(a)*(ra+(R-ra)*e),cy+Math.sin(a)*(ra+(R-ra)*e));x.stroke();x.setLineDash([])}
-        for(let k=0;k<G;k++){const a=-1.571+k/G*6.283,e=ez((t-2.2-k*.2)/.8);if(e<=0)continue;const rr=R*.8,ix=cx+Math.cos(a)*rr,iy=cy+Math.sin(a)*rr,ir=S*.056*(.6+.4*e);x.globalAlpha=e;icon(GI[k],ix,iy,ir,WH);x.fillStyle=WH;x.font='600 '+Math.max(8,S*.0135)+'px "JetBrains Mono",monospace';x.textAlign='center';x.textBaseline='middle';}
+      if(two&&sh>0){x.globalAlpha=sh;x.strokeStyle=WH;x.lineWidth=1.2;ring(cx,cy,r0);x.stroke();x.globalAlpha=1}if(two){const G=6;for(let k=0;k<G;k++){const a=-1.571+k/G*6.283-3.1416/G,e=ez((t-1.5-k*.2)/1);if(e<=0)continue;const ra=r0+10*u;}
+        for(let k=0;k<G;k++){const a=-1.571+k/G*6.283,e=ez((t-2.2-k*.2)/.8);if(e<=0)continue;const rr=R*.8,ix=cx+Math.cos(a)*rr,iy=cy+Math.sin(a)*rr,ir=S*.056*(.6+.4*e);x.globalAlpha=e;const cr=S*.1*(.6+.4*e);x.strokeStyle=WH;x.lineWidth=1.2;ring(ix,iy,cr);x.stroke();icon(GI[k],ix,iy-cr*.16,ir,WH);x.fillStyle=WH;x.font='600 '+Math.max(8,S*.0145)+'px "JetBrains Mono",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(GN[k],ix,iy+cr*.52);}
         x.globalAlpha=1;const er=ez((t-3.6)/1);if(er>0){x.globalAlpha=er;x.globalAlpha=1}}}
     else if(fStep===3||fStep===4){ // you as one circle, the others as circles of every size around and through it. Frame 4: the camera goes into one edge of you, shows in fine line art how you and the others reach for each other, then pulls back out so every circle is joined
       const cx=S*.5,cy=S*.5,yr=S*.17,F4=fStep===4,zi=F4?ez(t/2):0,zo=0,zt=zi*(1-zo),FX=S*.366,FY=S*.396,z=1+4*zt,PX=FX+(S*.5-FX)*zt,PY=FY+(S*.5-FY)*zt,w=1/z;
@@ -887,23 +887,23 @@ const OG=OSH.map(s=>s>=.5?0:1),OI=OC.map((c,k)=>OC.filter((d,j)=>j<k&&OG[j]===OG
         const ysp=.7+(Math.PI-.7)*zo,yn=Math.round(90+260*zo);
         // your boundary and your edge: fine membrane lines, warm at the rim and cooling inward. Going out, they close into your whole circle
         x.strokeStyle='rgba(255,226,206,'+.9*ed+')';x.lineWidth=1.6*w;x.beginPath();x.arc(cx,cy,yr,fa-ysp,fa+ysp);x.stroke();
-        for(let i=0;i<46;i+=(zo>.5?3:1)){const f=i/45,rr=yr*(1-f*.075),A=.7*(1-f*.7)*ed;x.strokeStyle='rgba('+Math.round(242-115*f)+','+Math.round(170-27*f)+','+Math.round(140+60*f)+','+A+')';x.lineWidth=(i%6?.5:.9)*w;x.beginPath();
+        for(let i=0;i<46;i+=(zo>.5?9:6)){const f=i/45,rr=yr*(1-f*.075),A=.7*(1-f*.7)*ed;x.strokeStyle='rgba('+Math.round(242-115*f)+','+Math.round(170-27*f)+','+Math.round(140+60*f)+','+A+')';x.lineWidth=(i%6?.5:.9)*w;x.beginPath();
           for(let j=0;j<=yn;j++){const a=fa-ysp+2*ysp*j/yn,q=rr+yr*.0016*Math.sin(a*60+i*.9+(RM?0:sec*.15))+yr*.001*Math.sin(a*170-i);j?x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q):x.moveTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.stroke()}
         if(zt>.05){x.strokeStyle='rgba(198,208,238,'+.5*ed*zt+')';x.lineWidth=.5*w;x.beginPath();for(let j=0;j<=260;j++){const a=fa-.7+1.4*j/260,l=(j%10?4:j%5?6:11)*w;x.moveTo(cx+Math.cos(a)*(yr+2*w),cy+Math.sin(a)*(yr+2*w));x.lineTo(cx+Math.cos(a)*(yr+2*w+l),cy+Math.sin(a)*(yr+2*w+l))}x.stroke()}
         // one bundle of fibres between two edges: half grow from each side, waver, fade before the tip and interlace in the middle, never joined end to end
         const bundle=(A,B,kA,kB,N,gr,seed)=>{const g0=[A.x+Math.cos(A.a)*A.r,A.y+Math.sin(A.a)*A.r],g1=[B.x+Math.cos(B.a)*B.r,B.y+Math.sin(B.a)*B.r],gx=(g0[0]+g1[0])/2,gy=(g0[1]+g1[1])/2,BX=gx+(FX-gx)*.5*zt,BY=gy+(FY-gy)*.5*zt,cA=RGB(kA),cB=RGB(kB);
           for(let side=0;side<2;side++)for(let i=0;i<N;i++){const sd=i+side*97+seed*331,h1=hash(sd,41),h2=hash(sd,53),h3=hash(sd,67),h4=hash(sd,79),S0=side?B:A,S1=side?A:B,
               p0=S0.a+(h1-.5)*S0.sp,p1=S1.a+(h2-.5)*S1.sp,P0=[S0.x+Math.cos(p0)*S0.r,S0.y+Math.sin(p0)*S0.r],P3=[S1.x+Math.cos(p1)*S1.r,S1.y+Math.sin(p1)*S1.r],
-              jx=(h4-.5)*40*w,jy=(h3-.5)*40*w,P1=[P0[0]+(BX+jx-P0[0])*.75,P0[1]+(BY+jy-P0[1])*.75],P2=[P3[0]+(BX-jy-P3[0])*.6,P3[1]+(BY+jx-P3[1])*.6],
+              jx=(h4-.5)*18*w,jy=(h3-.5)*18*w,P1=[P0[0]+(BX+jx-P0[0])*.75,P0[1]+(BY+jy-P0[1])*.75],P2=[P3[0]+(BX-jy-P3[0])*.6,P3[1]+(BY+jx-P3[1])*.6],
               Bz=s=>{const v=1-s;return[v*v*v*P0[0]+3*v*v*s*P1[0]+3*v*s*s*P2[0]+s*s*s*P3[0],v*v*v*P0[1]+3*v*v*s*P1[1]+3*v*s*s*P2[1]+s*s*s*P3[1]]},
-              reach=(.5+.35*h3)*clamp(gr*1.5-h1*.5),amp=(4+10*h2)*w,fq=2.5+4*h4,ph=h1*6.283+(RM?0:sec*(.08+.06*h2)*(side?-1:1)),base=.85,cr=side?cB:cA;
-            if(reach<=0)continue;x.lineWidth=(h3<.12?1:.55)*w;const M=26;let prev=Bz(0);
+              reach=(.82+.16*h3)*clamp(gr*1.5-h1*.5),amp=(.6+1.6*h2)*w,fq=.8+1.2*h4,ph=h1*6.283+(RM?0:sec*(.08+.06*h2)*(side?-1:1)),base=.85,cr=side?cB:cA;
+            if(reach<=0)continue;x.lineWidth=(h3<.35?2.6:1.5)*w;const M=40;let prev=Bz(0);
             for(let j=1;j<=M;j++){const s=j/M*reach,q=Bz(s),q2=Bz(Math.min(1,s+.01)),tx=q2[0]-q[0],ty=q2[1]-q[1],tl=Math.hypot(tx,ty)||1,wv=Math.sin(s*fq*6.283+ph)*amp*Math.sin(Math.PI*Math.min(1,s/reach*1.2)),pt=[q[0]-ty/tl*wv,q[1]+tx/tl*wv];
-              x.strokeStyle='rgba('+cr[0]+','+cr[1]+','+cr[2]+','+base*(1-j/M)*(1-j/M*.3)+')';x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(pt[0],pt[1]);x.stroke();prev=pt}}};
-        const NF=Math.round(56-34*zo);
+              x.strokeStyle='rgba('+cr[0]+','+cr[1]+','+cr[2]+','+base*(1-Math.pow(j/M,3))+')';x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(pt[0],pt[1]);x.stroke();prev=pt}}};
+        const NF=Math.round(4-zo);
         OC.forEach((c,k)=>{const gr=grow(c);if(gr<=0)return;const ox=S*c[0],oy=S*c[1],r=S*c[2],dk=Math.hypot(ox-cx,oy-cy),ca=la(Math.atan2(FY-oy,FX-ox),Math.atan2(cy-oy,cx-ox),zo),sp=Math.min(1.4,S*.15/r)*(1-zo)+Math.min(.9,S*.2/r)*zo;
           // the other's edge: membrane lines in its group colour, around the circle that was already there
-          const osp=sp+(Math.PI-sp)*zo*.6;for(let i=0;i<24;i+=(zo>.5?3:1)){const f=i/23,rr=r-f*S*.011;x.strokeStyle=col(k,.5*(1-f*.85)*gr);x.lineWidth=(i%5?.45:.8)*w;x.beginPath();
+          const osp=sp+(Math.PI-sp)*zo*.6;for(let i=0;i<24;i+=(zo>.5?6:4)){const f=i/23,rr=r-f*S*.011;x.strokeStyle=col(k,.5*(1-f*.85)*gr);x.lineWidth=(i%5?.45:.8)*w;x.beginPath();
             for(let j=0;j<=80;j++){const a=ca-osp+2*osp*j/80,q=rr+S*.0007*Math.sin(a*40+i*1.3+(RM?0:sec*.12*(k%2?1:-1)));j?x.lineTo(ox+Math.cos(a)*q,oy+Math.sin(a)*q):x.moveTo(ox+Math.cos(a)*q,oy+Math.sin(a)*q)}x.stroke()}
           // where it lies inside you: the shared part is hatched finely
           if(dk<yr+r&&dk>Math.abs(yr-r)){x.save();x.beginPath();x.arc(cx,cy,yr,0,6.283);x.clip();x.beginPath();x.arc(ox,oy,r,0,6.283);x.clip();x.strokeStyle=col(k,.32*gr);x.lineWidth=.45*w;x.beginPath();
@@ -913,11 +913,11 @@ const OG=OSH.map(s=>s>=.5?0:1),OI=OC.map((c,k)=>OC.filter((d,j)=>j<k&&OG[j]===OG
         // and the others reach for each other too: each circle joins the one whose edge lies closest to its own
         const done={};OC.forEach((c,k)=>{let b=-1,bd=1e9;OC.forEach((e,j)=>{if(j===k)return;const g=Math.abs(Math.hypot(c[0]-e[0],c[1]-e[1])-c[2]-e[2]);if(g<bd){bd=g;b=j}});const key=Math.min(k,b)+'-'+Math.max(k,b);if(done[key])return;done[key]=1;
           const e=OC[b],gr=Math.min(grow(c),grow(e));if(gr<=0)return;const ax=S*c[0],ay=S*c[1],bx=S*e[0],by=S*e[1],ab=Math.atan2(by-ay,bx-ax);
-          bundle({x:ax,y:ay,r:S*c[2],a:ab,sp:Math.min(.8,S*.12/(S*c[2]))},{x:bx,y:by,r:S*e[2],a:ab+Math.PI,sp:Math.min(.8,S*.12/(S*e[2]))},k,b,Math.round(NF*.45),gr,50+k)});
+          bundle({x:ax,y:ay,r:S*c[2],a:ab,sp:Math.min(.8,S*.12/(S*c[2]))},{x:bx,y:by,r:S*e[2],a:ab+Math.PI,sp:Math.min(.8,S*.12/(S*e[2]))},k,b,Math.max(2,Math.round(NF*.5)),gr,50+k)});
         // and out: from your edge and from every edge in view, fibres also leave into the empty space beyond, reaching toward what has not been measured yet
         {const og=ez((t-2.2)/2.2);if(og>0){const ow=fa,src=[{x:cx,y:cy,r:yr,k:-1}];OC.forEach((c,k)=>{if(near0(c))src.push({x:S*c[0],y:S*c[1],r:S*c[2],k})});
-          src.forEach((C,si)=>{const cr=RGB(C.k),a0=Math.atan2(FY-C.y,FX-C.x),spr=Math.min(1.2,S*.13/C.r);for(let i=0;i<46;i++){const sd=i+si*131+900,h1=hash(sd,11),h2=hash(sd,23),h3=hash(sd,37),h4=hash(sd,51),pa=a0+(h1-.5)*spr,P0=[C.x+Math.cos(pa)*C.r,C.y+Math.sin(pa)*C.r],
-              dir=ow+(h2-.5)*.9,L=(70+230*h3)*w*clamp(og*1.4-h4*.4),fq=1.5+3*h4,amp=(3+8*h2)*w,ph=h1*6.283+(RM?0:sec*.06),M=22;if(L<=0)continue;x.lineWidth=(h3>.9?.9:.5)*w;let prev=P0;
+          src.forEach((C,si)=>{const cr=RGB(C.k),a0=Math.atan2(FY-C.y,FX-C.x),spr=Math.min(1.2,S*.13/C.r);for(let i=0;i<3;i++){const sd=i+si*131+900,h1=hash(sd,11),h2=hash(sd,23),h3=hash(sd,37),h4=hash(sd,51),pa=a0+(h1-.5)*spr,P0=[C.x+Math.cos(pa)*C.r,C.y+Math.sin(pa)*C.r],
+              dir=ow+(h2-.5)*.9,L=(70+230*h3)*w*clamp(og*1.4-h4*.4),fq=1.5+3*h4,amp=(.6+1.4*h2)*w,ph=h1*6.283+(RM?0:sec*.06),M=30;if(L<=0)continue;x.lineWidth=(h3>.6?2.2:1.4)*w;let prev=P0;
             for(let j=1;j<=M;j++){const s2=j/M,bend=(h4-.5)*.6*s2,dx=Math.cos(dir+bend),dy=Math.sin(dir+bend),wv=Math.sin(s2*fq*6.283+ph)*amp*s2,pt=[P0[0]+dx*L*s2-dy*wv,P0[1]+dy*L*s2+dx*wv];
               x.strokeStyle='rgba('+cr[0]+','+cr[1]+','+cr[2]+','+.75*(1-s2)*(1-s2*.4)+')';x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(pt[0],pt[1]);x.stroke();prev=pt}}})}}
         x.globalAlpha=1}
