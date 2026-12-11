@@ -314,7 +314,7 @@ body.you .side{width:min(31vw,470px);bottom:auto;top:88px}body.you #who{margin-t
   #boot .fx .fr{position:absolute;left:0;right:0;height:25%;padding-top:22px;box-sizing:border-box;gap:12px;transform:translateY(10px)}
   #boot .fx .fr[data-i="1"]{top:0}#boot .fx .fr[data-i="2"]{top:25%}#boot .fx .fr[data-i="3"]{top:50%}#boot .fx .fr[data-i="4"]{top:75%}
   #boot .fx .fr h2{font-size:clamp(24px,2.2vw,38px);line-height:1.06;max-width:none}
-  #boot .fx .fr p{font-size:clamp(15px,1.2vw,20px);line-height:1.5;max-width:30ch;text-align:justify;text-wrap:pretty;hyphens:auto;-webkit-hyphens:auto}#boot .fx .fr h2{text-wrap:balance}
+  #boot .fx .fr p{font-size:clamp(15px,1.2vw,20px);line-height:1.5;max-width:30ch;text-align:left;text-wrap:pretty;hyphens:manual;-webkit-hyphens:manual}#boot .fx .fr h2{text-wrap:balance}
   /* while the intro frames show, the nav and the skip pill sit in the top band, the scroll cue in the text column, all in its blue */
   html.inI #boot .skp{color:var(--txink);border-color:rgba(61,66,190,.45);top:14px}
   html.inI #boot .scr{left:calc(100% - 56px)}
@@ -395,7 +395,7 @@ body.you #kcol{width:calc(max(2.2vw,16px)*2 + min(31vw,470px))}
 .side .fb .lb{transition:translate .4s cubic-bezier(.3,1.3,.5,1)}.side .fb:hover .lb{translate:-3px 0}
 .side .fb:active .goo{scale:.96}
 .side .fb#home{color:var(--kb)!important}.side .fb#home .goo i{background:var(--kp)!important}.side .fb#home::after{color:var(--kb)}
-#toEnc .lb{font-size:0}#toEnc .lb::before{content:'Continue to Encounter';font-size:14px}
+#toEnc .lb{font-size:0}#toEnc .lb::before{content:'Continue to Pattern';font-size:14px}
 .side .row{display:flex;gap:10px;flex-wrap:wrap}
 /* toggle: paper track, blue knob; the knob stretches to the far end, then lets go of the near end */
 .side button.tg{font-size:14px!important;font-weight:500!important;color:var(--kb)!important;gap:10px}
@@ -644,16 +644,17 @@ html,body{background:#fff!important}body>.org{display:none}.src{color:#3d42be!im
 <style id="sideR">/* Younhee 2026-12-11: the control panel sits on the RIGHT, map and pattern on the left */
 #kcol{left:auto!important;right:0!important}
 .side{left:auto!important;right:max(2.2vw,16px)!important}
-body.inmap #nav.mod{right:auto!important;left:max(2.2vw,16px)!important;transform-origin:0 0!important}
+/* the nav always sits top right; the panel under it starts below the folded nav */
+body.inmap .side,body.inmap.you .side{top:0!important;bottom:0!important;padding-top:calc(max(1.6vh,10px) + 196px)!important;padding-bottom:max(2.4vh,16px)!important}body.inmap .side{overflow-y:auto;overflow-x:hidden;pointer-events:auto;scrollbar-width:thin;scrollbar-color:#3d42be transparent;padding:0 4px 0 6px}
 body.inmap .src{right:auto!important;left:max(2.2vw,16px)!important;top:max(24vh,206px)!important}
 #win.win{right:auto!important;left:max(2.2vw,16px)!important}
 /* card button = the sheet's filled bar button: blue bar, paper words, a tile buds out to the right with the arrow on hover */
 .kc.mcard .wgo{background:#3d42be!important;color:#f7f1e3!important;font:500 14px var(--f)!important;padding:9px 16px!important;border-radius:12px!important;box-shadow:0 0 0 6px #f3b63f!important;scale:none!important;display:inline-flex!important;align-items:center;overflow:visible!important}
 .kc.mcard .wgo i{font-style:normal;position:absolute;right:-30px;top:50%;width:26px;height:calc(100% - 12px);translate:0 -50%;display:grid;place-items:center;background:#3d42be;color:#f7f1e3;border-radius:7px;font-size:13px;scale:0;transform-origin:0 50%;transition:scale .44s cubic-bezier(.3,.7,.2,1)}
 .kc.mcard .wgo:hover i,.kc.mcard .wgo:focus-visible i{scale:1}.kc.mcard .wgo:hover{background:#2f339a!important}.kc.mcard .wgo:active{background:#2f339a!important}.kc.mcard .wgo i::before{content:'';position:absolute;left:-6px;top:30%;width:8px;height:40%;background:#3d42be}
-.side .bkm{all:unset;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:500 14px var(--f)!important;color:#3d42be;margin:0 0 18px;padding:4px 6px 4px 0;width:max-content;max-width:none;flex:none;white-space:nowrap;overflow:visible;clip-path:none}
-.side .bkm .ar{position:relative;width:22px;height:14px;flex:none}.side .bkm .ar::before{content:'';position:absolute;left:4px;top:4px;width:18px;height:6px;border-radius:2px;background:#3d42be;transition:width .44s cubic-bezier(.3,.7,.2,1),left .44s cubic-bezier(.3,.7,.2,1)}.side .bkm .ar::after{content:'';position:absolute;left:0;top:0;width:14px;height:14px;border-radius:4.2px;background:#3d42be;transition:transform .44s cubic-bezier(.3,.7,.2,1)}
-.side .bkm:hover .ar::after{transform:translateX(-4px)}.side .bkm:hover .ar::before{left:0;width:22px}.side .bkm:focus-visible{outline:1.5px solid #3d42be;outline-offset:4px;border-radius:4px}
+.side .bkm{all:unset;box-sizing:border-box;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:500 15px var(--f)!important;color:#3d42be;margin:3px 0 18px 3px;padding:5px 16px 5px 5px;border:1.4px solid #3d42be;border-radius:14px;width:max-content;flex:none;white-space:nowrap;transition:background .24s cubic-bezier(.3,.7,.2,1)}
+.side .bkm .ar{position:relative;width:28px;height:28px;flex:none;border-radius:9px;background:#3d42be;overflow:hidden}.side .bkm .ar::before{content:'';position:absolute;left:12.8px;top:9px;width:2.4px;height:12px;border-radius:1.2px;background:#f7f1e3;transition:transform .44s cubic-bezier(.3,.7,.2,1)}.side .bkm .ar::after{content:'';position:absolute;left:9.5px;top:8.5px;width:7px;height:7px;border-left:2.4px solid #f7f1e3;border-top:2.4px solid #f7f1e3;border-radius:1.5px 0 0 0;transform:rotate(45deg);transition:transform .44s cubic-bezier(.3,.7,.2,1)}
+.side .bkm:hover{background:rgba(61,66,190,.14)}.side .bkm:hover .ar::before{transform:translateY(-3px)}.side .bkm:hover .ar::after{transform:translateY(-3px) rotate(45deg)}.side .bkm:active{background:#3d42be;color:#f7f1e3}.side .bkm:active .ar{background:#f7f1e3}.side .bkm:active .ar::before{background:#3d42be}.side .bkm:active .ar::after{border-color:#3d42be}.side .bkm:focus-visible{outline:2px solid #3d42be;outline-offset:3px}
 /* Whole view (Younhee 2026-12-11): a viewfinder built from joined tiles, after her tile-pattern reference; the corners step out on hover to open the whole space */
 .side .fb#home,.side .fb.sm#home{border:0!important;justify-content:center!important;align-items:center!important;background:none!important;box-shadow:none!important;width:176px!important;height:64px!important;padding:0!important;color:#3d42be!important}
 .side .fb#home .goo,.side .fb#home::after,.side .fb#home::before{display:none!important}
@@ -674,7 +675,7 @@ body.inmap .src{right:auto!important;left:max(2.2vw,16px)!important;top:max(24vh
 #nav.mod{pointer-events:auto!important;transition:transform .5s cubic-bezier(.3,.7,.2,1) .35s!important}#nav.mod:hover,#nav.mod:focus-within{transition-delay:0s!important}
 #nav.mod>svg.mnav .full,#nav.mod>svg.mnav .rest{transition-delay:.35s!important}#nav.mod:hover>svg.mnav .full,#nav.mod:hover>svg.mnav .rest{transition-delay:0s!important}
 .side .mapO .fsl-h .v,#rv{display:none!important}
-@media (min-width:901px){#camv{right:auto!important;left:calc(max(2.2vw,16px) + 140px)!important;bottom:calc(3vh + 14px)!important;width:18vw!important;height:18vh!important}}
+@media (min-width:901px){#camv{right:auto!important;left:max(2.2vw,16px)!important;bottom:calc(3vh + 14px)!important;width:18vw!important;height:18vh!important}}
 #hud{display:none!important}
 </style>
 <style id="bsdcss">/* Encounter: the chosen being's senses as tile graphs (module system) replace the sense list (Younhee 2026-12-11) */
@@ -713,7 +714,7 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
 .bsd .gr .gl,.bsd .gh{opacity:0;animation:bsdF .42s cubic-bezier(.3,.7,.2,1) .3s forwards}
 </style>
 <div class="side">
-  <button class="youO bkm" id="back" type="button"><span class="ar" aria-hidden="true"></span>Back to the map</button><div><h1 class="sh">By Our Own Measure</h1><p class="sub mapO">You are the centre. Every strand is something we measured in another: an animal, a plant, a fungus, a bacterium, a machine.</p><p class="sub mkO noYou">Choose one being: an animal, a plant, a machine. What it senses becomes its texture. Few senses make a simple one, many a complex one.</p><p class="sub youO">Every sense the being you chose has adds one fixed rule to the image, and its name is the seed. You are the material: the camera's colours tint it, your shape shows through, and where you move it pushes and ripples. Nothing is recorded or saved, and nothing is played back.</p>
+  <button class="youO bkm" id="back" type="button"><span class="ar" aria-hidden="true"></span>Back to the map</button><div><h1 class="sh">By Our Own Measure</h1><p class="sub mapO">You are the centre. Every strand is something we measured in another: an animal, a plant, a fungus, a bacterium, a machine.</p><p class="sub mkO noYou">Choose one being: an animal, a plant, a machine. What it senses becomes its texture. Few senses make a simple one, many a complex one.</p><p class="sub youO">Its senses draw the pattern. Your camera and movement change it. Nothing is recorded.</p>
     <ol class="steps" id="steps" aria-label="Steps"><li><button data-s="1"><i></i>01 Map</button></li><li><button data-s="2"><i></i>Pattern</button></li><li><button data-s="3"><i></i>You</button></li></ol></div>
   <div class="subj mkO noYou" id="subj" aria-label="Choose one"></div>
   <ul class="list noYou" id="list" aria-label="Senses"></ul>
@@ -730,7 +731,7 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
     <p class="key mapO" id="met">Drag to turn the space. Click one to travel to it.</p>
     <div class="row"><button class="fb sm noYou" id="home"><span class="lb">Whole view</span></button><button class="fb sm mkO" id="take"><span class="lb">Download pattern</span></button></div>
     <p class="key youO" id="pcred" style="line-height:1.5"></p>
-    <div class="row mapO" style="display:none!important"><button class="fb sm" id="toEnc"><span class="lb">Continue to Encounter &rarr;</span></button></div>
+    <div class="row mapO" style="display:none!important"><button class="fb sm" id="toEnc"><span class="lb">Continue to Pattern &rarr;</span></button></div>
     <p class="key mapO">Each colour is one sense. Pale is inside what you sense; it deepens with every ring beyond you.</p>
     
   </div>
@@ -741,7 +742,7 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
 <div class="win" id="win" aria-live="polite"><i class="ln lt"></i><i class="ln lr"></i><i class="ln lb"></i><i class="ln ll"></i><div class="body" id="winB"></div></div>
 <div id="hud" aria-hidden="true"><span>Turn<b id="h1">0°</b></span><span>Tilt<b id="h2">0°</b></span><span>Zoom<b id="h3">1.0×</b></span><span>Senses<b id="h4">0/12</b></span></div>
 <section id="idx" hidden aria-label="Index of every being"><div class="ih"><h2>Index</h2><p>Every being in the piece, gathered as an appendix. Choose one and its pattern opens straight away.</p><div class="ir"><input id="idxQ" type="search" placeholder="Find a being" autocomplete="off" aria-label="Find a being"><button class="ix" id="idxX">Close</button></div></div><div id="idxL"></div></section>
-<nav id="nav" aria-label="Where you are"><canvas id="navc" aria-hidden="true"></canvas><button data-k="0">Intro</button><button data-k="9">Index</button><button data-k="1">Frame 1</button><button data-k="2">Frame 2</button><button data-k="3">Frame 3</button><button data-k="4">Frame 4</button><button data-k="5">Map</button><button data-k="6">Encounter</button><button data-k="7">Pattern</button><button data-k="8">You</button></nav>
+<nav id="nav" aria-label="Where you are"><canvas id="navc" aria-hidden="true"></canvas><button data-k="0">Intro</button><button data-k="9">Index</button><button data-k="1">Frame 1</button><button data-k="2">Frame 2</button><button data-k="3">Frame 3</button><button data-k="4">Frame 4</button><button data-k="5">Map</button><button data-k="6">Pattern</button><button data-k="7">Yours</button><button data-k="8">You</button></nav>
 <div id="boot" data-f="0"><canvas id="lcv" aria-hidden="true"></canvas><div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ttl"><h1>By Our Own Measure</h1><p>We decide what has a mind by our own senses. Here is everything around that measure.</p></div>
 <div class="frs" id="frs"><i class="half" aria-hidden="true"></i><i class="plain" aria-hidden="true"></i>
   <div class="fx">
@@ -1285,7 +1286,7 @@ const closeIdx=()=>{idxOn=false;const el=$('idx');el.classList.remove('on');setT
 const idxPick=n=>{closeIdx();pin=n;if(!began){after=2;begin()}else if(!started){after=2}else if(cur===3){if(sel!==n)choose(n)}else stage(2)};
 (function(){const nav=$('nav'),cv=$('navc'),ctx=cv.getContext('2d');
   /* nodes: x,y,r in the enlarged layout; p = parent; one circle per step of the piece */
-  const N=[[112,74,17,-1,'Intro'],[54,36,12,0,'1'],[38,82,12,0,'2'],[60,128,12,0,'3'],[154,28,12,0,'4'],[184,136,27,0,'Map'],[164,228,38,5,'Encounter'],[262,226,19,6,'Pattern'],[236,322,31,6,'You'],[94,318,23,6,'Index']],FW=300,FH=362;
+  const N=[[112,74,17,-1,'Intro'],[54,36,12,0,'1'],[38,82,12,0,'2'],[60,128,12,0,'3'],[154,28,12,0,'4'],[184,136,27,0,'Map'],[164,228,38,5,'Pattern'],[262,226,19,6,'Yours'],[236,322,31,6,'You'],[94,318,23,6,'Index']],FW=300,FH=362;
   const S0=.44,S1=1;let sc=S0,hot=false,want=false,offT=0,hov=-1,mx=-1,my=-1,g=N.map(()=>0),hz=N.map(()=>0),lt=0,sv=0;const sm=x=>x*x*(3-2*x);
   const go=k=>{if(k===9){openIdx();return}if(idxOn)closeIdx();if(began&&!started)return;if(k<=4){if(began){toIntro();setTimeout(()=>{fLock=0;setF(k)},60)}else{fLock=0;setF(k)}}else if(k===5){if(!began)begin();else stage(1)}else{if(!began){after=2;begin()}else stage(k===8?3:2)}};
   [...nav.querySelectorAll('button')].forEach(b=>b.onclick=()=>go(+b.dataset.k));
@@ -1828,11 +1829,11 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
  sv.innerHTML='<defs><filter id="mfL" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20"/></filter></defs>';nav.appendChild(sv);
  // laid out on the sheet left to right, turned here a quarter turn clockwise: (x,y) -> (230-y, x)
  const NV0=[{id:'Intro',k:0,b:[30,92,112,54],l:[14,104]},{id:'1',k:1,b:[34,30,44,64],l:[22,20],p:0},{id:'2',k:2,b:[98,48,44,46],l:[112,36],p:0},{id:'3',k:3,b:[34,144,44,52],l:[22,182],p:0},{id:'4',k:4,b:[98,144,44,40],l:[112,170],p:0},
-  {k:5,b:[140,106,32,26],p:0},{id:'Map',k:5,b:[170,92,74,54],l:[186,72],p:0,m:5},{k:6,b:[242,106,30,26],p:6},{id:'Encounter',k:6,b:[270,84,96,70],l:[262,140],p:6,m:7},
-  {id:'Pattern',k:7,b:[300,22,66,64],l:[290,8],p:8},{id:'List',k:9,b:[278,152,62,52],l:[300,188],p:8}];
+  {k:5,b:[140,106,32,26],p:0},{id:'Map',k:5,b:[170,92,74,54],l:[186,72],p:0,m:5},{k:6,b:[242,106,30,26],p:6},{id:'Pattern',k:6,b:[270,84,96,70],l:[262,140],p:6,m:7},
+  {id:'Yours',k:7,b:[300,22,66,64],l:[290,8],p:8},{id:'List',k:9,b:[278,152,62,52],l:[300,188],p:8}];
  const cv=document.createElement('canvas').getContext('2d'),tw=(t,fs,f)=>{cv.font=`500 ${fs}px ${f}`;return cv.measureText(t).width};
  // names sit across an edge of their own block, placed by hand for the turned body
- const LP={Intro:[111,30],'1':[200,36],'2':[182,100],'3':[36,36],'4':[46,100],Map:[146,192],Encounter:[111,366],Pattern:[188,300],List:[40,280]};
+ const LP={Intro:[111,30],'1':[200,36],'2':[182,100],'3':[36,36],'4':[46,100],Map:[146,192],Pattern:[111,366],Yours:[188,300],List:[40,280]};
  const NV=NV0.map(n=>{const[x,y,w,h]=n.b,o={...n,b:[230-(y+h),x,h,w]};if(n.l){const sm=n.id.length<2,fs=sm?14:15,f=sm?'"DM Mono",monospace':'"Inter Tight",sans-serif',pad=sm?9:12,hh=sm?28:32,ww=tw(n.id,fs,f)+pad*2;
    o.L={fs,f,w:ww,h:hh,cx:LP[n.id][0],cy:LP[n.id][1]}}return o});
  // the order the places load in
@@ -1899,4 +1900,10 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
     const ST=[[.8,.8],[.72,.75],[.34,.7],[.08,.6]];P.forEach((L,k)=>{x.beginPath();for(let q=0;q<L.length;q+=4){x.moveTo(L[q],L[q+1]);x.lineTo(L[q+2],L[q+3])}x.strokeStyle=`rgba(61,66,190,${ST[k][0]})`;x.lineWidth=ST[k][1];x.stroke()});
   })(performance.now())})();
 
+</script><script>/* camera view: drag it anywhere on the screen; it stays inside the window */
+(()=>{const v=document.getElementById('camv');if(!v)return;let dx=0,dy=0,sx=0,sy=0,ox=0,oy=0,on=false;
+ const clamp=()=>{v.style.transform='none';const r=v.getBoundingClientRect(),m=8;dx=Math.min(innerWidth-m-r.right,Math.max(m-r.left,dx));dy=Math.min(innerHeight-m-r.bottom,Math.max(m-r.top,dy));v.style.transform=`translate(${dx}px,${dy}px)`};
+ v.style.touchAction='none';v.addEventListener('pointerdown',e=>{on=true;sx=e.clientX;sy=e.clientY;ox=dx;oy=dy;v.setPointerCapture(e.pointerId)});
+ v.addEventListener('pointermove',e=>{if(!on)return;dx=ox+e.clientX-sx;dy=oy+e.clientY-sy;clamp()});
+ const up=()=>{on=false};v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);addEventListener('resize',()=>{if(dx||dy)clamp()})})();
 </script></body></html>
