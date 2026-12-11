@@ -2,7 +2,7 @@
 <title>By Our Own Measure</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--page:#0a0b0e;--ink:#141414;--dim:#9aa4c2;--faint:#3a4157;--ver:#fa4515;--vio:#3b2bff;--f:'Inter Tight',system-ui,sans-serif}
+:root{--txbg:#f3b63f;--txink:#3d42be;color-scheme:dark;--page:#0a0b0e;--ink:#141414;--dim:#9aa4c2;--faint:#3a4157;--ver:#fa4515;--vio:#3b2bff;--f:'Inter Tight',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{background:var(--page);color:var(--ink);font:300 14px/1.45 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:opacity .5s}
@@ -108,14 +108,14 @@ button.tg b{position:absolute;top:1px;left:0;width:12px;height:12px;border-radiu
 .se{font:500 clamp(30px,3.9vw,60px)/1.04 var(--f);letter-spacing:-.035em;color:var(--ink);margin-bottom:10px}
 #boot:not([data-f="0"]) .ttl{opacity:0;transform:translateY(-60px);pointer-events:none}
 #boot>.scr{position:absolute;left:50%;bottom:2.5vh;margin:0;transform:translateX(-50%) scale(.42);transform-origin:50% 100%;transition:opacity .4s}#boot[data-f="0"]>.scr{transform:translateX(-50%) scale(.6)}#boot.load>.scr,#boot.load .skp,#boot.load .frs,#boot.load:not([data-f="0"]) .frs{opacity:0;pointer-events:none}
-.skp{all:unset;cursor:pointer;position:absolute;right:max(2.2vw,16px);top:max(2.4vh,16px);font:500 10px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:8px 14px;border:1px solid var(--faint);border-radius:17px;transition:color .2s,border-color .2s,opacity .4s}.skp:hover,.skp:focus-visible{color:var(--ink);border-color:var(--ink)}
+.skp{all:unset;cursor:pointer;position:absolute;left:max(2.2vw,16px);top:max(2.4vh,16px);font:500 10px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:8px 14px;border:1px solid var(--faint);border-radius:17px;transition:color .2s,border-color .2s,opacity .4s}.skp:hover,.skp:focus-visible{color:var(--ink);border-color:var(--ink)}
 .frs{position:absolute;inset:0;text-align:left;opacity:0;pointer-events:none;transition:opacity .5s}#boot:not([data-f="0"]) .frs{opacity:1}
 .fx{display:grid;position:absolute;z-index:1;left:max(2.2vw,16px);top:calc(max(2.4vh,16px) + 92px);width:min(29vw,440px)}.fr{grid-area:1/1;display:flex;flex-direction:column;gap:14px;opacity:0;transform:translateY(18px);transition:opacity .45s,transform .7s cubic-bezier(.2,.7,.2,1)}
 #boot[data-f="1"] .fr[data-i="1"],#boot[data-f="2"] .fr[data-i="2"],#boot[data-f="3"] .fr[data-i="3"],#boot[data-f="4"] .fr[data-i="4"]{opacity:1;transform:none;transition-delay:.15s}
 .fn{font:700 11px var(--m);letter-spacing:.14em;color:var(--dim)}.fr h2{font:500 clamp(28px,3.1vw,48px)/1.06 var(--f);letter-spacing:-.03em;max-width:15ch;color:var(--ink)}#boot .fr p{font-size:clamp(15px,1.25vw,19px);line-height:1.5;max-width:36ch;color:#9aa4c2}
 #fcv{position:absolute;left:56%;top:55%;transform:translate(-50%,-50%)}
 @media (max-width:1000px){.fx{top:96px;width:min(60vw,380px)}}
-@media (max-width:760px){.fx{left:22px;right:22px;width:auto;top:104px}#fcv{top:auto;bottom:96px;transform:translateX(-50%)}.fr h2{max-width:none}}
+@media (max-width:760px){.fx{left:22px;right:22px;width:auto;top:104px}#fcv{left:50%;top:auto;bottom:96px;transform:translateX(-50%)}.fr h2{max-width:none}}
 @media (prefers-reduced-motion:reduce){.fr,.frs,#boot .ttl{transition:none}}
 .scr{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;margin-top:30px;color:var(--ink)}
 .scr canvas{display:block}
@@ -255,19 +255,13 @@ button.tg[aria-checked=true]{font-weight:700}
 #hud{border:1.5px solid var(--ink);border-radius:999px;padding:7px 16px}#hud b{font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* top nav: one line through the three spaces, a diamond shows where you are */
-#nav{position:fixed;z-index:12;top:max(2.4vh,16px);left:50%;transform:translateX(-50%);width:min(480px,calc(100vw - 660px));min-width:300px;height:40px;transition:opacity .4s}
-#nav .nl{position:absolute;left:0;right:0;top:9px;height:1.5px;background:var(--faint)}#nav .nf{position:absolute;left:0;top:0;bottom:0;background:var(--ink);width:0}
-#nav .nt{position:absolute;top:-3px;width:1.5px;height:7.5px;background:var(--faint);margin-left:-.75px}#nav .nt.on{background:var(--ink)}
-#nav .nd{position:absolute;top:.75px;left:0;width:13px;height:13px;margin:-6.5px;background:var(--ink);border-radius:50%}
-#nav button{all:unset;cursor:pointer;position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;font:700 9.5px var(--m);letter-spacing:.09em;text-transform:uppercase;color:var(--dim);transition:color .2s;padding-bottom:4px}
-#nav button i{width:13px;height:13px;margin-top:3px;border:1.5px solid var(--dim);border-radius:50%;background:var(--page);display:block;box-sizing:border-box;transition:border-color .2s}
-#nav button:first-of-type{transform:none;align-items:flex-start;margin-left:-6px}
-#nav button:hover,#nav button.pass,#nav button[aria-current]{color:var(--ink)}#nav button:hover i,#nav button.pass i,#nav button[aria-current] i{border-color:var(--ink)}#nav button:focus-visible{outline:1px dashed var(--ink);outline-offset:3px}
-#nav.busy{pointer-events:none}
-#nav::before{content:'';position:absolute;inset:-12px -30px -10px;background:var(--page);border-radius:999px;z-index:-1;opacity:0;transition:opacity .4s}body.you #nav::before{opacity:1}
+/* nav (Younhee 2026-12-10): a chain of joined circles. Each step adds one circle; hover enlarges it to the whole map of the piece */
+#nav{position:fixed;z-index:12;left:0;top:8px;width:320px;height:380px;pointer-events:none}
+#nav canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#nav.hot{pointer-events:auto;cursor:pointer}
+#nav button{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);border:0;padding:0}
 .steps li:first-child{display:none}body:not(.mk) .steps{display:none}
-@media (max-width:1000px){#nav{left:16px;right:16px;width:auto;min-width:0;transform:none;top:10px}.side{top:64px}.skp{top:60px}}
+@media (max-width:1000px){.side{top:64px}.skp{top:60px}}
 .subj{margin:4px 0 12px}.subj p{font:500 9px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:8px 0 5px}.subj p small{color:var(--faint);margin-left:4px}
 .subj>div{display:flex;flex-wrap:wrap;gap:4px;max-height:118px;overflow:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
 .subj button{all:unset;cursor:pointer;font:400 11px var(--f);color:var(--dim);padding:3px 9px;border:1px solid var(--faint);border-radius:999px;transition:color .2s,border-color .2s,background .2s;display:inline-flex;align-items:center;gap:5px}
@@ -293,14 +287,52 @@ html,body{background:#0a0b0e}
 .win{background:rgba(14,16,22,.96);color:var(--ink)}
 body.mk #steps{display:none!important}
 .rd.youO,#ynote{display:none!important}
-#nav button[aria-current] i{background:var(--ink);border-color:var(--ink)}
 /* Encounter layout (Younhee 2026-12-07): words top left, the pattern large on the right, your live camera small, overlapping its lower left edge */
-body.you .side{width:min(31vw,470px);bottom:auto;top:88px}body.you #who{margin-top:8px}body.you #nav::before{opacity:0}body.you .sub{max-width:none;font-size:clamp(13px,1.05vw,16px)}
+body.you .side{width:min(31vw,470px);bottom:auto;top:88px}body.you #who{margin-top:8px}body.you .sub{max-width:none;font-size:clamp(13px,1.05vw,16px)}
 #camv{position:fixed;z-index:3;left:26vw;top:auto;bottom:5vh;width:21.7vw;height:21vh;background:#0a0b0e;border:1.5px solid var(--ink);overflow:hidden}
 #camv video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;opacity:0;transition:opacity .4s}#camv.on video{opacity:1}
 #camv .cl{position:absolute;left:8px;top:6px;font:700 9.5px var(--m);letter-spacing:.09em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 4px #000}
 #camv .co{position:absolute;inset:0;display:grid;place-items:center;font:500 10px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}#camv.on .co{display:none}
 @media (max-width:900px){#camv{left:auto;right:16px;top:auto;bottom:16px;width:40vw;height:24vw}}
+
+/* intro layout (her sketch): a coloured band across the top, the drawing on a panel taking the left two thirds under it,
+   the words in the coloured column on the right */
+:root{--bar:64px;--gw:67.7%}
+@media (min-width:761px){
+  .frs .plain{position:absolute;inset:0;background:var(--txbg);z-index:0}
+  .frs .half{position:absolute;left:0;top:var(--bar);bottom:0;width:var(--gw);background:#14161d;z-index:1}
+  #fcv{left:0;top:var(--bar);bottom:auto;transform:none;z-index:2}
+  .fx{left:calc(var(--gw) + 2.6vw);right:auto;top:calc(50% + var(--bar)/2);width:calc(100vw - var(--gw) - 5.2vw);transform:translateY(-46%);z-index:3}
+  .fr{gap:20px}
+  .fr h2{font-size:clamp(28px,2.7vw,50px);line-height:1.05;max-width:14ch}
+  #boot .fr p{font-size:clamp(14px,1.1vw,18px);line-height:1.58;max-width:36ch}
+  #boot .fx .fr h2,#boot .fx .fr p,#boot .fx .fn{color:var(--txink)}
+  #boot .fx .fn{display:none}
+  /* the text column is cut into four rows; frame N's words sit in row N, and the words already read stay, quieter */
+  #boot .fx{display:block;top:var(--bar);bottom:0;transform:none;height:auto}
+  #boot .fx .fr{position:absolute;left:0;right:0;height:25%;padding-top:22px;box-sizing:border-box;gap:12px;transform:translateY(10px)}
+  #boot .fx .fr[data-i="1"]{top:0}#boot .fx .fr[data-i="2"]{top:25%}#boot .fx .fr[data-i="3"]{top:50%}#boot .fx .fr[data-i="4"]{top:75%}
+  #boot .fx .fr h2{font-size:clamp(24px,2.2vw,38px);line-height:1.06;max-width:none}
+  #boot .fx .fr p{font-size:clamp(15px,1.2vw,20px);line-height:1.5;max-width:30ch;text-align:justify;text-wrap:pretty;hyphens:auto;-webkit-hyphens:auto}#boot .fx .fr h2{text-wrap:balance}
+  /* while the intro frames show, the nav and the skip pill sit in the top band, the scroll cue in the text column, all in its blue */
+  html.inI #boot .skp{color:var(--txink);border-color:rgba(61,66,190,.45);top:14px}
+  html.inI #boot .scr{left:calc(100% - 56px)}
+}
+@media (max-width:760px){.frs .half,.frs .plain{display:none}}
+
+.src{top:max(10vh,84px)!important}
+/* landing (Younhee 2026-12-10): the same yellow ground and blue ink as the intro text, no colour blobs */
+html.tY #boot{background:var(--txbg)}html.tY #boot .org{display:none}
+html.tY #boot .ttl h1{color:var(--txink)}html.tY #boot .ttl p{color:var(--txink);opacity:.85}
+html.tY #boot .skp{color:var(--txink);border-color:rgba(61,66,190,.45)}
+/* Younhee 20:00: the skip button becomes the site title (not a button); the landing already shows the big title */
+#boot .skp,html.inI #boot .skp{border:0;padding:0;border-radius:0;font:600 26px/1 var(--f,inherit);font-family:inherit;letter-spacing:-.02em;text-transform:none;color:var(--txink);pointer-events:none;top:max(1.9vh,12px)}html.tY #boot .skp{opacity:0}
+html.tY #boot>.scr{left:auto;right:max(2.2vw,16px);transform:scale(.5);transform-origin:100% 100%}
+/* landing composition (Younhee ref 17:51): title top left, a field of grid cells where our measured ground meets the dark unknown, small text bottom right */
+#lcv{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:0}html.tY #lcv{display:block}
+html.tY #boot .ttl{position:absolute;inset:0;display:block;pointer-events:none;z-index:1}
+html.tY #boot .ttl h1{position:absolute;left:max(2.2vw,16px);bottom:63vh;margin:0;text-align:left;font-size:clamp(44px,6.4vw,104px);font-weight:400;letter-spacing:-.035em;line-height:.98;max-width:9.5ch;text-wrap:balance}
+html.tY #boot .ttl p{position:absolute;left:65.5vw;bottom:max(15vh,110px);margin:0;text-align:left;font-size:clamp(17px,1.55vw,24px);line-height:1.35;max-width:min(27ch,31vw);opacity:1}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="-40%" y="-90%" width="180%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter><filter id="goo2" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 14 -4"/></filter></svg>
 <div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><canvas id="c" aria-label="A field of lines between you, at the centre, and what other animals have been measured to sense"></canvas><canvas id="p" aria-hidden="true"></canvas>
@@ -331,21 +363,22 @@ body.you .side{width:min(31vw,470px);bottom:auto;top:88px}body.you #who{margin-t
 <div id="camv" class="youO" aria-label="Your camera, live, never recorded"><video id="camvid" muted playsinline></video><span class="cl">You · live</span><span class="co">Camera off</span></div>
 <div class="win" id="win" aria-live="polite"><i class="ln lt"></i><i class="ln lr"></i><i class="ln lb"></i><i class="ln ll"></i><div class="body" id="winB"></div></div>
 <div id="hud" aria-hidden="true"><span>Turn<b id="h1">0°</b></span><span>Tilt<b id="h2">0°</b></span><span>Zoom<b id="h3">1.0×</b></span><span>Senses<b id="h4">0/12</b></span></div>
-<nav id="nav" aria-label="Where you are"><div class="nl"><i class="nf" id="nf"></i><span id="nts"></span><b class="nd" id="nd"></b></div><button data-n="0"><i></i>Intro</button><button data-n="1"><i></i>Map</button><button data-n="2"><i></i>Encounter</button></nav>
-<div id="boot" data-f="0"><div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ttl"><h1>By Our Own Measure</h1><p>We decide what has a mind by our own senses. Here is everything around that measure.</p></div>
-<div class="frs" id="frs">
+<nav id="nav" aria-label="Where you are"><canvas id="navc" aria-hidden="true"></canvas><button data-k="0">Intro</button><button data-k="1">Frame 1</button><button data-k="2">Frame 2</button><button data-k="3">Frame 3</button><button data-k="4">Frame 4</button><button data-k="5">Map</button><button data-k="6">Encounter</button><button data-k="7">Pattern</button><button data-k="8">You</button></nav>
+<div id="boot" data-f="0"><canvas id="lcv" aria-hidden="true"></canvas><div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ttl"><h1>By Our Own Measure</h1><p>We decide what has a mind by our own senses. Here is everything around that measure.</p></div>
+<div class="frs" id="frs"><i class="half" aria-hidden="true"></i><i class="plain" aria-hidden="true"></i>
   <div class="fx">
-    <section class="fr" data-i="1"><span class="fn">01 / 04</span><h2>How do we know whether something has a mind?</h2><p>We cannot see inside another being. All we can do is watch how it responds to its surroundings. Its form and movement are the closest thing we have to a window into its mind.</p></section>
-    <section class="fr" data-i="2"><span class="fn">02 / 04</span><h2>So we measure.</h2><p>Through experiments we try to measure how plants, animals and even cells sense, communicate and hold memory, and whether that counts as a mind. Still, we cannot fully know.</p></section>
-    <section class="fr" data-i="3"><span class="fn">03 / 04</span><h2>And the measure we use is ourselves.</h2><p>The question of mind becomes important when something responds to us. Deciding that something has a mind has mostly meant deciding whether it can communicate with us, by standards built from a human point of view.</p></section>
-    <section class="fr" data-i="4"><span class="fn">04 / 04</span><h2>Because we want to reach them.</h2><p>Behind every measure is a wish to connect: to find something that answers when we call, and to know that what we feel can pass between us and another being. We keep measuring because we want to reach it.</p></section>
+    <section class="fr" data-i="1"><span class="fn">01 / 04</span><h2>We always want to know the world around&nbsp;us.</h2><p>Animals, plants, microbes, even the AI we made ourselves. We want to know how they think, how they feel, and how they&nbsp;react.</p></section>
+    <section class="fr" data-i="2"><span class="fn">02 / 04</span><h2>So we study&nbsp;them.</h2><p>We watch, test and measure. But every answer is an assumption: we assume they think this way, we assume they communicate that way. Who&nbsp;knows?</p></section>
+    <section class="fr" data-i="3"><span class="fn">03 / 04</span><h2>We learn their habits, not their&nbsp;thoughts.</h2><p>We discover the habits they keep and the rules they follow. We can know all of that and still never reach what they&nbsp;think.</p></section>
+    <section class="fr" data-i="4"><span class="fn">04 / 04</span><h2>Then why do we keep&nbsp;going?</h2><p>Because we want to communicate. The wish to reach another is the strength that keeps pushing us to learn about&nbsp;them.</p></section>
   </div>
   <canvas id="fcv" aria-hidden="true"></canvas>
 </div>
-<button class="skp" id="skp">Skip to the map</button>
+<button class="skp" id="skp" tabindex="-1" aria-hidden="true">By Our Own Measure</button>
 <button class="scr" id="scr" aria-label="Scroll down to continue"><canvas id="spi"></canvas></button>
 <div class="ldw"><h2 class="se">Start exploring</h2><canvas id="bootL" role="status" aria-label="Loading"></canvas><span id="bootN">00/14</span></div></div>
 <script>
+const SPC=()=>{const C=document.documentElement.classList;return C.contains('tY')||(C.contains('inI')&&innerWidth>760)?'61,66,190':'198,208,238'};
 (()=>{
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,$=id=>document.getElementById(id),lg=Math.log10;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -771,13 +804,13 @@ $('home').onclick=()=>{pin=null;ride=null;card(null);camT.z=1;camT.r=cam.r+Math.
   const R=26,cx=w/2,top=14,bot=h-22,TURNS=4.5,N=220;
   (function f(now){if($('boot').classList.contains('done')){requestAnimationFrame(f);return}const t=RM?0:now/1000;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.lineCap='round';
     const ph=-t*.45,pt=u=>{const a=u*TURNS*6.283+ph;return[cx+Math.cos(a)*R,top+(bot-top)*u+Math.sin(a)*R*.28,Math.sin(a)]};
-    for(const front of[0,1]){x.strokeStyle=front?'#c6d0ee':'rgba(198,208,238,.22)';x.lineWidth=front?1.3:.8;x.beginPath();let pen=false;
+    for(const front of[0,1]){x.strokeStyle=front?'rgb('+SPC()+')':'rgba('+SPC()+',.22)';x.lineWidth=front?1.3:.8;x.beginPath();let pen=false;
       for(let i=0;i<=N;i++){const u=i/N,q=pt(u);if((q[2]>=0)==!!front){pen?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);pen=true}else pen=false}x.stroke()}
     // a diamond rides the line down and leaves through the bottom
     const u=(t*.11)%1,a=u*TURNS*6.283+ph-t*1.6+0,q=[cx+Math.cos(u*TURNS*6.283+ph)*R,top+(bot-top)*u+Math.sin(u*TURNS*6.283+ph)*R*.28,Math.sin(u*TURNS*6.283+ph)],z=q[2]>=0?4.5:3.2;
-    x.globalAlpha=(q[2]>=0?1:.4)*Math.min(1,u*8,(1-u)*8);x.fillStyle='#c6d0ee';x.beginPath();x.arc(q[0],q[1],z,0,6.283);x.fill();x.globalAlpha=1;
+    x.globalAlpha=(q[2]>=0?1:.4)*Math.min(1,u*8,(1-u)*8);x.fillStyle='rgb('+SPC()+')';x.beginPath();x.arc(q[0],q[1],z,0,6.283);x.fill();x.globalAlpha=1;
     // the line runs off the bottom, pointing the way
-    const e=pt(1),o=((t*.35)%1);x.strokeStyle='#c6d0ee';x.lineWidth=1.3;x.globalAlpha=1-o;x.beginPath();x.moveTo(cx,bot+8+o*6);x.lineTo(cx,bot+16+o*6);x.stroke();x.globalAlpha=1;
+    const e=pt(1),o=((t*.35)%1);x.strokeStyle='rgb('+SPC()+')';x.lineWidth=1.3;x.globalAlpha=1-o;x.beginPath();x.moveTo(cx,bot+8+o*6);x.lineTo(cx,bot+16+o*6);x.stroke();x.globalAlpha=1;
     if(!RM)requestAnimationFrame(f)})(performance.now())})();
 function loader(c,lab,done){const x=c.getContext('2d'),w=340,h=230,d=Math.min(2,devicePixelRatio||1);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';
   // one ring in the middle, the others placed at random around it: a line leaves the middle for each, one after another
@@ -792,20 +825,46 @@ function loader(c,lab,done){const x=c.getContext('2d'),w=340,h=230,d=Math.min(2,
 let began=false,fStep=0,fLock=0,fT0=0;let after=null;const begin=()=>{if(began)return;began=true;$('boot').classList.add('load');loader($('bootL'),$('bootN'),()=>{started=true;$('boot').classList.add('done');reachT=1;SL.set(1);rv(1);if(after){const n=after;after=null;stage(n)}})};
 /* top nav: Intro (title + four frames), Map, Encounter (pattern, then you). One line, one diamond. */
 const NX=[0,.5,1],toIntro=()=>{if(!began||!started)return;if(cur!==1)stage(1);began=false;$('boot').classList.remove('load','done');fLock=0;setF(0)};
-(function(){const nav=$('nav'),B=[...nav.querySelectorAll('button')];B.forEach((b,i)=>b.style.left=NX[i]*100+'%');
-  let h='';for(let i=1;i<=4;i++)h+='<i class="nt" style="left:'+(i/5*NX[1]*100)+'%"></i>';$('nts').innerHTML=h;const T=[...$('nts').children];
-  nav.onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(began&&!started)return;
-    if(n===0)toIntro();else if(!began){after=n===2?2:null;begin()}else stage(n===1?1:cur>1?cur:2)};
-  let p=0,l0=0;(function f(now){const inIntro=!began,loading=began&&!started;if(loading&&!l0)l0=now;if(!loading)l0=0;
-    const t=inIntro?fStep/5*NX[1]:loading?NX[1]*(.8+.2*clamp((now-l0)/2600)):cur===1?NX[1]:cur===2?NX[2]:1;p+=(t-p)*(RM?1:.12);if(Math.abs(t-p)<.0005)p=t;
-    $('nd').style.left=$('nf').style.width=(p*100)+'%';nav.classList.toggle('busy',loading);
-    const sp=inIntro||loading?0:cur===1?1:2;B.forEach((b,i)=>{if(i===sp)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');b.classList.toggle('pass',p>=NX[i]-.004)});
-    T.forEach((k,i)=>k.classList.toggle('on',p>=parseFloat(k.style.left)/100-.004));requestAnimationFrame(f)})(performance.now())})();
+(function(){const nav=$('nav'),cv=$('navc'),ctx=cv.getContext('2d');
+  /* nodes: x,y,r in the enlarged layout; p = parent; one circle per step of the piece */
+  const N=[[112,74,17,-1,'Intro'],[54,36,12,0,'1'],[38,82,12,0,'2'],[60,128,12,0,'3'],[154,28,12,0,'4'],[184,136,27,0,'Map'],[164,228,38,5,'Encounter'],[262,226,19,6,'Pattern'],[236,322,31,6,'You']],FW=300,FH=362;
+  const S0=.44,S1=1;let sc=S0,hot=false,want=false,offT=0,hov=-1,mx=-1,my=-1,g=N.map(()=>0),hz=N.map(()=>0),lt=0,sv=0;const sm=x=>x*x*(3-2*x);
+  const go=k=>{if(began&&!started)return;if(k<=4){if(began){toIntro();setTimeout(()=>{fLock=0;setF(k)},60)}else{fLock=0;setF(k)}}else if(k===5){if(!began)begin();else stage(1)}else{if(!began){after=2;begin()}else stage(k===8?3:2)}};
+  [...nav.querySelectorAll('button')].forEach(b=>b.onclick=()=>go(+b.dataset.k));
+  const prog=()=>!began?fStep:!started?5:cur===1?5:cur===3?8:7;
+  const lay=()=>{const ox=parseFloat(nav.style.left)||0;return ox};
+  addEventListener('pointermove',e=>{const r=nav.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;
+    const reach=g.reduce((m,v,i)=>v>.5?i:m,0),R0=N.slice(0,reach+1),x0=Math.min(...R0.map(n=>n[0]-n[2]))*sc,h=Math.max(...R0.map(n=>n[1]+n[2]))*sc;const inb=hot?(mx>-10&&mx<FW*sc+10&&my>-10&&my<FH*sc+10):(mx>x0-8&&mx<FW*sc+8&&my>-6&&my<h+8);
+    want=inb;if(inb){offT=0;if(!hot){hot=true;nav.classList.add('hot')}}},{passive:true});
+  nav.addEventListener('click',()=>{if(hov>=0)go(hov)});
+  /* metaball bridge: cubic curves whose handles leave each circle along its tangent, so the neck flows out of the circle without a kink */
+  const neck=(a,b,col)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),r1=a[2],r2=b[2];if(r1<.5||r2<.5||d<(r1+r2)*1.02)return;const v=.46,hs=2.4,HP=Math.PI/2,gap=d-r1-r2;
+    let u1=0,u2=0;if(d<r1+r2){u1=Math.acos(clamp((r1*r1+d*d-r2*r2)/(2*r1*d),-1,1));u2=Math.acos(clamp((r2*r2+d*d-r1*r1)/(2*r2*d),-1,1))}
+    const ab=Math.atan2(b[1]-a[1],b[0]-a[0]),ms=Math.acos(clamp((r1-r2)/d,-1,1)),a1a=ab+u1+(ms-u1)*v,a1b=ab-u1-(ms-u1)*v,a2a=ab+Math.PI-u2-(Math.PI-u2-ms)*v,a2b=ab-Math.PI+u2+(Math.PI-u2-ms)*v;
+    const pt=(c,an,r)=>[c[0]+Math.cos(an)*r,c[1]+Math.sin(an)*r],p1a=pt(a,a1a,r1),p1b=pt(a,a1b,r1),p2a=pt(b,a2a,r2),p2b=pt(b,a2b,r2);
+    const tr=r1+r2,d2=Math.min(v*hs,Math.hypot(p1a[0]-p2a[0],p1a[1]-p2a[1])/tr)*Math.min(1,d*2/tr),r1h=Math.min(r1*d2,gap*.45+2),r2h=Math.min(r2*d2,gap*.45+2);
+    const h1=pt(p1a,a1a-HP,r1h),h2=pt(p2a,a2a+HP,r2h),h3=pt(p2b,a2b-HP,r2h),h4=pt(p1b,a1b+HP,r1h);
+    ctx.beginPath();ctx.moveTo(p1a[0],p1a[1]);ctx.bezierCurveTo(h1[0],h1[1],h2[0],h2[1],p2a[0],p2a[1]);ctx.lineTo(p2b[0],p2b[1]);ctx.bezierCurveTo(h3[0],h3[1],h4[0],h4[1],p1b[0],p1b[1]);ctx.closePath();ctx.fillStyle=col;ctx.fill()};
+  (function f(now){const inI=document.documentElement.classList.contains('inI')||document.documentElement.classList.contains('tY'),ink=inI?'#3d42be':'#c6d0ee',gr=inI?'#f3b63f':'#14161d';
+    nav.style.top=inI?'8px':'max(1.6vh,10px)';{const m=Math.max(innerWidth*.022,16),rc=g.reduce((q,v,i)=>v>.5?i:q,0),ext=FW;nav.style.left=(innerWidth-m-ext*sc)+'px'}nav.style.opacity=document.getElementById('boot').classList.contains('load')&&!started?.5:1;
+    const dt=Math.min(.05,lt?(now-lt)/1000:.016);lt=now;if(hot&&!want){offT+=dt;if(offT>.35){hot=false;nav.classList.remove('hot')}}
+    const k=a=>RM?1:1-Math.exp(-dt*a);const pr=prog();g=g.map((v,i)=>v+((i<=pr?1:0)-v)*k(3.2));
+    sv+=((hot?1:0)-sv)*k(4.2);sc=S0+(S1-S0)*sm(sv);
+    const d=devicePixelRatio||1,W=320,H=380;if(cv.width!==W*d){cv.width=W*d;cv.height=H*d}ctx.setTransform(d*sc,0,0,d*sc,0,0);ctx.clearRect(0,0,W/sc,H/sc);
+    const e=(sc-S0)/(S1-S0),t=now*.001;
+    const C=N.map((n,i)=>{const on=sm(Math.min(1,g[i])),br=1+.035*Math.sin(t*1.1+i*1.3),pa=N[n[3]]||n,gr2=i<=pr?on:0,ux=pa[0]+(n[0]-pa[0])*(i<=pr?on:sm(e)),uy=pa[1]+(n[1]-pa[1])*(i<=pr?on:sm(e));hz[i]+=((hov===i?1:0)-hz[i])*k(9);return[ux+Math.sin(t*.45+i)*1,uy+Math.cos(t*.4+i*2)*1,n[2]*br*Math.max(gr2,i<=pr?0:sm(e))*(1+.1*hz[i]),i<=pr]});
+    hov=-1;if(hot)C.forEach((c,i)=>{if(Math.hypot(mx/sc-c[0],my/sc-c[1])<c[2]+3)hov=i});
+    {const c=C[0];if(c[2]>.5){ctx.beginPath();ctx.ellipse(c[0]-6,c[1]+4,c[2]*3.6,c[2]*3.1,-.25,0,7);ctx.strokeStyle=c[3]?ink:(inI?'#d2a27a':'#3c4256');ctx.globalAlpha=.55;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1}}
+    C.forEach((c,i)=>{const p=N[i][3];if(p<0)return;const a=C[p],on=c[3]&&a[3];neck(a,c,on?ink:(inI?'#d2a27a':'#3c4256'))});
+    C.forEach((c,i)=>{if(c[2]<.4)return;ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,7);ctx.fillStyle=c[3]?ink:(inI?'#d2a27a':'#3c4256');ctx.fill();
+      if(i===pr){ctx.beginPath();ctx.arc(c[0],c[1],c[2]+3.5,0,7);ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.stroke()}
+      if(e>.35){ctx.globalAlpha=Math.min(1,(e-.35)/.4);ctx.fillStyle=c[3]?gr:ink;ctx.font=`500 ${N[i][2]>25?13:N[i][2]>15?11:10}px Inter Tight, sans-serif`;ctx.textAlign='center';ctx.fillText(N[i][4],c[0],c[1]+4);ctx.globalAlpha=1}});
+    requestAnimationFrame(f)})(performance.now())})();
 /* before the map: four frames that say what the piece believes. One step per scroll, forward or back. */
 const setF=n=>{fStep=n;fT0=performance.now();$('boot').dataset.f=n},adv=d=>{if(began)return;const now=performance.now();if(now<fLock)return;fLock=now+850;const n=fStep+d;if(n<0)return;if(n>4){begin();return}setF(n)};
 $('boot').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>4)adv(e.deltaY>0?1:-1)},{passive:true});let ty0=null;$('boot').addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});$('boot').addEventListener('touchmove',e=>{if(ty0==null)return;const dy=ty0-e.touches[0].clientY;if(Math.abs(dy)>36){ty0=null;adv(dy>0?1:-1)}},{passive:true});
 $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('keydown',e=>{if(began)return;if(['ArrowDown','PageDown',' ','Enter','ArrowRight'].includes(e.key)){if(e.target.closest&&e.target.closest('button'))return;e.preventDefault();fLock=0;adv(1)}else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){fLock=0;adv(-1)}});
-(function(){const c=$('fcv'),x=c.getContext('2d');let S=0,d=1;const fit=()=>{d=Math.min(2,devicePixelRatio||1);S=Math.round(innerWidth>760?Math.min(innerWidth*.56,innerHeight*.78,860):Math.min(innerWidth-24,innerHeight*.46));c.width=S*d;c.height=S*d;c.style.width=c.style.height=S+'px'};fit();addEventListener('resize',fit);
+(function(){const c=$('fcv'),x=c.getContext('2d');let S=0,d=1,W=0,H=0;const fit=()=>{d=Math.min(2,devicePixelRatio||1);S=Math.round(innerWidth>760?Math.min(innerWidth*.46,innerHeight*.84,880):Math.min(innerWidth-24,innerHeight*.46));W=innerWidth>760?Math.round(innerWidth*.677):S;H=innerWidth>760?innerHeight-64:S;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px'};fit();addEventListener('resize',fit);
   const INK='#c6d0ee',VER='#fa4515',VIO='#6f62ff',ez=t=>{t=clamp(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2},ring=(cx,cy,r)=>{x.beginPath();x.arc(cx,cy,r,0,6.283)},dia=(cx,cy,z)=>{x.beginPath();x.moveTo(cx,cy-z);x.lineTo(cx+z,cy);x.lineTo(cx,cy+z);x.lineTo(cx-z,cy);x.closePath()};
   const you=(cx,cy,u)=>{x.fillStyle=INK;ring(cx,cy,9*u);x.fill();x.fillStyle='#0a0b0e';ring(cx,cy,3*u);x.fill()},lab=(t,px,py,al)=>{x.font='500 '+Math.max(9,Math.min(12.5,S*.017))+'px "JetBrains Mono",monospace';x.textAlign=al||'left';x.textBaseline='middle';x.fillText(t,px,py)};
   // the other: something whose inside stays dark, with a soft light around it
@@ -855,7 +914,293 @@ const OG=OSH.map(s=>s>=.5?0:1),OI=OC.map((c,k)=>OC.filter((d,j)=>j<k&&OG[j]===OG
     else{M(-.5,-.28);Ln(.2,-.28);M(-.3,0);Ln(.5,0);M(-.5,.28);Ln(.2,.28);M(.3,-.18);Ln(.5,0);Ln(.3,.18)}
     x.stroke()};
   const CM=[[.2,.24,.5],[.5,.24,1.5],[.8,.24,.75],[.2,.6,1.7],[.5,.6,.35],[.8,.6,1.2]];
-  (function f(now){if($('boot').classList.contains('done')){requestAnimationFrame(f);return}if(fStep>0&&!began){const t=RM?99:(now-fT0)/1000,u=S/480;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,S,S);x.lineCap='round';
+  // ---- intro as a grid story. The human standard is an exact grid; what other beings sense is grain and contour lines.
+  // Every colour of these four drawings lives here, so the palette can change later in one place.
+  const IC={line:[198,208,238],warm:[242,160,126],cool:[127,143,200],ground:'#14161d',num:[198,208,238]};
+  const ca=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')',mixc=(a,b,f)=>[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*f));
+  const wob=(a,ph,s)=>.05*(Math.sin(a*3+ph+s)+.6*Math.sin(a*5-ph*1.3+s*2)+.35*Math.sin(a*8+ph*.7+s*3));
+  // contour rings and grain: how we draw something we cannot measure exactly
+  const contour=(cx,cy,r,ph,s,n,col,al,lw)=>{x.lineWidth=lw||1;for(let k=0;k<n;k++){const rk=r*(k+1)/n;x.strokeStyle=ca(col,al*(.45+.55*(k+1)/n));x.beginPath();for(let i=0;i<=90;i++){const a=i/90*6.283,rr=rk*(1+wob(a,ph+k*.7,s+k*1.3)*(1+k*.15));i?x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr):x.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.stroke()}};
+  const grain=(cx,cy,r,ph,s,N,col,al)=>{x.fillStyle=ca(col,1);for(let i=0;i<N;i++){const a=hash(i+s*977,31)*6.283,q=hash(i+s*977,33),rr=r*(1+wob(a,ph,s))*(q<.82?Math.sqrt(q/.82):1+(q-.82)*1.4);x.globalAlpha=al*(q<.82?.55+.45*hash(i,35):Math.max(0,1-(q-.82)*5.5));const z=.7+hash(i,37)*1.1;x.fillRect(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,z,z)}x.globalAlpha=1};
+  // the others in frames 3 and 4: [x, y, r] in parts of the drawing, around you at the centre (r .17); the nearer ones overlap you and arrive first
+  const GO=[[.60,.35,.085],[.39,.63,.065],[.27,.29,.07],[.75,.27,.1],[.81,.61,.06],[.63,.81,.12],[.28,.75,.09],[.16,.5,.05]],GT=GO.map((c,k)=>GO.filter(o=>Math.hypot(o[0]-.5,o[1]-.5)<Math.hypot(c[0]-.5,c[1]-.5)).length);
+  // each kind of sense filled in its own way inside an exact circle (not an icon): ripples, a dot screen, drifting specks, isolines, streaks, echoes
+  // each sense fills its own room around the being: a wedge from near its edge out past the frame, with soft edges and a gap of grid between rooms
+  const SFC=[],senseFill=(k,a0,X0,Y0,r,sec)=>{let o=SFC[k];if(!o||o.width!==Math.round(W*d)||o.height!==Math.round(H*d)){o=SFC[k]=document.createElement('canvas');o.width=Math.round(W*d);o.height=Math.round(H*d)}const qc=o.getContext('2d');qc.setTransform(1,0,0,1,0,0);qc.globalCompositeOperation='source-over';qc.filter='none';qc.clearRect(0,0,o.width,o.height);qc.setTransform(d,0,0,d,0,0);qc.lineWidth=1;qc.strokeStyle=ca(IC.line,.75);qc.fillStyle=ca(IC.line,.85);
+    // every texture covers the whole half evenly; the wedge mask below gives each its own room
+    const BX=W/2,BY=H/2,s0=Math.min(W,H)/720,ux=Math.cos(a0),uy=Math.sin(a0),FAR=Math.hypot(W,H);
+    if(k===0){for(let rr=(sec*14*s0)%(13*s0);rr<FAR;rr+=13*s0){qc.strokeStyle=ca(IC.line,.7);qc.beginPath();for(let qq=0;qq<=180;qq++){const a=qq/180*6.283,w=rr+Math.sin(a*30+rr*.05+sec)*2.2*s0;qq?qc.lineTo(BX+Math.cos(a)*w,BY+Math.sin(a)*w):qc.moveTo(BX+w,BY)}qc.stroke()}}
+    else if(k===1){const st=15*s0,c=Math.cos(.26),sn=Math.sin(.26),n=Math.ceil(FAR/st);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const u=i*st,v=j*st,px=BX+u*c-v*sn,py=BY+u*sn+v*c;if(px<-st||py<-st||px>W+st||py>H+st)continue;qc.fillStyle=ca(IC.line,.6);const z=st*.3*(.4+.6*(.5+.5*Math.sin(px*.018+py*.011+sec*.5)));qc.beginPath();qc.arc(px,py,z,0,6.283);qc.fill()}}
+    else if(k===2){for(let i=0;i<8000;i++){const sp=.02+hash(i,81)*.05,f=(hash(i,83)+sec*sp)%1,px=hash(i,85)*W+Math.sin(sec*.5+i)*4*s0,py=H-f*H;qc.globalAlpha=.45+.55*hash(i,89);const z=(.8+hash(i,87)*1.3)*s0;qc.fillRect(px,py,z,z)}qc.globalAlpha=1}
+    else if(k===3){const ax=BX+ux*FAR*.42,ay=BY+uy*FAR*.42;for(let rr=10*s0;rr<FAR;rr+=12*s0){qc.strokeStyle=ca(IC.line,.7);qc.beginPath();for(let qq=0;qq<=120;qq++){const a=qq/120*6.283,w=rr*(1+.1*Math.sin(a*2+sec*.3+rr*.01));qq?qc.lineTo(ax+Math.cos(a)*w*1.2,ay+Math.sin(a)*w*.8):qc.moveTo(ax+w*1.2,ay)}qc.stroke()}}
+    else if(k===4){qc.lineCap='round';for(let i=0,py=4*s0;py<H;py+=9*s0,i++){for(let m=0;m<3;m++){const h=hash(i*3+m,91),L=(30+h*140)*s0,f=(hash(i*3+m,95)+sec*(.03+h*.06))%1,px=-L+f*(W+L);qc.strokeStyle=ca(IC.line,.35+.5*hash(i*3+m,97));qc.lineWidth=(.8+hash(i*3+m,99)*1.4)*s0;qc.beginPath();qc.moveTo(px,py);qc.lineTo(px+L,py);qc.stroke()}}}
+    else{const rr=Math.min(W,H)*.09;for(let m=0;m<40;m++){const dd=Math.min(W,H)*.25+m*12*s0,px=BX+ux*dd+Math.sin(m*.7+sec*.3)*rr*.6,py=BY+uy*dd+Math.cos(m*.5)*rr*.4;qc.strokeStyle=ca(IC.line,.9*Math.pow(.95,m));qc.setLineDash(m%3?[3*s0,3*s0]:[]);qc.beginPath();qc.arc(px,py,rr*(1+m*.03),0,6.283);qc.stroke()}qc.setLineDash([])}
+    const Ri=Math.min(W,H)*.2*1.32,Ro=Math.max(W,H),hw=Math.PI/6+.13;qc.globalCompositeOperation='destination-in';qc.setLineDash([]);qc.globalAlpha=1;qc.filter='blur('+Math.round(Math.min(W,H)*.035)+'px)';qc.fillStyle='#000';qc.beginPath();qc.arc(BX,BY,Ri,a0-hw,a0+hw);qc.arc(BX,BY,Ro,a0+hw,a0-hw,true);qc.closePath();qc.fill();qc.filter='none';x.drawImage(o,0,0,W,H)};
+  // ---- intro as one grid that slowly stops telling the truth (after her ref "THE GRID IS LYING").
+  // One material: the fine lines of one bounded grid, drawn with the small irregularities of ink on paper.
+  // 1 a clean grid, one warm cell (the human unit)   2 the whole grid bends   3 it breaks and is pulled toward others we cannot see; you stay an exact circle
+  // 4 it comes apart, and thin ink lines reach from you to them
+  const GO2=[[.72,.27],[.27,.3],[.8,.66],[.33,.76],[.58,.8],[.17,.55]];
+  let GRN=null;const grainC=()=>{if(GRN&&GRN.w===W&&GRN.h===H)return GRN.c;const o=document.createElement('canvas');o.width=Math.round(W*d);o.height=Math.round(H*d);const q=o.getContext('2d'),im=q.createImageData(o.width,o.height),dd=im.data;
+    for(let i=0;i<dd.length;i+=4){const v=Math.random();if(v>.86){dd[i]=IC.line[0];dd[i+1]=IC.line[1];dd[i+2]=IC.line[2];dd[i+3]=(v-.86)*120}}q.putImageData(im,0,0);GRN={w:W,h:H,c:o};return o};
+  const nz=(a,b)=>Math.sin(a*1.7+b*.3)*.5+Math.sin(a*.43-b*1.1+1.3)*.3+Math.sin(a*3.1+b*.7+2.1)*.2;
+  // ---- intro 2-4 in the landing's language (Younhee 18:06, "next step"): our grid is the same straight grid as frame 1;
+  // other beings are places its lines cannot enter, so they bend away and crowd along an uneven edge, the inside left empty.
+  // 2 the circle from frame 1 becomes such a being and rings appear on the crossings around it (we measure)
+  // 3 it drifts aside, more beings appear, and you appear as the one exact circle at the centre: the grid does not bend for you (the measure is us)
+  // 4 thin lines leave your edge toward each of them and stop at their edge (we want to reach them)
+  const flowFrame=(t,sec)=>{
+    x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';
+    const F=fStep,M=Math.min(W,H),mg=Math.max(28,M*.05),NY=16,c=(H-2*mg)/NY,NX=Math.max(8,Math.floor((W-2*mg)/c)),X0=(W-NX*c)/2,Y0=(H-NY*c)/2,hl=Math.max(.5,1/d);
+    const ux=X0+Math.round(NX/2)*c,uy=Y0+NY/2*c,UR=c*1.5;
+    x.globalAlpha=.55;x.drawImage(grainC(),0,0,W,H);x.globalAlpha=1;
+    // the beings
+    const B=[];
+    if(F===2){B.push([ux,uy,UR*(1+.25*ez(t/1.6)),0,ez(t/1.6)])}
+    else{const mvp=F===3?ez(t/1.6):1;GO2.forEach((o,k)=>{const tx=X0+o[0]*NX*c,ty=Y0+o[1]*NY*c;
+      if(k===0)B.push([ux+(tx-ux)*mvp,uy+(ty-uy)*mvp,UR*1.25,0,1]);else{const v=F===3?ez((t-.5-k*.18)/1.2):1;if(v>0)B.push([tx,ty,c*(1.1+hash(k,5)*.7)*v,k,v])}})}
+    B.forEach(b=>{b[0]+=Math.sin(sec*.11+b[3]*2)*c*.15;b[1]+=Math.cos(sec*.09+b[3]*1.3)*c*.12;b[2]*=1+.04*Math.sin(sec*.4+b[3])});
+    const rad=(b,a)=>b[2]*(1+b[4]*(.13*Math.sin(a*2+b[3]*1.7+sec*.25)+.07*Math.sin(a*3-b[3]+sec*.18)));
+    const mv=(X,Y)=>{let dx=0,dy=0;for(const b of B){const ex=X-b[0],ey=Y-b[1],dd=Math.hypot(ex,ey)||1e-3,R=rad(b,Math.atan2(ey,ex))*b[4];if(R<1)continue;const nd=Math.pow(Math.pow(dd,1.6)+Math.pow(R*1.01,1.6),1/1.6),w=dd<R*1.8?1:Math.exp(-(((dd-R*1.8)/(R*1.2))**2));dx+=ex/dd*(nd-dd)*w;dy+=ey/dd*(nd-dd)*w}return[X+dx,Y+dy]};
+    // our grid, faint and straight underneath
+    x.strokeStyle=ca(IC.line,.1);x.lineWidth=hl;x.beginPath();for(let i=0;i<=NX;i++){x.moveTo(X0+i*c,Y0);x.lineTo(X0+i*c,Y0+NY*c)}for(let j=0;j<=NY;j++){x.moveTo(X0,Y0+j*c);x.lineTo(X0+NX*c,Y0+j*c)}x.stroke();
+    // the same grid where it meets them
+    const st=c/8;
+    const line=(fx,n,k)=>{x.beginPath();for(let s=0;s<=n;s++){const q=mv(...fx(Math.min(s*st,n*st)));s?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}
+      const maj=k%8===0,half=k%2===1;x.strokeStyle=ca(IC.line,maj?.65:half?.2:.42);x.lineWidth=maj?1:half?hl:.65;x.setLineDash(k%8===4||k%6===3?[3,4]:[]);x.stroke()};
+    for(let j=0;j<=NY*2;j++)line(s=>[X0+s,Y0+j/2*c],Math.round(NX*c/st),j);
+    for(let i=0;i<=NX*2;i++)line(s=>[X0+i/2*c,Y0+s],Math.round(NY*c/st),i);
+    x.setLineDash([]);
+    // edge ticks: the exact count of our standard
+    x.strokeStyle=ca(IC.line,.45);x.lineWidth=hl;x.beginPath();for(let i=0;i<=NX*2;i++){const z=i%8===0?7:i%2===0?4:2;x.moveTo(X0+i/2*c,Y0+NY*c+6);x.lineTo(X0+i/2*c,Y0+NY*c+6+z)}for(let i=0;i<=NY*2;i++){const z=i%8===0?7:i%2===0?4:2;x.moveTo(X0-6,Y0+i/2*c);x.lineTo(X0-6-z,Y0+i/2*c)}x.stroke();
+    // measurements: rings on the crossings near each edge, bigger the closer; they appear one by one in frame 2
+    x.strokeStyle=ca(IC.line,.85);x.lineWidth=hl*1.4;
+    for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){if((i+j)%2)continue;const X=X0+i*c,Y=Y0+j*c;let cv=0;
+      for(const b of B){const u=Math.hypot(X-b[0],Y-b[1])/(b[2]*b[4]||1);if(u>1.05&&u<1.9)cv=Math.max(cv,(1-(u-1.05)/.85)*b[4])}
+      if(F===2)cv*=ez((t-1.4-hash(i*31+j,7)*1.2)/.5);
+      if(cv>.06){const q=mv(X,Y),r=1.5+cv*c*.42;x.beginPath();x.arc(q[0],q[1],r,0,6.283);x.stroke();if(r>6){x.beginPath();x.moveTo(q[0]-r*.5,q[1]);x.lineTo(q[0]+r*.5,q[1]);x.moveTo(q[0],q[1]-r*.5);x.lineTo(q[0],q[1]+r*.5);x.stroke()}}}
+    // the centre we never reach
+    B.forEach(b=>{x.fillStyle=ca(IC.line,.9*b[4]);x.beginPath();x.arc(b[0],b[1],2,0,6.283);x.fill();x.strokeStyle=ca(IC.line,.6*b[4]);x.beginPath();x.arc(b[0],b[1],5,0,6.283);x.stroke()});
+    if(F===2&&t<1.6){const v=1-ez(t/1.6);x.strokeStyle=ca(IC.line,.95*v);x.lineWidth=1.5;x.beginPath();x.arc(ux,uy,UR,0,6.283);x.stroke()}
+    // you: the one exact circle; the grid passes through you unchanged
+    if(F>=3){const v=F===3?ez((t-1)/1.1):1,yr=UR*.9;x.strokeStyle=ca(IC.warm,.95);x.lineWidth=1.6;x.beginPath();x.arc(ux,uy,yr,-Math.PI/2,-Math.PI/2+6.2832*v);x.stroke();
+      // 4: from your edge, a few thin lines go toward each of them and stop at their edge
+      if(F===4)B.forEach((b,k)=>{const p=ez((t-.4-k*.22)/1.6);if(p<=0)return;const a0=Math.atan2(b[1]-uy,b[0]-ux),dd=Math.hypot(b[0]-ux,b[1]-uy),nx=-Math.sin(a0),ny=Math.cos(a0),er=rad(b,a0+Math.PI)*1.12;
+        for(let m=0;m<3;m++){const off=(m-1)*.16,bow=(hash(k*7+m,71)-.5)*dd*.3+Math.sin(sec*.3+k+m)*c*.15,sa=a0+off,s0=[ux+Math.cos(sa)*yr,uy+Math.sin(sa)*yr],e=[b[0]-Math.cos(a0-off*1.6)*er,b[1]-Math.sin(a0-off*1.6)*er],mx=(s0[0]+e[0])/2+nx*bow,my=(s0[1]+e[1])/2+ny*bow;
+          x.strokeStyle=ca(m===1?IC.warm:IC.line,m===1?.85:.5);x.lineWidth=m===1?1.1:.7;x.setLineDash(m===1?[]:[3,4]);x.beginPath();x.moveTo(s0[0],s0[1]);const N=40;for(let s=1;s<=N*p;s++){const u=s/N,q=[(1-u)*(1-u)*s0[0]+2*u*(1-u)*mx+u*u*e[0],(1-u)*(1-u)*s0[1]+2*u*(1-u)*my+u*u*e[1]];x.lineTo(q[0],q[1])}x.stroke();x.setLineDash([]);
+          if(p>.98&&m===1){x.fillStyle=ca(IC.warm,.95);x.beginPath();x.arc(e[0],e[1],2.4,0,6.283);x.fill()}}})}
+  };
+  // ---- intro 2-3 in the landing's grid-cloth texture (Younhee 18:44). Frame 1 and 4 keep their own drawings.
+  // 2: under frame 1's circle a form rises; the cloth stretches over it, its cross lines let go, its long lines loosen (we measure from outside)
+  // 3: that form drifts aside, others rise under the cloth; you stay one exact circle at the centre where the grid is still tight
+  let UNRg=0; // how far the weave has come apart around you in frame 4; the network's threads are revealed by the same front
+  const clothFrame=(t,sec)=>{
+    x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';
+    const F=fStep,M=Math.min(W,H),mg=Math.max(28,M*.05),NY=16,c=(H-2*mg)/NY,NX=Math.max(8,Math.floor((W-2*mg)/c)),X0=(W-NX*c)/2,Y0=(H-NY*c)/2,hl=Math.max(.5,1/d);
+    const ux=X0+Math.round(NX/2)*c,uy=Y0+NY/2*c,UR=c*1.5,g=c/3;
+    x.globalAlpha=.55;x.drawImage(grainC(),0,0,W,H);x.globalAlpha=1;
+    const B=[];
+    // you (Younhee 18:49): the same in 2 and 3: an exact orange circle; the grid opens neatly around it, an empty centre
+    const HV=F===1?0:F===2?ez(t/1.8):1;B.push([ux,uy,UR*(1+.25*HV),1,0,-1,HV,-2]);
+    // 2 (Younhee 18:53, frame 1 and 2 looked alike): the first other being rises off to the side; we measure toward it
+    // 2 (Younhee 19:12): the six forms now rise in frame 2; frame 3 measures toward them
+
+    if(F>=2)GO2.forEach((o,k)=>{const tx=X0+o[0]*NX*c,ty=Y0+o[1]*NY*c,v=F>=3?1:ez((t-.3-k*.2)/1.3);if(v>0)B.push([tx,ty,c*(1.5+hash(k,5)*1.5)*(.3+.7*v),1+hash(k,7)*.5,hash(k,9)*3.1,k,v,k])});
+    B.forEach(b=>{if(b[7]===-2)return;b[0]+=Math.sin(sec*.1+b[5]*2)*c*.1;b[1]+=Math.cos(sec*.08+b[5]*1.3)*c*.08;b[2]*=1+.03*Math.sin(sec*.35+b[5])});
+    const mv=(X,Y)=>{let px=X,py=Y,tw=0,kd=-1;for(const b of B){const dx=px-b[0],dy=py-b[1],lim=b[2]*b[3]*3;if(dx>lim||dx<-lim||dy>lim||dy<-lim)continue;const cs=Math.cos(b[4]),sn=Math.sin(b[4]);let lx=cs*dx+sn*dy,ly=-sn*dx+cs*dy;
+        const ex=lx/(b[2]*b[3]),ey=ly/(b[2]/b[3]),ph=Math.atan2(ey,ex),u=b[7]===-2?Math.hypot(ex,ey):Math.hypot(ex,ey)/(1+.09*Math.sin(ph*3+b[5])+.05*Math.sin(ph*2-b[5]*2)+.03*Math.sin(ph*5+sec*.2));
+        let nu;if(u<1){nu=Math.pow(u,1-.7*b[6]);const w=b[7]===-2?0:Math.pow(1-u,.55)*b[6];if(w>tw){tw=w;kd=b[7]}}else{const o=u-1;nu=1+o*(1-.92*b[6]*Math.exp(-o/.32))}
+        const k=nu/(u||1e-3);lx*=k;ly*=k;
+        // each sense changes the cloth in its own way inside its form (Younhee 18:48)
+        if(u<1&&b[7]>=0){const w=(1-u)*b[6],R=b[2];switch(b[7]){
+          case 0:{const r=Math.hypot(lx,ly)||1,rp=R*.15*w*Math.sin(r/R*14-sec*1.6);lx+=lx/r*rp;ly+=ly/r*rp;break} // hearing: rings travel outward
+          case 1:break; // sight: the cloth simply opens and loosens
+          case 2:{const an=w*w*4.8*(1+.15*Math.sin(sec*.3)),ca2=Math.cos(an),sa2=Math.sin(an),l2=lx*ca2-ly*sa2;ly=lx*sa2+ly*ca2;lx=l2;break} // smell & taste: drawn into a slow swirl
+          case 3:{const tri=v=>2*Math.abs(2*(v-Math.floor(v+.5)))-1;lx+=R*.14*w*tri(ly/R*7+sec*.5);ly+=R*.1*w*tri(lx/R*6-sec*.4);break} // heat & electric: sharp zigzags
+          case 4:{ly+=R*.3*w*Math.sin(sec*.6+lx/R*2.2);lx+=R*.08*w*Math.cos(sec*.5+ly/R*1.5);break} // movement: pulled along in one long sway
+          case 5:{lx+=R*.12*w*Math.cos(ly/R*16+sec*.3);ly+=R*.12*w*Math.sin(lx/R*16+sec*.3);break} // memory: small loops, lines folding back on themselves
+        }}
+        px=b[0]+cs*lx-sn*ly;py=b[1]+sn*lx+cs*ly}return[px,py,tw,kd]};
+    // 4: the cloth gives up its threads: around you the weave unravels outward, line by line, and the rest thins
+    const P=[[],[],[],[]],LX=NX*c,LY=NY*c,UNR=F===4?UR*1.2+ez((t-.3)/4.2)*c*16:0,GF=F===4?1-ez((t-1)/4):1;UNRg=UNR;
+    const line=(vert,i)=>{let prev=null;const len=(vert?LY:LX)*(F===1?ez((t-(vert?0:.25)-i*.012)/1.1):1),ph=hash(i,vert?411:412)*50,ur=UNR*(.55+.9*hash(i,vert?421:422));for(let s=0;s<=len;s+=2.5){let q=vert?mv(X0+i*g,Y0+s):mv(X0+s,Y0+i*g);const tw=F===1?0:q[2]*(q[3]===1||q[3]===-1?1:.12); // frame 2: our own measure, so the cloth only bends, neatly (Younhee 18:49)
+        const wob=F===1?0:.4*Math.sin(s*.03+ph)+.25*Math.sin(s*.071+ph*2),loose=tw*(g*5)*(Math.sin(s*.022+ph+sec*.15)+.6*Math.sin(s*.051-ph*.7)+.35*Math.sin(s*.11+ph*1.9));
+        if(vert)q=[q[0]+wob+loose,q[1],tw];else q=[q[0],q[1]+wob+loose*.6,tw];
+        const dU=Math.hypot(q[0]-ux,q[1]-uy);if(prev&&!(UNR&&dU<ur)&&!(dU<UR*1.25*.97*(F===1?ez((t-1.2)/.9):1))){const tm=Math.max(prev[2],q[2]),cls=vert?(tm>.55?1:0):(tm>.6?3:tm>.25?2:0);P[cls].push(prev[0],prev[1],q[0],q[1])}prev=q}};
+    for(let i=0;i<=NX*3;i++)line(true,i);for(let j=0;j<=NY*3;j++)line(false,j);
+    const ST=[[.55,.6],[.6,.6],[.22,.55],[.05,.5]];P.forEach((L,k)=>{x.beginPath();for(let q=0;q<L.length;q+=4){x.moveTo(L[q],L[q+1]);x.lineTo(L[q+2],L[q+3])}x.strokeStyle=ca(IC.line,ST[k][0]*GF);x.lineWidth=ST[k][1];x.stroke()});
+    // edge ticks, as in frame 1
+    x.strokeStyle=ca(IC.line,.45);x.lineWidth=hl;x.beginPath();for(let i=0;i<=NX*2;i++){const z=i%8===0?7:i%2===0?4:2;x.moveTo(X0+i/2*c,Y0+LY+6);x.lineTo(X0+i/2*c,Y0+LY+6+z)}for(let i=0;i<=NY*2;i++){const z=i%8===0?7:i%2===0?4:2;x.moveTo(X0-6,Y0+i/2*c);x.lineTo(X0-6-z,Y0+i/2*c)}x.stroke();
+    if(F>=3){x.save();x.beginPath();x.rect(0,0,W,H);x.arc(ux,uy,UR*1.25,0,6.283);x.clip('evenodd');gridFrame(t,sec,true);x.restore()} // you stay an empty circle here too
+    if(false){const fo=1;B.forEach((b,k)=>{if(b[7]<0)return;const p=F===3?ez((t-.5-k*.3)/1.4):1,a0=Math.atan2(b[1]-uy,b[0]-ux),r0=UR*1.25+6,r1=Math.hypot(b[0]-ux,b[1]-uy)-b[2]*Math.max(b[3],1/b[3])*1.05,L2=Math.max(0,r1-r0)*p,cx0=Math.cos(a0),sy0=Math.sin(a0),nx2=-sy0,ny2=cx0; // 3 (Younhee 19:12): from you, one ruler toward each of them; every one stops short of its outline
+      if(p<=0||fo<=0)return;x.strokeStyle=ca(IC.warm,.9*fo);x.lineWidth=1;x.beginPath();x.moveTo(ux+cx0*r0,uy+sy0*r0);x.lineTo(ux+cx0*(r0+L2),uy+sy0*(r0+L2));
+      for(let m=0;m*c/2<=L2;m++){const rr=r0+m*c/2,z=m%4===0?7:m%2===0?4:2.5;x.moveTo(ux+cx0*rr+nx2*z,uy+sy0*rr+ny2*z);x.lineTo(ux+cx0*rr-nx2*z,uy+sy0*rr-ny2*z)}x.stroke();
+      if(p>.98){const e=r0+L2;x.fillStyle=ca(IC.warm,.95*fo);x.beginPath();x.arc(ux+cx0*e,uy+sy0*e,2.6,0,6.283);x.fill()}})}
+    {const yr=UR*1.25,v1=F===1?ez((t-1.2)/.9):1;if(false){ // Younhee 19:34: no orange ring; the neat empty space is enough
+x.strokeStyle=ca(IC.warm,.95);x.lineWidth=1.6;x.beginPath();x.arc(ux,uy,yr,-Math.PI/2,-Math.PI/2+6.2832*v1);x.stroke()}}
+  };
+  // ---- intro 1-4 redrawn after Younhee's reference (19:38): 01 the grid is real, 02 it bends, 03 the lines start to break, 04 structure surrenders
+  const refFrame=(t,sec)=>{
+    x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';
+    x.fillStyle='#f1efeb';x.fillRect(0,0,W,H);x.globalAlpha=.12;x.drawImage(grainC(),0,0,W,H);x.globalAlpha=1; // Younhee 19:44: white paper, black ink, like the reference
+    const INK=[22,22,24];
+    const F=fStep,A=Math.min(W,H)*.8,X0=(W-A)/2,Y0=(H-A)/2,hl=Math.max(.5,1/d),AC=[232,86,47];
+    // the state of each frame: warp, pinch, break, squares, cluster, splatter, extra lines
+    const TB=[[0,0,0,0,0,0,1],[0,0,0,0,0,0,1],[1,0,0,.15,0,0,1],[1.15,.6,.3,1,0,.35,1],[.7,.3,.6,1,1,1,1]];
+    const e=ez(t/2.2),S=TB[F].map((v,i)=>TB[F-1][i]+(v-TB[F-1][i])*e),[WP,PN,BR,SQ,CL,SP,EX]=S;
+    const CX=.5,CY=.56;
+    const FOLDS=[[.24,.53,.12,.26,.09,1.35],[.43,.61,-.65,.2,.08,1.25],[.62,.46,.18,.3,.1,1.1],[.14,.3,1.25,.24,.1,.9],[.78,.62,.04,.22,.09,.9],[.36,.2,1.7,.22,.08,.8],[.55,.84,-.3,.26,.09,.95],[.82,.25,2.2,.2,.08,.8]]; // creases: centre, angle, half-length, width, strength // where the structure gives way in 04
+    const P=(u,v)=>{let X=u,Y=v;
+      // 02: the whole cloth of lines leans and sweeps up to the right
+      if(WP){for(const f of FOLDS){const dx=u-f[0],dy=v-f[1],cs=Math.cos(f[2]),sn=Math.sin(f[2]),al=dx*cs+dy*sn,dn=-dx*sn+dy*cs,a=WP*f[5]*(1+.08*Math.sin(sec*.5+f[0]*9))*Math.exp(-dn*dn/(f[4]*f[4]))*Math.exp(-al*al/(f[3]*f[3])),sh=-dn*a;X+=-sn*sh;Y+=cs*sh}X+=WP*(.016*Math.sin(v*9+u*3)+.01*Math.sin(v*17-u*5+sec*.2)+.006*Math.sin(v*31+u*11)+.004*Math.sin(u*43-v*23));Y+=WP*(.016*Math.sin(u*8+v*4)+.01*Math.sin(u*15+v*7-sec*.2)+.006*Math.sin(u*29-v*13)+.004*Math.sin(v*41+u*19))} // 02 (Younhee 19:53): a crumpled cloth: lines bunch into creases that run together toward one place
+      // 03: the horizontal lines on the left are drawn together into one knot and fan out again
+      if(PN){const k=PN*.95*Math.exp(-Math.pow((u-.42)/.22,2))*Math.exp(-Math.pow((v-.42)/.22,2));Y+=(.42-Y)*k;X+=(.42-X)*k*.15}
+      // 04: lines are pulled toward the centre where the structure gives way
+      if(CL){const dx=CX-X,dy=CY-Y,dd=Math.hypot(dx,dy),k=CL*.18*Math.exp(-dd*dd/.05);X+=dx*k;Y+=dy*k;const a=Math.atan2(dy,dx);X+=CL*.03*Math.sin(a*5+dd*20);Y+=CL*.03*Math.cos(a*4+dd*18)}
+      return[X0+X*A,Y0+Y*A]};
+    const N=10,N2=30,grow=F===1?t:9;
+    // lines: the ten main ones, and in 02 the halves fade in so the grid gets denser
+    const drawLine=(vert,f,al,lw,id)=>{const st=.01,dl=F===1?ez((grow-(vert?0:.3)-f*.6)/1.2):1;if(dl<=0)return;let prev=null;x.strokeStyle=ca(INK,al);x.lineWidth=lw;x.beginPath();
+      for(let s=0;s<=dl+1e-6;s+=st){const q=vert?P(f,s):P(s,f),cut=BR&&hash(id*101+Math.floor(s*N2),7)<BR*(CL?.05+.6*Math.min(1,Math.hypot(s-(vert?CY:CX),f-(vert?CX:CY))*1.2):.55);
+        if(prev&&!cut)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);prev=q}x.stroke()};
+    const GA=1-.6*CL;for(let i=0;i<=N;i++){drawLine(true,i/N,.75*GA,1,i);drawLine(false,i/N,.75*GA,1,100+i)}
+    if(EX>0)for(let i=0;i<N;i++)for(const o of[1/3,2/3]){drawLine(true,(i+o)/N,.6*EX*GA,.75,200+i*3+o*3);drawLine(false,(i+o)/N,.6*EX*GA,.75,300+i*3+o*3)} // denser: 30 lines (Younhee 19:53)
+    // 02: a dotted measuring line at the right edge and one small square
+    if(WP>.05){x.strokeStyle=ca(INK,.55*Math.min(1,WP*2));x.lineWidth=hl;x.setLineDash([1.5,3]);x.beginPath();x.moveTo(X0+A*1.02,Y0-A*.04);x.lineTo(X0+A*1.02,Y0+A*.3);x.stroke();x.setLineDash([])}
+    // 03 and 04: dots where lines cross, heavier where the lines bunch
+    if(PN+CL>.05){for(let i=0;i<=N2;i++)for(let j=0;j<=N2;j++){const h=hash(i*41+j,11);if(h>.18*PN+.05*CL)continue;const q=P(i/N2,j/N2);x.fillStyle=ca(INK,.9);x.beginPath();x.arc(q[0],q[1],1+h*12,0,6.283);x.fill()}}
+    // 03: a sharp ink blot at the knot, and lines reaching past the edge
+    if(PN>.05){const q=P(.42,.42),z=A*.03*PN;x.fillStyle=ca(INK,.95);x.beginPath();x.moveTo(q[0]-z*.2,q[1]+z*.6);x.lineTo(q[0]+z*1.6,q[1]-z*1.8);x.lineTo(q[0]+z*.6,q[1]+z*.5);x.closePath();x.fill();
+      x.strokeStyle=ca(INK,.85);x.lineWidth=1.4;x.beginPath();x.moveTo(X0-A*.02,Y0+A*.38);x.bezierCurveTo(X0+A*.15,Y0+A*.4,X0+A*.3,Y0+A*.42,q[0],q[1]);x.moveTo(q[0],q[1]);x.bezierCurveTo(X0+A*.6,Y0+A*.38,X0+A*.75,Y0+A*.3,X0+A*1.05,Y0+A*.28);x.stroke();
+      x.lineWidth=2.2*PN;x.beginPath();x.moveTo(X0,Y0+A*.6);x.quadraticCurveTo(X0+A*.2,Y0+A*.52,X0+A*.36,Y0+A*.5);x.stroke()}
+    // squares: solid ink, a few grey, one in the accent colour
+    // squares are grid cells: they bend with the lines around them (Younhee 19:46), one or two cells of the fine grid in size
+    // each cell is filled with a small grid of marks (Younhee 19:56 refs): squares that grow and shrink, squares inside squares, bars that turn from wide to tall
+    const cell=(u0,v0,n,col,al,k)=>{if(al<=0)return;const m=Math.max(3,Math.round(n*N2*1.6)),a0=P(u0,v0),a1=P(u0+n,v0+n),pw=Math.hypot(a1[0]-a0[0],a1[1]-a0[1])/1.414/m,vt=k%3;
+      for(let i=0;i<m;i++)for(let j=0;j<m;j++){const uu=(i+.5)/m,vv=(j+.5)/m,q=P(u0+n*uu,v0+n*vv),f=.5+.5*Math.sin(uu*3.3+vv*2.4+k*1.7+sec*.35);x.fillStyle=ca(col,al);
+        if(vt===0){const z=pw*(.22+.62*f);x.fillRect(q[0]-z/2,q[1]-z/2,z,z);if(f>.55){const z2=z*.38;x.fillStyle='#f1efeb';x.fillRect(q[0]-z2/2,q[1]-z2/2,z2,z2)}}
+        else if(vt===1){const w=pw*(.12+.72*f),h=pw*(.12+.72*(1-f));x.fillRect(q[0]-w/2,q[1]-h/2,w,h)}
+        else{const z=pw*.72,lw=pw*(.08+.22*f);x.strokeStyle=ca(col,al);x.lineWidth=lw;x.strokeRect(q[0]-z/2+lw/2,q[1]-z/2+lw/2,z-lw,z-lw);const z2=pw*.24*f;x.fillRect(q[0]-z2/2,q[1]-z2/2,z2,z2)}}};
+    const SQS=[[22,3,2],[1,7,3],[16,6,3,1],[25,8,2],[27,12,2],[18,19,3,2],[21,21,2],[15,22,3],[24,24,3],[6,27,2],[27,1,2]];
+    if(SQ>.02)SQS.forEach((q,k)=>{const v=F===2?(k===0?Math.min(1,SQ/.15):0):clamp(SQ*1.6-k*.06);if(v<=0)return;cell(q[0]/N2,q[1]/N2,q[2]/N2,q[3]===1?AC:INK,q[3]===2?.4*v:.95*v,k)});
+    // 04: cells near the centre fill in, solid and grey, with the accent square among them
+    if(CL>.02){const CS=[[0,0,1],[-1,1,1],[0,2,1],[1,1,2],[-2,-1,1],[1,-1,1],[-1,-2,2],[0,-2,1],[2,0,2],[0,1,2],[-1,0,2],[1,3,1],[-2,1,2],[2,-2,1],[-1,-1,3]];const gx=15,gy=17;
+      CS.forEach((q,k)=>{const v=clamp(CL*1.8-k*.05);if(v<=0)return;cell((gx+q[0]*2)/N2,(gy+q[1]*2)/N2,(q[2]===3?3:2)/N2,q[2]===3?AC:INK,q[2]===2?.4*v:.95*v,k+20)});
+      // thin ink lines run out from the centre, swelling into knots, splitting at their ends
+      // connection (Younhee 20:24): every textured square is one being; loose threads from the broken grid tie each one to its neighbours and to the centre
+      {const ND=SQS.map(q=>P((q[0]+q[2]/2)/N2,(q[1]+q[2]/2)/N2));ND.push(P(CX,CY));const E=[];ND.forEach((a,i)=>{const o=ND.map((b,j)=>[Math.hypot(a[0]-b[0],a[1]-b[1]),j]).filter(z=>z[1]!==i).sort((p,q)=>p[0]-q[0]);[o[0],o[1]].forEach(z=>{const j=z[1];if(!E.some(e=>(e[0]===i&&e[1]===j)||(e[0]===j&&e[1]===i)))E.push([i,j])});if(i<ND.length-1&&!E.some(e=>(e[0]===i&&e[1]===ND.length-1)||(e[1]===i&&e[0]===ND.length-1)))E.push([i,ND.length-1])});
+        E.forEach((e,n)=>{const A2=ND[e[0]],B2=ND[e[1]],p=ez(CL*1.6-n*.035);if(p<=0)return;const dx=B2[0]-A2[0],dy=B2[1]-A2[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+          for(let m=0;m<5;m++){const off=(hash(n*7+m,61)-.5)*A*.035,bow=(hash(n,63)-.5)*L*.35+off*2,sp=(hash(n*7+m,65)-.5)*A*.012,ep=(hash(n*7+m,67)-.5)*A*.012,sx=A2[0]+nx*sp,sy=A2[1]+ny*sp,ex=B2[0]+nx*ep,ey=B2[1]+ny*ep,mx=(sx+ex)/2+nx*bow,my=(sy+ey)/2+ny*bow;
+            x.strokeStyle=ca(m===0?(e[1]===ND.length-1&&SQS[e[0]]&&SQS[e[0]][3]===1?AC:INK):INK,m===0?.9:.35+.25*hash(n*7+m,69));x.lineWidth=m===0?1.4:hl;x.beginPath();x.moveTo(sx,sy);const N3=24,lim=Math.floor(N3*p);for(let k=1;k<=lim;k++){const f=k/N3,qx=(1-f)*(1-f)*sx+2*(1-f)*f*mx+f*f*ex,qy=(1-f)*(1-f)*sy+2*(1-f)*f*my+f*f*ey;x.lineTo(qx,qy)}x.stroke()}
+          if(p>.98){const f=.5,kx=.25*A2[0]+.5*((A2[0]+B2[0])/2+nx*(hash(n,63)-.5)*L*.35)+.25*B2[0],ky=.25*A2[1]+.5*((A2[1]+B2[1])/2+ny*(hash(n,63)-.5)*L*.35)+.25*B2[1];x.fillStyle=ca(INK,.95);x.beginPath();x.ellipse(kx,ky,3.2,1.6,Math.atan2(dy,dx),0,6.283);x.fill()}})}
+      const c0=P(CX,CY);for(let k=0;k<6;k++){const a=hash(k,21)*6.283,L=A*(.25+hash(k,23)*.3)*ez(CL*1.3-k*.02),bw=(hash(k,25)-.5)*1.2;if(L<=0)continue;const ex=c0[0]+Math.cos(a)*L,ey=c0[1]+Math.sin(a)*L,mx=c0[0]+Math.cos(a+bw)*L*.5,my=c0[1]+Math.sin(a+bw)*L*.5;
+        x.strokeStyle=ca(INK,.85);x.lineWidth=.6+hash(k,27)*1.4;x.beginPath();x.moveTo(c0[0],c0[1]);x.quadraticCurveTo(mx,my,ex,ey);x.stroke();
+        for(let m=0;m<3;m++){const f=.3+m*.25,kx=(1-f)*(1-f)*c0[0]+2*(1-f)*f*mx+f*f*ex,ky=(1-f)*(1-f)*c0[1]+2*(1-f)*f*my+f*f*ey;if(hash(k*7+m,29)<.5){x.fillStyle=ca(INK,.95);x.beginPath();x.ellipse(kx,ky,2.6,1.2,a,0,6.283);x.fill()}}
+        for(let m=0;m<3;m++){const b=a+(hash(k*5+m,31)-.5)*1.4,l=A*.05*hash(k*5+m,33);x.lineWidth=hl;x.beginPath();x.moveTo(ex,ey);x.lineTo(ex+Math.cos(b)*l,ey+Math.sin(b)*l);x.stroke()}}}
+    // splatter: fine droplets thrown out from where the structure gives way
+    if(SP>.02){const c0=CL?P(CX,CY):P(.42,.42);for(let i=0;i<2600;i++){const a=hash(i,41)*6.283,r=A*Math.pow(hash(i,43),2.4)*.5,al=SP*(1-.6*CL)*clamp(1.2-hash(i,45)*.6-r/(A*.6));if(al<=0||hash(i,47)>SP)continue;const z=hash(i,49)>.97?2.2:hash(i,49)>.85?1.2:.6;x.fillStyle=ca(INK,al);x.beginPath();x.arc(c0[0]+Math.cos(a)*r*1.3,c0[1]+Math.sin(a)*r,z,0,6.283);x.fill()}}
+    // edge ticks of the human scale stay throughout
+    x.strokeStyle=ca(INK,.4);x.lineWidth=hl;x.beginPath();for(let i=0;i<=N2;i++){const z=i%10===0?7:i%2===0?4:2;x.moveTo(X0+i/N2*A,Y0+A+10);x.lineTo(X0+i/N2*A,Y0+A+10+z);x.moveTo(X0-10,Y0+i/N2*A);x.lineTo(X0-10-z,Y0+i/N2*A)}x.stroke();
+  };
+  const gridFrame=(t,sec,OVL)=>{ // OVL (Younhee 19:02): frame 4 drawn over the unravelling cloth, keeping only its threads, dots and ends
+    x.setTransform(d,0,0,d,0,0);if(!OVL)x.clearRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';
+    const F=fStep,M=Math.min(W,H),mg=Math.max(28,M*.05),NY=16,c=(H-2*mg)/NY,NX=Math.max(8,Math.floor((W-2*mg)/c)),n=16,L=NX*c,X0=(W-NX*c)/2,Y0=(H-NY*c)/2,cx=OVL?X0+Math.round(NX/2)*c:W/2,cy=OVL?Y0+NY/2*c:H/2,Ry=OVL?c*1.5*1.25:c*1.45,hl=Math.max(.5,1/d);
+    const OT2=GO2.map(o=>[X0+o[0]*NX*c,Y0+o[1]*NY*c]),VO=F===3?ez((t-.2)/1.2):F===4?1:0,VR=Ry*VO; // you: an empty space that the grid and the dots give way to
+    const late=OVL&&F===3?ez((t-4.2)/1.6):1,warp=F===2?ez(t/1.8):F>=3?1:0,brk=F===3?ez((t-.3)/2):F===4?1:0,apart=F===4?ez((t-.2)/2.4):0,app=F===1?ez(t/1.6):1;
+    if(!OVL){x.globalAlpha=.55;x.drawImage(grainC(),0,0,W,H);x.globalAlpha=1}
+    const P=(gx,gy)=>{let px=X0+gx*c,py=Y0+gy*c;if(warp){const u=gx/NX,v=gy/NY,fx=Math.sin(v*Math.PI)*Math.sin(u*Math.PI*.9+.3);px+=warp*c*1.3*fx*Math.sin(v*2.4+.6);py+=warp*c*.9*Math.sin(u*Math.PI*1.2)*Math.sin(v*Math.PI)*(.6+.4*Math.sin(sec*.25))}
+      if(brk){OT2.forEach(o=>{const dx=o[0]-px,dy=o[1]-py,dd=Math.hypot(dx,dy),f=brk*Math.exp(-dd*dd/(c*c*5.5));px+=dx*f*.32;py+=dy*f*.32})}
+      if(apart){const dx=px-cx,dy=py-cy,dd=Math.hypot(dx,dy)||1,h=hash(Math.floor(gx+1e-6)*131+Math.floor(gy+1e-6)*17+7,5);px+=dx/dd*apart*c*1.2*h*(dd/L);py+=dy/dd*apart*c*1.2*h*(dd/L)+apart*c*.4*h}
+      return[px,py]};
+    const nearO=(px,py)=>{let m=9;OT2.forEach(o=>{m=Math.min(m,Math.hypot(o[0]-px,o[1]-py)/c)});return m};
+    const keepAt=(dir,i,g,gx,gy,salt)=>{const cell=Math.floor(g),bx=X0+gx*c,by=Y0+gy*c,dn=nearO(bx,by),dy2=Math.hypot(bx-cx,by-cy);if(VO&&dy2<VR*1.02)return false;
+      if(brk){const h=hash(dir*9973+i*131+cell+salt,11);if(h<brk*(dn<2.3?.96:dn<3.4?.45:.05))return false}
+      if(apart){const h=hash(dir*7919+i*113+cell+salt,13),edge=Math.max(Math.abs(gx-NX/2)/(NX/2),Math.abs(gy-NY/2)/(NY/2));if(h<apart*edge*.9)return false}return true};
+    // a line drawn the way ink sits on paper: its weight breathes a little along its length, and a broken end leaves a small bead
+    const inkLine=(dir,i,lw,al,salt,delay)=>{const p=F===1?ez((t-delay)/1.1):1;if(p<=0)return;const sub=8,LN=dir?NX:NY,m=Math.ceil(LN*sub*p);let prev=null,prevK=false;
+      for(let s2=0;s2<=m;s2++){const g=Math.min(s2/sub,LN*p),gx=dir?g:i,gy=dir?i:g,k=keepAt(dir,Math.round(i*4),g,gx,gy,salt),q=P(gx,gy);
+        if(k&&prevK&&prev){const pr=.72+.28*nz(g*1.3+i*.7,dir*3+salt);x.strokeStyle=ca(IC.line,al*pr);x.lineWidth=lw*(.8+.4*pr);x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(q[0],q[1]);x.stroke()}
+        else if(prevK!==k&&s2>0&&brk){const e=k?q:prev;if(e){x.fillStyle=ca(IC.line,al*1.4);x.beginPath();x.arc(e[0],e[1],lw*1.1,0,6.283);x.fill()}}
+        prev=q;prevK=k}};
+    // hair-fine sub-grid, then the grid itself in two weights
+    if(!OVL)for(let dir=0;dir<2;dir++)for(let i=0;i<(dir?NY:NX);i++)for(const f of[.5])inkLine(dir,i+f,hl,.12*app,3,dir*.3+i*.05+.5);
+    if(!OVL)for(let dir=0;dir<2;dir++)for(let i=0;i<=(dir?NY:NX);i++){const maj=i%4===0;inkLine(dir,i,maj?1:.65,(maj?.62:.42)*(1-apart*.55),0,dir*.25+i*.05)}
+    // a dot at every half-cell: in order at first; near each unseen other the dots leave their places and gather into an irregular body, leaving gaps in the grid
+    {const dp=F===1||OVL?0:late;if(dp)for(let i=0;i<=NX*2;i++)for(let j=0;j<=NY*2;j++){const gx=i/2,gy=j/2,bx=X0+gx*c,by=Y0+gy*c;let q=P(gx,gy),al=.5;
+      if(brk){let k=0,dn=9;OT2.forEach((o,kk)=>{const v=Math.hypot(o[0]-bx,o[1]-by)/c;if(v<dn){dn=v;k=kk}});if(dn<3.6){const o=OT2[k],id=i*97+j,a=hash(id,111)*6.283,sh=1+.35*Math.sin(a*2+k)+.2*Math.sin(a*3-k*1.7),rr=c*1.8*sh*Math.pow(hash(id,113),.75),tx=o[0]+Math.cos(a)*rr,ty=o[1]+Math.sin(a)*rr,f=brk*ez(1.45-dn/3.6)*(.85+.15*Math.sin(sec*.4+id));q=[q[0]+(tx-q[0])*f,q[1]+(ty-q[1])*f];al=.5+.35*f}}
+      if(VO){const vx=q[0]-cx,vy=q[1]-cy,vd=Math.hypot(vx,vy)||1;if(vd<Ry*1.2){const h=hash(i*31+j,161),nr=Ry*(1.04+h*h*.45),nd=vd+(Math.max(vd,nr)-vd)*VO;q=[cx+vx/vd*nd,cy+vy/vd*nd];al=Math.max(al,.6+.3*(1-h))}}
+      const hz=hash(i*53+j,163),warm=hz>.955&&brk>0;x.fillStyle=ca(warm?IC.warm:IC.line,(warm?.9:al)*dp);x.beginPath();x.arc(q[0],q[1],(1.05+(al-.5)*1.2)*(hz>.96?2.1:hz>.8?1.45:1),0,6.283);x.fill()}}
+    // the edge of the empty space: dots crowd around it, many sizes, a few warm, so the space reads by what surrounds it
+    if(VO&&!OVL){for(let i=0;i<260;i++){const h=hash(i,171),a=hash(i,173)*6.283,rr=Ry*(1.03+h*h*.9)*(.6+.4*VO),z=hash(i,175),warm=z>.9;x.fillStyle=ca(warm?IC.warm:IC.line,(warm?.9:.45+.45*(1-h))*VO);x.beginPath();x.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,z>.95?2.4:z>.75?1.6:.9,0,6.283);x.fill()}}
+    // measuring ticks just outside the edge: the exact count of the human standard
+    if(!OVL){const tp=F===1?ez((t-1)/.8):1;x.strokeStyle=ca(IC.line,.45*tp*(1-apart));x.lineWidth=hl;x.beginPath();for(let i=0;i<=NX*2;i++){const z=i%8===0?7:i%2===0?4:2,a=P(i/2,NY);x.moveTo(a[0],a[1]+6);x.lineTo(a[0],a[1]+6+z)}for(let i=0;i<=NY*2;i++){const z=i%8===0?7:i%2===0?4:2,b=P(0,i/2);x.moveTo(b[0]-6,b[1]);x.lineTo(b[0]-6-z,b[1])}x.stroke()}
+    // small registration crosses at a few crossings
+    if(F!==1&&!OVL){const XS=[[4,4],[12,4],[4,12],[12,12],[8,8],[0,16],[16,0]];x.strokeStyle=ca(IC.line,.7*app);x.lineWidth=hl;x.beginPath();XS.forEach(([a,b])=>{const q=P(a,b),z=3.5;x.moveTo(q[0]-z,q[1]);x.lineTo(q[0]+z,q[1]);x.moveTo(q[0],q[1]-z);x.lineTo(q[0],q[1]+z)});x.stroke()}
+    // threads pulled toward each unseen other, as the grid gives way
+    if(brk){OT2.forEach((o,k)=>{for(let j=0;j<6;j++){const a=hash(k*31+j,41)*6.283,r0=c*(1.6+hash(k*31+j,43)*1.6),sx=o[0]+Math.cos(a)*r0,sy=o[1]+Math.sin(a)*r0,f=clamp(brk*1.4-j*.05)*(OVL?0:1);if(f<=0)continue;const ex=sx+(o[0]-sx)*f*.92,ey=sy+(o[1]-sy)*f*.92,mx=(sx+ex)/2+(hash(j,45)-.5)*c*.5,my=(sy+ey)/2+(hash(j,47)-.5)*c*.5;
+        x.strokeStyle=ca(IC.line,.28+.25*hash(j,49));x.lineWidth=hl;x.beginPath();x.moveTo(sx,sy);x.quadraticCurveTo(mx,my,ex,ey);x.stroke()}})}
+    // ink knots: a soft bleed, a sharp core, a few droplets around it
+    const knot=(px,py,z,al,rot)=>{if(!OVL){const gd=x.createRadialGradient(px,py,0,px,py,z*4);gd.addColorStop(0,ca(IC.line,.22*al));gd.addColorStop(1,ca(IC.line,0));x.fillStyle=gd;x.beginPath();x.arc(px,py,z*4,0,6.283);x.fill()}
+      x.fillStyle=ca(IC.line,.92*al);x.beginPath();x.ellipse(px,py,z*1.5,z*.75,rot,0,6.283);x.fill();for(let m=0;m<4;m++){const h=hash(Math.round(px*7+py*3)+m,51),a=h*6.283,rr=z*(2+h*3.5);x.beginPath();x.arc(px+Math.cos(a)*rr,py+Math.sin(a)*rr,.4+h*z*.35,0,6.283);x.fill()}};
+    if(brk){for(let gx=0;gx<=NX;gx++)for(let gy=0;gy<=NY;gy++){const bx=X0+gx*c,by=Y0+gy*c,dn=nearO(bx,by);if(dn>2.4)continue;const h=hash(gx*41+gy,17);if(h>brk*.55*late)continue;const q=P(gx,gy);knot(q[0],q[1],(1+h*2.4)*(1-dn/2.6)*Math.min(1,c/30)+.5,late,h*3)}
+      // grain: droplets of many sizes, most of them tiny
+      for(let i=0;i<1600;i++){const k=i%OT2.length,o=OT2[k],a=hash(i,21)*6.283,rr=Math.pow(hash(i,23),1.6)*c*3.4,al=brk*late*(1-rr/(c*3.4));if(al<=0)continue;if(VO&&Math.hypot(o[0]+Math.cos(a)*rr-cx,o[1]+Math.sin(a)*rr-cy)<VR)continue;const z=hash(i,25)>.97?1.6:hash(i,25)>.85?.9:.45;x.fillStyle=ca(IC.line,al*.8);x.beginPath();x.arc(o[0]+Math.cos(a)*rr,o[1]+Math.sin(a)*rr,z,0,6.283);x.fill()}}
+    // cells filled solid (the measured bits), a few printed as a fine dot screen, each with a hairline outline slightly out of register
+    const quad=(gx,gy)=>[P(gx,gy),P(gx+1,gy),P(gx+1,gy+1),P(gx,gy+1)];
+    const fillCell=(gx,gy,col,al,screen)=>{const Q=quad(gx,gy);x.save();x.beginPath();Q.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();
+      if(screen){x.clip();x.fillStyle=ca(col,al);const st=Math.max(2.4,c/9);for(let yy=Math.min(...Q.map(q=>q[1]));yy<Math.max(...Q.map(q=>q[1]));yy+=st)for(let xx=Math.min(...Q.map(q=>q[0]));xx<Math.max(...Q.map(q=>q[0]));xx+=st){x.beginPath();x.arc(xx,yy,st*.28,0,6.283);x.fill()}}else{x.fillStyle=ca(col,al);x.fill()}x.restore();
+      x.strokeStyle=ca(col,al*.6);x.lineWidth=hl;x.beginPath();Q.forEach((q,i)=>i?x.lineTo(q[0]+2,q[1]-1.5):x.moveTo(q[0]+2,q[1]-1.5));x.closePath();x.stroke()};
+    if(F===1){const v=ez((t-1.2)/.9),gx=X0+Math.round(NX/2)*c,gy=Y0+NY/2*c,r=c*1.5;x.strokeStyle=ca(IC.line,.95);x.lineWidth=1.5;x.beginPath();x.arc(gx,gy,r,-Math.PI/2,-Math.PI/2+6.2832*v);x.stroke()}
+    if(F===2){fillCell(5,10,IC.warm,.95);if(F===2){fillCell(13,2,IC.line,.9*ez((t-1.2)/.6));fillCell(14,3,IC.line,.7*ez((t-1.5)/.6),1)}}
+    if(false){const C=[[11,4,.9],[12,5,.7,1],[4,4,.9],[3,5,.6,1],[12,10,.9],[13,11,.7,1],[5,12,.9],[9,12,.85],[2,8,.9],[10,13,.6,1],[3,9,.7,1],[8,3,.5,1]];C.forEach((q,k)=>{const v=clamp(brk*1.6-k*.08);if(v>0)fillCell(q[0],q[1],IC.line,q[2]*v,q[3])})}
+    // you: one exact circle, flat warm, with a hairline ring a little out of register and a fine grain of its own
+    if(false){const v=1,r=Ry;x.fillStyle=ca(IC.warm,.95*v);x.beginPath();x.arc(cx,cy,r,0,6.283);x.fill();
+      x.save();x.beginPath();x.arc(cx,cy,r,0,6.283);x.clip();x.fillStyle='rgba(20,22,29,.18)';for(let i=0;i<500;i++){const a=hash(i,61)*6.283,rr=Math.sqrt(hash(i,63))*r;x.fillRect(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,.8,.8)}x.restore();
+      x.strokeStyle=ca(IC.warm,.8*v);x.lineWidth=hl;x.beginPath();x.arc(cx+2.5,cy-2,r+3,0,6.283);x.stroke()}
+    // 4: connection drawn like a bundled network: many fine strands leave your rim, gather into trunks, travel together,
+    // then split into branches and end at small points around each other being; the others are also bundled to their neighbours
+    const NODES=OT2.map((o,k)=>{const hubs=[];for(let h=0;h<6;h++){const ha=hash(k*13+h,81)*6.283,hr=c*(.8+hash(k*13+h,83)*1.1),hub=[o[0]+Math.cos(ha)*hr,o[1]+Math.sin(ha)*hr],leaves=[];
+        for(let l=0;l<14;l++){const la=ha+(hash(k*97+h*11+l,85)-.5)*2.3,lr=c*(.5+hash(k*97+h*11+l,87)*1.9);leaves.push([hub[0]+Math.cos(la)*lr,hub[1]+Math.sin(la)*lr])}hubs.push({hub,leaves})}return hubs});
+    // 3 (Younhee 19:12): before any thread, the points around each other being appear one by one: the same points frame 4's threads will end at
+    // 3 (Younhee 19:25): each other being has its points engraved in its own way, before any thread reaches them
+    if(F===3&&OVL){NODES.forEach((Hs,kk)=>{const o=OT2[kk],pts=[];Hs.forEach((H,h)=>{pts.push([H.hub[0],H.hub[1],1.6,.8,kk*100+h]);H.leaves.forEach((lf,l)=>{const id=kk*100+h*10+l;pts.push([lf[0],lf[1],1.3,Math.min(1,(.07+.13*hash(id,97))*3),id*7+1]);const tw=2+Math.floor(hash(id,121)*2);for(let w=0;w<tw;w++){const ta=Math.atan2(lf[1]-H.hub[1],lf[0]-H.hub[0])+(hash(id*3+w,123)-.5)*1.6,tl=c*(.25+hash(id*3+w,125)*.5);pts.push([lf[0]+Math.cos(ta)*tl,lf[1]+Math.sin(ta)*tl,1.3,.66,id*7+2+w])}})});
+      let mnx=1e9,mxx=-1e9;pts.forEach(p=>{mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0])});const T0=.6+kk*.2,DU=3.4;
+      pts.forEach((p,n)=>{const hs=hash(p[4],131),dd=Math.hypot(p[0]-o[0],p[1]-o[1]);let X=p[0],Y=p[1],r=p[2],al=p[3];
+        const t0=T0+DU*(kk===0?Math.min(1,dd/(c*4.5)):kk===4?(p[0]-mnx)/(mxx-mnx||1):kk===5?n/pts.length:hs),e=clamp((t-t0)/.9),ee=ez(e);if(e<=0)return;
+        switch(kk){
+          case 0:if(e<1){x.strokeStyle=ca(IC.line,.45*(1-e));x.lineWidth=hl;x.beginPath();x.arc(X,Y,2+ee*c*.4,0,6.283);x.stroke()}al*=Math.min(1,e*3);break; // hearing: from the centre outward, each point sends out a ring
+          case 1:r*=1+2.4*(1-ee);al=Math.min(1,al*(1+1.6*(1-ee)))*Math.min(1,e*4);break; // sight: a flash, then it settles
+          case 2:{const an=(1-ee)*2.6,rr=1+(1-ee)*.8,dx=X-o[0],dy=Y-o[1];X=o[0]+(dx*Math.cos(an)-dy*Math.sin(an))*rr;Y=o[1]+(dx*Math.sin(an)+dy*Math.cos(an))*rr;al*=ee;break} // smell & taste: drawn in on a spiral
+          case 3:if(e<1){X+=Math.sign(Math.sin(sec*37+n))*(1-e)*c*.28;Y+=Math.sign(Math.sin(sec*29+n*1.7))*(1-e)*c*.14;al*=Math.sin(sec*50+n)>-.3?1:.15}break; // heat & electric: jumps and flickers into place
+          case 4:if(e<1){const sx=X-(1-ee)*c*2.4;x.strokeStyle=ca(IC.line,.4*(1-e));x.lineWidth=hl;x.beginPath();x.moveTo(sx-c*.7*(1-ee),Y);x.lineTo(sx,Y);x.stroke();X=sx}al*=Math.min(1,e*3);break; // movement: slides in from one side, trailing a streak
+          case 5:al*=ee*(1-.6*Math.exp(-(t-t0)*.45)*(.5+.5*Math.cos((t-t0)*4.2)));break; // memory: one after another, each fades and returns before it stays
+        }
+        x.fillStyle=ca(IC.line,al);x.beginPath();x.arc(X,Y,r,0,6.283);x.fill()})})}
+    if(apart){const CR=(pts,s2)=>{const m=pts.length-1,f=s2*m,i=Math.min(m-1,Math.floor(f)),u=f-i,p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(m,i+2)],u2=u*u,u3=u2*u;
+        return[.5*(2*p1[0]+(-p0[0]+p2[0])*u+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*u2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*u3),.5*(2*p1[1]+(-p0[1]+p2[1])*u+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*u2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*u3)]};
+      const strand=(pts,p,al,lw,dot)=>{const N=32,m=Math.floor(N*p);if(m<1)return;x.strokeStyle=ca(IC.line,al);x.lineWidth=lw;x.beginPath();let q=pts[0];x.moveTo(q[0],q[1]);for(let i=1;i<=m;i++){q=CR(pts,i/N);x.lineTo(q[0],q[1])}x.stroke();if(dot&&p>.97){x.fillStyle=ca(IC.line,Math.min(1,al*3));x.beginPath();x.arc(q[0],q[1],1.3,0,6.283);x.fill()}};
+      const sw=Math.sin(sec*.3)*c*.08;
+      // the points around each other being: sub-hubs, and leaves around each sub-hub
+
+      OT2.forEach((o,k)=>{const a0=Math.atan2(o[1]-cy,o[0]-cx),dd=Math.hypot(o[0]-cx,o[1]-cy),p=OVL?ez(clamp((UNRg*.9-Ry)/(dd*1.05-Ry))):ez((t-.6-k*.25)/2.2);if(p<=0)return;const nx=-Math.sin(a0),ny=Math.cos(a0),bow=(hash(k,71)-.5)*dd*.35+sw;
+        const rx=cx+Math.cos(a0)*Ry*1.15,ry=cy+Math.sin(a0)*Ry*1.15,T=s2=>[rx+(o[0]-rx)*s2+nx*bow*Math.sin(s2*Math.PI),ry+(o[1]-ry)*s2+ny*bow*Math.sin(s2*Math.PI)];
+        NODES[k].forEach((H,h)=>H.leaves.forEach((lf,l)=>{const id=k*100+h*10+l,sa=a0+(hash(id,91)-.5)*.9,st=[cx+Math.cos(sa)*Ry*1.04,cy+Math.sin(sa)*Ry*1.04],j1=(hash(id,93)-.5)*c*.25,j2=(hash(id,95)-.5)*c*.25,t1=T(.28),t2=T(.6),t3=T(.82);
+          const pts=[st,[t1[0]+nx*j1,t1[1]+ny*j1],[t2[0]+nx*j2*.6,t2[1]+ny*j2*.6],[t3[0]+nx*j1*.8,t3[1]+ny*j1*.8],H.hub,lf];strand(pts,p,.07+.13*hash(id,97),.55,1);
+          // twigs: each leaf splits again into two or three short ends
+          if(p>.9){const tw=2+Math.floor(hash(id,121)*2);for(let w=0;w<tw;w++){const ta=Math.atan2(lf[1]-H.hub[1],lf[0]-H.hub[0])+(hash(id*3+w,123)-.5)*1.6,tl=c*(.25+hash(id*3+w,125)*.5),e=[lf[0]+Math.cos(ta)*tl,lf[1]+Math.sin(ta)*tl];strand([lf,[(lf[0]+e[0])/2+(hash(id+w,127)-.5)*4,(lf[1]+e[1])/2+(hash(id+w,129)-.5)*4],e],(p-.9)*10,.22,.45,1)}}}));
+        // a few heavier strands carry the trunk
+        for(let m=0;m<6;m++){const id=k*7+m,H=NODES[k][m],pts=[[cx+Math.cos(a0)*Ry,cy+Math.sin(a0)*Ry],T(.3),T(.6),T(.85),H.hub];strand(pts,p,.3+.3*hash(id,131),.7+hash(id,133)*1.3,0)}
+        // sub-hubs branch out like twigs
+        NODES[k].forEach(H=>{x.fillStyle=ca(IC.line,.8*p);x.beginPath();x.arc(H.hub[0],H.hub[1],1.6,0,6.283);x.fill()})});
+      // neighbours bundled to each other, more faintly
+      OT2.forEach((o,k)=>OT2.forEach((q,b)=>{if(b<=k)return;const p=ez((t-(OVL?4.6:2.2)-(k+b)*.12)/2);if(p<=0)return;
+        for(let l=0;l<14;l++){const id=k*50+l,A=NODES[k][l%4].leaves[l%9],B=NODES[b][(l+1)%4].leaves[(l*2)%9],mx=(o[0]+q[0])/2+(hash(id,99)-.5)*c*.3,my=(o[1]+q[1])/2+(hash(id,101)-.5)*c*.3;
+          const lp=Math.hypot(q[0]-o[0],q[1]-o[1])>L*.5,mid=lp?[cx+(mx-cx)*.35+(hash(id,141)-.5)*c,cy+(my-cy)*.35+(hash(id,143)-.5)*c]:[mx,my];
+          strand([A,[o[0]+(q[0]-o[0])*.25,o[1]+(q[1]-o[1])*.25],mid,[o[0]+(q[0]-o[0])*.75,o[1]+(q[1]-o[1])*.75],B],p,.06+.1*hash(id,103),.5,0)}
+        // a few long, almost straight lines cut across, as in a web
+        for(let l=0;l<4;l++){const id=k*71+b*13+l,A=NODES[k][(l*2)%6].leaves[(l*5)%14],B=NODES[b][(l*3)%6].leaves[(l*7)%14];strand([A,[A[0]+(B[0]-A[0])*.5+(hash(id,151)-.5)*c*.4,A[1]+(B[1]-A[1])*.5+(hash(id,153)-.5)*c*.4],B],p,.1+.12*hash(id,155),.5,0)}}))}
+  };
+  (function f(now){const inI=!$('boot').classList.contains('done')&&fStep>0&&!began;document.documentElement.classList.toggle('inI',inI);document.documentElement.classList.toggle('tY',!$('boot').classList.contains('done')&&fStep===0&&!began);if($('boot').classList.contains('done')){requestAnimationFrame(f);return}if(fStep>0&&!began){const t=RM?99:(now-fT0)/1000,u=S/480;refFrame(t,RM?0:now/1000);requestAnimationFrame(f);return;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,S,S);x.lineCap='round';
     const sec=RM?0:now/1000;
     if(fStep===1||fStep===2){ // 1: one being in the centre, layers you can see through less and less. 2: white lines open out from it and make a room for each thing we measure
       const cx=S*.5,cy=S*.5,two=fStep===2,R=S*.4,WH='#e2e8ff',sh=two?ez(t/1.5):0,sc=1-.83*sh,d0=two?ez((t-.1)/1.7):0,r0=S*.4*.17+6*u;
@@ -926,4 +1271,38 @@ const OG=OSH.map(s=>s>=.5?0:1),OI=OC.map((c,k)=>OC.filter((d,j)=>j<k&&OG[j]===OG
 
 addEventListener('resize',()=>{place();frame()});place();rv(0);requestAnimationFrame(draw);
 })();
+
+/* landing field (Younhee 18:40, study J "a grid laid over what is underneath"): one dense ink grid laid like a cloth over rounded forms,
+   seen from above. On each form the cloth stretches: cross lines let go, long lines loosen and wander; rims crowd into dark ridges;
+   between forms the grid stays tight. Only inside the two areas she drew (ZN). No interaction. */
+(function(){const cv=document.getElementById('lcv'),x=cv.getContext('2d');let lt=0,MK=null;
+  const hs=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
+  const ZN=[[[0,1],[0,.417],[0,.417],[.21,.445],[.31,.41],[.39,.33],[.445,.22],[.49,.165],[.555,.15],[.61,.167],[.645,.235],[.653,.3],[.64,.41],[.618,.52],[.583,.62],[.563,.71],[.556,.8],[.576,.878],[.625,.895],[.667,.912],[.667,.945],[.68,1],[.68,1]],
+    [[1,.142],[1,.142],[.9,.145],[.8,.215],[.757,.267],[.753,.367],[.785,.455],[.868,.533],[.94,.6],[1,.628],[1,.628]]];
+  // forms in viewport units (x 0..1.6 of height, y 0..1 of height); a few large ones, many small
+  const F=[];{let tries=0;while(F.length<26&&tries<9000){tries++;const u=-.05+hs(tries,401)*1.75,v=.05+hs(tries,402)*1.0,R=.045+Math.pow(hs(tries,403),1.3)*.15,asp=1+hs(tries,404)*.6,th=hs(tries,405)*3.14;
+    if(F.every(q=>Math.hypot(q[0]-u,q[1]-v)>(q[2]*q[3]+R*asp)*.82))F.push([u,v,R,asp,th,F.length])}}
+  (function f(now){requestAnimationFrame(f);if(!document.documentElement.classList.contains('tY'))return;if(now-lt<50)return;lt=now;
+    const W=innerWidth,H=innerHeight,d=devicePixelRatio||1;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+    x.setTransform(d,0,0,d,0,0);const t=matchMedia('(prefers-reduced-motion: reduce)').matches?0:now*.001,sc=W/1.6,g=Math.max(5,W/170);
+    x.fillStyle='#f3b63f';x.fillRect(0,0,W,H);
+    // a soft mask of her two areas (blurred), read once per size; each line stops at its own level of that mask, so the edge frays (Younhee 18:42)
+    if(!MK||MK.w!==W||MK.h!==H){const q4=4,mc=document.createElement('canvas');mc.width=Math.ceil(W/q4);mc.height=Math.ceil(H/q4);const mx2=mc.getContext('2d');mx2.filter='blur('+Math.round(H*.035/q4)+'px)';mx2.fillStyle='#fff';mx2.beginPath();
+      ZN.forEach(z=>{const q=z.map(([u,v])=>[u*W/q4,v*H/q4]);mx2.moveTo(q[0][0],q[0][1]);for(let n=1;n<q.length-1;n++){const mx=(q[n][0]+q[n+1][0])/2,my=(q[n][1]+q[n+1][1])/2;mx2.quadraticCurveTo(q[n][0],q[n][1],n===q.length-2?q[n+1][0]:mx,n===q.length-2?q[n+1][1]:my)}mx2.closePath()});mx2.fill();
+      const dd=mx2.getImageData(0,0,mc.width,mc.height).data,A=new Float32Array(mc.width*mc.height);for(let k=0;k<A.length;k++)A[k]=dd[k*4+3]/255;MK={w:W,h:H,mw:mc.width,mh:mc.height,A,q:q4}}
+    const mk=(X,Y)=>{const i2=Math.floor(X/MK.q),j2=Math.floor(Y/MK.q);return i2<0||j2<0||i2>=MK.mw||j2>=MK.mh?0:MK.A[j2*MK.mw+i2]};
+    const B=F.map(([u,v,R,asp,th,k])=>[u*sc+Math.sin(t*.08+k*1.7)*sc*.005,v*H+Math.cos(t*.07+k)*sc*.005,R*sc*(1+.03*Math.sin(t*.3+k)),asp,th+Math.sin(t*.05+k)*.05,k]);
+    const mv=(X,Y)=>{let px=X,py=Y,tw=0;for(const b of B){const dx=px-b[0],dy=py-b[1],lim=b[2]*b[3]*3;if(dx>lim||dx<-lim||dy>lim||dy<-lim)continue;const c=Math.cos(b[4]),s=Math.sin(b[4]);let lx=c*dx+s*dy,ly=-s*dx+c*dy;
+        const ex=lx/(b[2]*b[3]),ey=ly/(b[2]/b[3]),ph=Math.atan2(ey,ex),u=Math.hypot(ex,ey)/(1+.09*Math.sin(ph*3+b[5])+.05*Math.sin(ph*2-b[5]*2)+.03*Math.sin(ph*5+t*.2));
+        let nu;if(u<1){nu=Math.pow(u,.3);tw=Math.max(tw,Math.pow(1-u,.55))}else{const o=u-1;nu=1+o*(1-.92*Math.exp(-o/.32))}
+        const k=nu/(u||1e-3);lx*=k;ly*=k;px=b[0]+c*lx-s*ly;py=b[1]+s*lx+c*ly}
+      const fl=H*.012;px+=fl*Math.sin(py*.012+t*.1)+fl*.6*Math.sin(py*.031+px*.004);py+=fl*Math.sin(px*.01-t*.08)+fl*.6*Math.cos(px*.027);return[px,py,tw]};
+    const P=[[],[],[],[]];
+    const line=(vert,i)=>{let prev=null;const len=vert?H:W,ph=hs(i,vert?411:412)*50,th=.12+.76*hs(i,vert?431:432);for(let s=-12;s<=len+12;s+=3){let q=vert?mv(i*g,s):mv(s,i*g);const tw=q[2];
+        const wob=.5*Math.sin(s*.03+ph)+.3*Math.sin(s*.071+ph*2),loose=tw*(g*3.2)*(Math.sin(s*.022+ph+t*.15)+.6*Math.sin(s*.051-ph*.7)+.35*Math.sin(s*.11+ph*1.9));
+        if(vert)q=[q[0]+wob+loose,q[1],tw];else q=[q[0],q[1]+wob+loose*.6,tw];
+        if(prev&&mk((prev[0]+q[0])/2,(prev[1]+q[1])/2)>th+.04*Math.sin(s*.05+ph)){const tm=Math.max(prev[2],q[2]),cls=vert?(tm>.55?1:0):(tm>.6?3:tm>.25?2:0);P[cls].push(prev[0],prev[1],q[0],q[1])}prev=q}};
+    const n=Math.ceil(W/g)+6,m=Math.ceil(H/g)+6;for(let i=-6;i<=n;i++)line(true,i);for(let j=-6;j<=m;j++)line(false,j);
+    const ST=[[.8,.8],[.72,.75],[.34,.7],[.08,.6]];P.forEach((L,k)=>{x.beginPath();for(let q=0;q<L.length;q+=4){x.moveTo(L[q],L[q+1]);x.lineTo(L[q+2],L[q+3])}x.strokeStyle=`rgba(61,66,190,${ST[k][0]})`;x.lineWidth=ST[k][1];x.stroke()});
+  })(performance.now())})();
 </script></body></html>
