@@ -647,6 +647,9 @@ html,body{background:#fff!important}body>.org{display:none}.src{color:#3d42be!im
 body.inmap #nav.mod{right:auto!important;left:max(2.2vw,16px)!important;transform-origin:0 0!important}
 body.inmap .src{right:auto!important;left:max(2.2vw,16px)!important;top:max(24vh,206px)!important}
 #win.win{right:auto!important;left:max(2.2vw,16px)!important}
+.side .bkm{all:unset;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:500 14px var(--f)!important;color:#3d42be;margin:0 0 18px;padding:4px 0}
+.side .bkm .ar{position:relative;width:22px;height:14px;flex:none}.side .bkm .ar::before{content:'';position:absolute;left:4px;top:4px;width:18px;height:6px;border-radius:2px;background:#3d42be;transition:width .44s cubic-bezier(.3,.7,.2,1),left .44s cubic-bezier(.3,.7,.2,1)}.side .bkm .ar::after{content:'';position:absolute;left:0;top:0;width:14px;height:14px;border-radius:4.2px;background:#3d42be;transition:transform .44s cubic-bezier(.3,.7,.2,1)}
+.side .bkm:hover .ar::after{transform:translateX(-4px)}.side .bkm:hover .ar::before{left:0;width:22px}.side .bkm:focus-visible{outline:1.5px solid #3d42be;outline-offset:4px;border-radius:4px}
 /* Whole view (Younhee 2026-12-11): a viewfinder built from joined tiles, after her tile-pattern reference; the corners step out on hover to open the whole space */
 .side .fb#home,.side .fb.sm#home{border:0!important;justify-content:center!important;align-items:center!important;background:none!important;box-shadow:none!important;width:176px!important;height:64px!important;padding:0!important;color:#3d42be!important}
 .side .fb#home .goo,.side .fb#home::after,.side .fb#home::before{display:none!important}
@@ -686,7 +689,7 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
 @media (prefers-reduced-motion:reduce){.bsd rect.tl{animation:none;scale:1}.bsd g.nt{animation:none;opacity:1}}
 </style>
 <div class="side">
-  <div><h1 class="sh">By Our Own Measure</h1><p class="sub mapO">You are the centre. Every strand is something we measured in another: an animal, a plant, a fungus, a bacterium, a machine.</p><p class="sub mkO noYou">Choose one being: an animal, a plant, a machine. What it senses becomes its texture. Few senses make a simple one, many a complex one.</p><p class="sub youO">Every sense the being you chose has adds one fixed rule to the image, and its name is the seed. You are the material: the camera's colours tint it, your shape shows through, and where you move it pushes and ripples. Nothing is recorded or saved, and nothing is played back.</p>
+  <button class="youO bkm" id="back" type="button"><span class="ar" aria-hidden="true"></span>Back to the map</button><div><h1 class="sh">By Our Own Measure</h1><p class="sub mapO">You are the centre. Every strand is something we measured in another: an animal, a plant, a fungus, a bacterium, a machine.</p><p class="sub mkO noYou">Choose one being: an animal, a plant, a machine. What it senses becomes its texture. Few senses make a simple one, many a complex one.</p><p class="sub youO">Every sense the being you chose has adds one fixed rule to the image, and its name is the seed. You are the material: the camera's colours tint it, your shape shows through, and where you move it pushes and ripples. Nothing is recorded or saved, and nothing is played back.</p>
     <ol class="steps" id="steps" aria-label="Steps"><li><button data-s="1"><i></i>01 Map</button></li><li><button data-s="2"><i></i>Pattern</button></li><li><button data-s="3"><i></i>You</button></li></ol></div>
   <div class="subj mkO noYou" id="subj" aria-label="Choose one"></div>
   <ul class="list noYou" id="list" aria-label="Senses"></ul>
@@ -701,7 +704,7 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
     <button class="tg mkO noYou" id="tPat" role="switch" aria-checked="false"><i><b></b></i>Pattern only</button>
     <button class="tg mapO" id="tNames" role="switch" aria-checked="false"><i><b></b></i>Names</button>
     <p class="key mapO" id="met">Drag to turn the space. Click one to travel to it.</p>
-    <div class="row"><button class="fb sm noYou" id="home"><span class="lb">Whole view</span></button><button class="fb sm youO" id="back"><span class="lb">Back to the map</span></button><button class="fb sm mkO" id="take"><span class="lb">Take it home</span></button></div>
+    <div class="row"><button class="fb sm noYou" id="home"><span class="lb">Whole view</span></button><button class="fb sm mkO" id="take"><span class="lb">Take it home</span></button></div>
     <p class="key youO" id="pcred" style="line-height:1.5"></p>
     <div class="row mapO" style="display:none!important"><button class="fb sm" id="toEnc"><span class="lb">Continue to Encounter &rarr;</span></button></div>
     <p class="key mapO">Each colour is one sense. Pale is inside what you sense; it deepens with every ring beyond you.</p>
