@@ -330,7 +330,7 @@ html.tY #boot .skp{color:var(--txink);border-color:rgba(232,236,244,.45)}
 #boot .skp,html.inI #boot .skp{border:0;padding:0;border-radius:0;font:600 26px/1 var(--f,inherit);font-family:inherit;letter-spacing:-.02em;text-transform:none;color:var(--txink);pointer-events:none;top:max(1.9vh,12px)}html.tY #boot .skp{opacity:0}
 html.tY #boot>.scr{left:auto;right:max(2.2vw,16px);transform:scale(.5);transform-origin:100% 100%}
 /* landing composition (Younhee ref 17:51): title top left, a field of grid cells where our measured ground meets the dark unknown, small text bottom right */
-#lcv{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:0}html.tY #lcv{display:block}
+#lcv,#lcv2{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:0}html.tY #lcv,html.tY #lcv2{display:block}#lcv2{opacity:0}
 html.tY #boot .ttl{position:absolute;inset:0;display:block;pointer-events:none;z-index:1}
 html.tY #boot .ttl h1{position:absolute;left:max(2.2vw,16px);bottom:63vh;margin:0;text-align:left;font-size:clamp(44px,6.4vw,104px);font-weight:400;letter-spacing:-.035em;line-height:.98;max-width:9.5ch;text-wrap:balance}
 html.tY #boot .ttl p{position:absolute;left:65.5vw;bottom:max(15vh,110px);margin:0;text-align:left;font-size:clamp(17px,1.55vw,24px);line-height:1.35;max-width:min(27ch,31vw);opacity:1}
@@ -564,7 +564,7 @@ body.kgo .side .kt{animation:ktxt .4s both;animation-delay:var(--kd,0s)}
 .side .list li:hover>button,.side .list li:has(:focus-visible)>button{padding-top:calc(var(--sh) + 58px)!important}
 .side .list li:hover>button .cell,.side .list li:has(:focus-visible)>button .cell{opacity:1!important}
 /* loading screen in the same white + blue */
-#boot.load{background:#101827!important}#boot.load>.org,#boot.load #lcv{opacity:0!important;transition:opacity .4s}#boot.load::before,#boot.load::after{opacity:0!important}#boot .ldw .se{color:#e8ecf4!important}#bootN{font:600 14px var(--f)!important;letter-spacing:0!important;color:#e8ecf4!important}
+#boot.load{background:#101827!important}#boot.load>.org,#boot.load #lcv,#boot.load #lcv2{opacity:0!important;transition:opacity .4s}#boot.load::before,#boot.load::after{opacity:0!important}#boot .ldw .se{color:#e8ecf4!important}#bootN{font:600 14px var(--f)!important;letter-spacing:0!important;color:#e8ecf4!important}
 /* map ground white (Younhee comment 2026-12-11) */
 html,body{background:#101827!important}body>.org{display:none}.src{color:#e8ecf4!important}.src,.src *{font-family:var(--f)!important;text-transform:none!important;letter-spacing:0!important}.src b{color:#e8ecf4!important;font-size:13px}
 </style>
@@ -1306,15 +1306,56 @@ const idxBuild=()=>{if(idxBuilt)return;idxBuilt=true;const KG=[['Animals',n=>!KI
   $('idxC').addEventListener('click',e=>{const c=e.target.closest('.ck');if(!c)return;const i=+c.dataset.g;KON.has(i)?KON.delete(i):KON.add(i);const on=KON.has(i);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);idxF()});
   $('idxL').addEventListener('click',e=>{const b=e.target.closest('.ib');if(!b||b.classList.contains('pk'))return;b.classList.add('pk');setTimeout(()=>{idxPick(b.dataset.n);setTimeout(()=>b.classList.remove('pk'),600)},RM?0:280)});
   $('idxQ').addEventListener('input',idxF);
-  {const PV=$('idxP'),pi=PV.querySelector('.pi'),pb=PV.querySelector('b'),pe=PV.querySelector('em'),pc=pi.querySelector('canvas'),px=pc.getContext('2d');let cur='',raf=0,t0=performance.now(),swap=0;
-   // the space opens: nine tiles grow and join, then the being's pattern fills them; changing being folds the tiles in and opens them again
-   const loop=now=>{raf=0;if(!idxOn||!cur)return;const r=pc.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);if(W<4){raf=requestAnimationFrame(loop);return}
-     if(pc.width!==W||pc.height!==H){pc.width=W;pc.height=H}try{window.__mm.thumb(px,0,0,W,H,(now-t0)/1000,cur)}catch(e){}raf=requestAnimationFrame(loop)};
+  {const PV=$('idxP'),pi=PV.querySelector('.pi'),pb=PV.querySelector('b'),pe=PV.querySelector('em'),pc=pi.querySelector('canvas'),px=pc.getContext('2d');let cur='',dn='',raf=0,t0=performance.now();
+   // the preview (Younhee 2026-12-11, her tile reference): a 4x4 grid of rounded tiles that the being's pattern shows through.
+   // Each being has its own arrangement, set by its name: some neighbours merge into long bars, some corners join by a concave
+   // diagonal bridge (its edges keep the gap's width around the neighbours' corners). No accent tile (Younhee 17:29). Changing being retracts the old joins
+   // and grows the new ones outward from one cell, all on the grid; nothing turns or scatters.
+   const N=4,E3=t=>1-Math.pow(1-t,3),EIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+   const hsh=n=>{let h=2166136261;for(const ch of n)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+   // joins (more senses = more joins, Younhee 17:29 "more and more varied"): 2- and 3-long bars, 2x2 blocks, straight concave necks between
+   // side neighbours, and diagonal bridges between corner neighbours. Every shape is drawn as its own fill on a mask, so overlaps never cut holes.
+   const lay=n=>{let z=hsh(n)||1;const R=()=>(z=Math.imul(z^z>>>15,2246822519)^Math.imul(z^z>>>13,3266489917),((z>>>0)%10000)/10000),RI=m=>Math.floor(R()*m);
+     const k=(SP[n]||[]).length,O={},used=new Set(),gaps=new Set(),cor=new Set(),cl=(c,r)=>c+','+r,gk=(c,r,v)=>c+','+r+(v?'v':'h');
+     const claim=(cells)=>{if(cells.some(([c,r])=>c>=N||r>=N||used.has(cl(c,r))))return false;cells.forEach(([c,r])=>used.add(cl(c,r)));return true};
+     const nBlock=k>=8?1:0,nBar=2+Math.floor(k/4),nNeck=2+Math.floor(k/3),nDia=2+Math.floor(k/3);let tr=0;
+     for(let i=0;i<nBlock&&tr<300;tr++){const c=RI(N-1),r=RI(N-1);if(claim([[c,r],[c+1,r],[c,r+1],[c+1,r+1]])){O['q'+cl(c,r)]={t:'q',c,r};gaps.add(gk(c,r,0));gaps.add(gk(c,r,1));gaps.add(gk(c,r+1,0));gaps.add(gk(c+1,r,1));cor.add(cl(c,r));i++}}
+     tr=0;for(let i=0;i<nBar&&tr<300;tr++){const v=R()<.55,L=R()<.3?3:2,c=RI(N),r=RI(N),cells=[...Array(L)].map((_,j)=>v?[c,r+j]:[c+j,r]);if(claim(cells)){O['b'+cl(c,r)+(v?'v':'h')]={t:'b',c,r,v,L};for(let j=0;j<L-1;j++)gaps.add(v?gk(c,r+j,1):gk(c+j,r,0));i++}}
+     tr=0;for(let i=0;i<nNeck&&tr<300;tr++){const v=R()<.5,c=RI(v?N:N-1),r=RI(v?N-1:N),key=gk(c,r,v);if(gaps.has(key))continue;gaps.add(key);O['n'+key]={t:'n',c,r,v,w:.05+R()*.1};i++}
+     tr=0;for(let i=0;i<nDia&&tr<300;tr++){const c=RI(N-1),r=RI(N-1);if(cor.has(cl(c,r)))continue;cor.add(cl(c,r));O['d'+cl(c,r)]={t:'d',c,r,bk:R()<.5};i++}
+     return{O,o:[RI(N),RI(N)]}};
+   const EL={},OS=new Array(N*N).fill(0).map(()=>({p:0,tw:null}));
+   const tw=(o,to,dl,du,e)=>{const now=performance.now();o.tw={f:o.p,to,s:now+dl,d:du,e:e||E3}};
+   const step=(o,now)=>{const w=o.tw;if(!w)return;const t=Math.min(1,Math.max(0,(now-w.s)/w.d));o.p=w.f+(w.to-w.f)*w.e(t);if(t>=1)o.tw=null};
+   const setLay=(n,first)=>{const L=lay(n),[ox,oy]=L.o;
+     for(const k in EL)if(!L.O[k]){tw(EL[k],0,0,280,t=>t*t)}
+     const ds=o=>Math.abs(o.c-ox)+Math.abs(o.r-oy);
+     for(const k in L.O){if(!EL[k])EL[k]={...L.O[k],p:0};tw(EL[k],1,(first?420:240)+ds(L.O[k])*60,540)}
+     setTimeout(()=>{if(cur===n)dn=n},first?0:240)};
+   const mk=document.createElement('canvas'),mx=mk.getContext('2d');
+   const loop=now=>{raf=0;if(!idxOn||!cur)return;const rc=pc.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=Math.round(rc.width*d),H=Math.round(rc.height*d);if(W<4){raf=requestAnimationFrame(loop);return}
+     if(pc.width!==W||pc.height!==H){pc.width=mk.width=W;pc.height=mk.height=H}
+     px.globalCompositeOperation='source-over';px.clearRect(0,0,W,H);try{window.__mm.thumb(px,0,0,W,H,(now-t0)/1000,dn||cur)}catch(e){}
+     const g=7*d,cs=(W-(N-1)*g)/N,rr=cs*.26,X=c=>c*(cs+g),st=cs+g;mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,W,H);mx.fillStyle='#000';
+     const RR=(x,y,w,h,r)=>{mx.beginPath();mx.roundRect?mx.roundRect(x,y,w,h,r):mx.rect(x,y,w,h);mx.fill()};
+     OS.forEach((o,k)=>{step(o,now);if(o.p<=.001)return;const c=k%N,r=Math.floor(k/N),s=o.p,w=cs*s;RR(X(c)+(cs-w)/2,X(r)+(cs-w)/2,w,w,rr*s)});
+     const op=Math.min(...OS.map(o=>o.p));
+     for(const k in EL){const e=EL[k];step(e,now);if(e.p<=.001){if(!e.tw)delete EL[k];continue}const p=e.p*op;if(p<=.001)continue;const x=X(e.c),y=X(e.r);
+       if(e.t==='b'){const ex=st*(e.L-1)*p;RR(x,y,cs+(e.v?0:ex),cs+(e.v?ex:0),rr)}
+       else if(e.t==='q'){const ex=st*p;RR(x,y,cs+ex,cs+ex,rr)}
+       else if(e.t==='n'){// a straight neck across one gap: its sides curve in (concave), its ends sit flat on the two tiles
+         const hw=cs*e.w*p,f=g*.9;mx.save();if(e.v){mx.translate(x+cs/2,y+cs);mx.rotate(Math.PI/2)}else{mx.translate(x+cs,y+cs/2)}
+         mx.beginPath();mx.moveTo(-2,-hw-f);mx.quadraticCurveTo(g/2,-hw+f*.2,g+2,-hw-f);mx.lineTo(g+2,hw+f);mx.quadraticCurveTo(g/2,hw-f*.2,-2,hw+f);mx.closePath();mx.fill();mx.restore()}
+       else{const cx=X(e.c+1)-g/2,cy=X(e.r+1)-g/2,a=-g/2,b=-g/2;mx.save();mx.translate(cx,cy);mx.scale(e.bk?p:-p,p);
+         mx.beginPath();mx.moveTo(a,b-rr);mx.arc(a+g+rr,b-rr,rr+g,Math.PI,Math.PI/2,true);mx.lineTo(a+g,b+g+rr);mx.arc(a-rr,b+g+rr,rr+g,0,-Math.PI/2,true);mx.closePath();mx.fill();mx.restore()}}
+     px.globalCompositeOperation='destination-in';px.drawImage(mk,0,0);px.globalCompositeOperation='source-over';
+     raf=requestAnimationFrame(loop)};
+   const openAll=()=>{px.clearRect(0,0,pc.width,pc.height);OS.forEach((o,k)=>{o.p=0;tw(o,1,((k%N)+Math.floor(k/N))*55,520)});for(const k in EL)EL[k].p=0;if(cur)setLay(cur,true)};
    const pv=n=>{if(n===cur)return;const first=!cur;cur=n;pb.textContent=n;const k=SP[n].length;pe.textContent=k+(k===1?' sense':' senses');PV.classList.add('on');
-     clearTimeout(swap);if(first||RM){pi.classList.remove('cl');pi.classList.add('op')}else{pi.classList.add('cl');swap=setTimeout(()=>{pi.classList.remove('cl')},260)}
+     if(RM){dn=n;const L=lay(n);for(const k in EL)delete EL[k];for(const k in L.O)EL[k]={...L.O[k],p:1};OS.forEach(o=>o.p=1)}else setLay(n,first);
      if(!raf)raf=requestAnimationFrame(loop)};
    $('idxL').addEventListener('pointerover',e=>{const b=e.target.closest('.ib');if(b&&!b.hidden)pv(b.dataset.n)});$('idxL').addEventListener('focusin',e=>{const b=e.target.closest('.ib');if(b)pv(b.dataset.n)});
-   let wasOn=false;new MutationObserver(()=>{const on=$('idx').classList.contains('on');if(on&&!wasOn&&!RM){pi.classList.remove('op','cl');void pi.offsetWidth;setTimeout(()=>pi.classList.add('op'),120)}wasOn=on;if(idxOn&&cur&&!raf)raf=requestAnimationFrame(loop)}).observe($('idx'),{attributes:true,attributeFilter:['class']});
+   let wasOn=false;new MutationObserver(()=>{const on=$('idx').classList.contains('on');if(on&&!wasOn){if(RM)OS.forEach(o=>o.p=1);else openAll()}wasOn=on;if(idxOn&&cur&&!raf)raf=requestAnimationFrame(loop)}).observe($('idx'),{attributes:true,attributeFilter:['class']});
    const f=$('idxL').querySelector('.ib');if(f)pv(f.dataset.n)}
   $('idxX').onclick=closeIdx;addEventListener('keydown',e=>{if(e.key==='Escape'&&idxOn)closeIdx()})};
 const openIdx=()=>{idxBuild();idxOn=true;const el=$('idx');el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));el.scrollTop=0;setTimeout(()=>$('idxQ').focus({preventScroll:true}),60)};
@@ -1860,7 +1901,7 @@ addEventListener('resize',()=>{place();frame()});place();rv(0);requestAnimationF
  hb.addEventListener('click',()=>{hb.classList.remove('op');void hb.offsetWidth;hb.classList.add('op');setTimeout(()=>hb.classList.remove('op'),900)});
  hb.prepend(sv)}}
 setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
-(()=>{const nav=$('nav');if(!nav)return;nav.classList.add('mod');const NSV='http://www.w3.org/2000/svg',B='#e8ecf4',L2='#36445e',P='#1b2638';
+(()=>{const nav=$('nav');if(!nav)return;nav.classList.add('mod','noT');requestAnimationFrame(()=>requestAnimationFrame(()=>{nav.classList.remove('noT');nav.classList.add('ent')}));const NSV='http://www.w3.org/2000/svg',B='#e8ecf4',L2='#36445e',P='#1b2638';
  const sv=document.createElementNS(NSV,'svg');sv.setAttribute('viewBox','0 0 230 390');sv.setAttribute('class','mnav');
  sv.innerHTML='<defs><filter id="mfL" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20"/></filter></defs>';nav.appendChild(sv);
  // laid out on the sheet left to right, turned here a quarter turn clockwise: (x,y) -> (230-y, x)
@@ -1921,11 +1962,12 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
   // forms in viewport units (x 0..1.6 of height, y 0..1 of height); a few large ones, many small
   const F=[];{let tries=0;while(F.length<26&&tries<9000){tries++;const u=-.05+hs(tries,401)*1.75,v=.05+hs(tries,402)*1.0,R=.045+Math.pow(hs(tries,403),1.3)*.15,asp=1+hs(tries,404)*.6,th=hs(tries,405)*3.14;
     if(F.every(q=>Math.hypot(q[0]-u,q[1]-v)>(q[2]*q[3]+R*asp)*.82))F.push([u,v,R,asp,th,F.length])}}
-  (function f(now){requestAnimationFrame(f);if(!document.documentElement.classList.contains('tY'))return;
-    // still: drawn once per window size (no idle drift, which only showed as a 20 fps shimmer); redrawn only on resize
-    const W=innerWidth,H=innerHeight,d=devicePixelRatio||1;if(cv.width===Math.round(W*d)&&cv.height===Math.round(H*d)&&cv.dataset.done)return;if(now-lt<120)return;lt=now;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.dataset.done=1;
-    x.setTransform(d,0,0,d,0,0);const t=0,sc=W/1.6,g=Math.max(5,W/170);
-    x.fillStyle='#101827';x.fillRect(0,0,W,H);
+  // slow drift (Younhee 2026-12-12 "천천히 다시 움직이기"): each still frame is built a few lines per animation frame (never a long stall),
+  // drawn on a second canvas, then that canvas fades in over the last one; when it is in, it is copied down and the next one starts.
+  const cv2=document.createElement('canvas');cv2.id='lcv2';cv2.setAttribute('aria-hidden','true');cv.after(cv2);const x2=cv2.getContext('2d');
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FD=2200,TS=.55;let job=null,fadeAt=0,T=0,sz='';
+  function* build(t,W,H){
+const sc=W/1.6,g=Math.max(5,W/170);
     // a soft mask of her two areas (blurred), read once per size; each line stops at its own level of that mask, so the edge frays (Younhee 18:42)
     if(!MK||MK.w!==W||MK.h!==H){const q4=4,mc=document.createElement('canvas');mc.width=Math.ceil(W/q4);mc.height=Math.ceil(H/q4);const mx2=mc.getContext('2d');mx2.filter='blur('+Math.round(H*.035/q4)+'px)';mx2.fillStyle='#fff';mx2.beginPath();
       ZN.forEach(z=>{const q=z.map(([u,v])=>[u*W/q4,v*H/q4]);mx2.moveTo(q[0][0],q[0][1]);for(let n=1;n<q.length-1;n++){const mx=(q[n][0]+q[n+1][0])/2,my=(q[n][1]+q[n+1][1])/2;mx2.quadraticCurveTo(q[n][0],q[n][1],n===q.length-2?q[n+1][0]:mx,n===q.length-2?q[n+1][1]:my)}mx2.closePath()});mx2.fill();
@@ -1942,8 +1984,17 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
         const wob=.5*Math.sin(s*.03+ph)+.3*Math.sin(s*.071+ph*2),loose=tw*(g*3.2)*(Math.sin(s*.022+ph+t*.15)+.6*Math.sin(s*.051-ph*.7)+.35*Math.sin(s*.11+ph*1.9));
         if(vert)q=[q[0]+wob+loose,q[1],tw];else q=[q[0],q[1]+wob+loose*.6,tw];
         if(prev&&mk((prev[0]+q[0])/2,(prev[1]+q[1])/2)>th+.04*Math.sin(s*.05+ph)){const tm=Math.max(prev[2],q[2]),cls=vert?(tm>.55?1:0):(tm>.6?3:tm>.25?2:0);P[cls].push(prev[0],prev[1],q[0],q[1])}prev=q}};
-    const n=Math.ceil(W/g)+6,m=Math.ceil(H/g)+6;for(let i=-6;i<=n;i++)line(true,i);for(let j=-6;j<=m;j++)line(false,j);
-    const ST=[[.8,.8],[.72,.75],[.34,.7],[.08,.6]];P.forEach((L,k)=>{x.beginPath();for(let q=0;q<L.length;q+=4){x.moveTo(L[q],L[q+1]);x.lineTo(L[q+2],L[q+3])}x.strokeStyle=`rgba(232,236,244,${ST[k][0]})`;x.lineWidth=ST[k][1];x.stroke()});
+    const n=Math.ceil(W/g)+6,m=Math.ceil(H/g)+6;let c=0;for(let i=-6;i<=n;i++){line(true,i);if(++c%6===0)yield}for(let j=-6;j<=m;j++){line(false,j);if(++c%6===0)yield}
+    yield P}
+  const paint=(c,P,W,H,d)=>{c.setTransform(d,0,0,d,0,0);c.fillStyle='#101827';c.fillRect(0,0,W,H);const ST=[[.8,.8],[.72,.75],[.34,.7],[.08,.6]];P.forEach((L,k)=>{c.beginPath();for(let q=0;q<L.length;q+=4){c.moveTo(L[q],L[q+1]);c.lineTo(L[q+2],L[q+3])}c.strokeStyle=`rgba(232,236,244,${ST[k][0]})`;c.lineWidth=ST[k][1];c.stroke()})};
+  (function f(now){requestAnimationFrame(f);const h=document.documentElement;if(!h.classList.contains('tY')||document.hidden)return;const bt=document.getElementById('boot');if(bt&&(bt.classList.contains('done')||bt.classList.contains('load')))return;
+    const W=innerWidth,H=innerHeight,d=devicePixelRatio||1,key=W+'x'+H+'x'+d;
+    if(key!==sz){if(now-lt<120)return;lt=now;sz=key;MK=null;cv.width=cv2.width=Math.round(W*d);cv.height=cv2.height=Math.round(H*d);cv2.style.transition='none';cv2.style.opacity=0;
+      const g0=build(T,W,H);let r;do{r=g0.next()}while(!r.done&&!r.value);paint(x,r.value,W,H,d);cv.dataset.done=1;job=null;fadeAt=0;if(RM)return}
+    if(RM)return;
+    if(fadeAt){if(now-fadeAt<FD+60)return;x.setTransform(1,0,0,1,0,0);x.drawImage(cv2,0,0);cv2.style.transition='none';cv2.style.opacity=0;fadeAt=0}
+    if(!job){T+=TS*FD/1000;job={g:build(T,W,H),W,H,d}}
+    const t0=performance.now();let r;while(performance.now()-t0<5){r=job.g.next();if(r.value){paint(x2,r.value,job.W,job.H,job.d);job=null;void cv2.offsetWidth;cv2.style.transition=`opacity ${FD}ms linear`;cv2.style.opacity=1;fadeAt=now;break}}
   })(performance.now())})();
 
 </script><script>/* camera view: drag it anywhere on the screen; it stays inside the window */
@@ -2053,22 +2104,20 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
 #idxP{position:fixed;right:max(4vw,16px);top:clamp(150px,24vh,240px);width:min(300px,26vw);opacity:0;transition:opacity .3s cubic-bezier(.3,.7,.2,1);pointer-events:none}
 #idx.on #idxP.on{opacity:1}
 #idxP .pi{position:relative;aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:6px}
-#idxP .pi i{border-radius:14px;background:#e8ecf4;transform:scale(0);transition:transform .52s cubic-bezier(.3,.7,.2,1),border-radius .4s;transition-delay:calc(var(--q)*45ms)}
-#idxP .pi i:nth-child(1){--q:0}#idxP .pi i:nth-child(2){--q:1}#idxP .pi i:nth-child(4){--q:1}#idxP .pi i:nth-child(3){--q:2}#idxP .pi i:nth-child(5){--q:2}#idxP .pi i:nth-child(7){--q:2}#idxP .pi i:nth-child(6){--q:3}#idxP .pi i:nth-child(8){--q:3}#idxP .pi i:nth-child(9){--q:4}
-#idxP .pi.op i{transform:scale(1.08)}
-#idxP .pi.cl i{transform:scale(.72);transition-duration:.22s;transition-delay:calc((4 - var(--q))*25ms)}
-#idxP .pi canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;opacity:0;clip-path:inset(50% 50% 50% 50% round 18px);transition:clip-path .6s cubic-bezier(.3,.7,.2,1) .28s,opacity .3s .28s}
-#idxP .pi.op canvas{opacity:1;clip-path:inset(0 0 0 0 round 18px)}
-#idxP .pi.op.cl canvas{opacity:.15;clip-path:inset(14% 14% 14% 14% round 14px);transition:clip-path .22s cubic-bezier(.3,.7,.2,1),opacity .22s}
+#idxP .pi i{display:none}
+#idxP .pi canvas{position:absolute;inset:0;width:100%;height:100%}
 #idxP b{display:block;margin-top:14px;font:600 22px/1.15 var(--f);color:#e8ecf4}
 #idxP em{display:inline-block;margin-top:8px;font:500 13px "DM Mono",monospace;font-style:normal;background:#e8ecf4;color:#1b2638;border-radius:8px;padding:3px 8px}
 @media (max-width:820px){#idx #idxL{margin-right:0}#idxP{display:none}}
-@media (prefers-reduced-motion:reduce){#idxP .pi i,#idxP .pi canvas{transition:none!important}}
+
 </style>
 <style id="sidew">body.inmap:not(.you) .side{width:clamp(270px,30vw,330px)}@media (max-width:760px){body.inmap:not(.you) .side{width:220px}}</style>
 <style id="veilcss">/* screen changes (Younhee 2026-12-11): the next screen rises out of the night ground instead of cutting in; the nav stays above it */
 #veil{position:fixed;inset:0;z-index:11;background:#101827;opacity:0;pointer-events:none}
 #veil.on{opacity:1;transition:none}
+/* the nav arrives already small and fades in; it never starts large (Younhee 2026-12-11) */
+#nav{transform:scale(.46);transform-origin:100% 0;opacity:0}#nav.mod.noT{transition:none!important}#nav.mod.ent{opacity:1;transition:transform .5s cubic-bezier(.3,.7,.2,1) .35s,opacity .6s cubic-bezier(.3,.7,.2,1)!important}
+@media (max-width:700px){#nav{transform:scale(.42)}}
 .mnav .pv{transform-box:fill-box;transform-origin:var(--po);transform:var(--ps);transition:transform .5s cubic-bezier(.3,.7,.2,1)}.mnav .pv.on{transform:none}
 @media (prefers-reduced-motion:reduce){.mnav .pv{transition:none}}
 /* back row on Pattern: to the map, and to the list when you came from the Index (Younhee 2026-12-11) */
