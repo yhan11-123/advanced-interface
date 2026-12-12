@@ -1931,15 +1931,9 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
 <script>(()=>{const s=document.querySelector('.kld2');if(!s)return;const r=[...s.querySelectorAll('rect')];let k=0;
  const step=()=>{r.forEach((e,i)=>e.style.transform=((k+i)%4)<2?'none':'translateY(40px)');k++};step();
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(s.getBoundingClientRect().width&&getComputedStyle(s).visibility!=='hidden')step()},900)})();</script>
-<style id="sbcss">/* scrollbars in the sheet's language (Younhee 2026-12-11): only a rounded tile, no track line */
-@supports selector(::-webkit-scrollbar){
- *,body.inmap .side,body.you .side{scrollbar-color:auto!important;scrollbar-width:auto!important}
- ::-webkit-scrollbar{width:14px;height:14px;background:transparent}
- ::-webkit-scrollbar-track{background:transparent}
- ::-webkit-scrollbar:horizontal{height:14px}::-webkit-scrollbar-track:horizontal{background:transparent}
- ::-webkit-scrollbar-thumb{background:#e8ecf4;border:3px solid transparent;background-clip:padding-box;border-radius:6px;min-height:28px}
- ::-webkit-scrollbar-thumb:hover{background-color:#ffffff}::-webkit-scrollbar-thumb:active{background-color:#ffffff;border-width:2px}
- ::-webkit-scrollbar-button,::-webkit-scrollbar-corner{display:none;background:transparent}}
+<style id="sbcss">/* no visible scrollbars (Younhee 2026-12-11); areas still scroll */
+*,body.inmap .side,body.you .side{scrollbar-width:none!important}
+::-webkit-scrollbar{display:none;width:0;height:0}
 </style>
 <style id="sdcss">/* Download pattern dialog (Younhee 2026-12-11): the sheet's dialog. A blue body (title tab + panel) steps in; choose Poster or Screensaver; closing runs words, body, ground in that order */
 .sdlg{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:16px}.sdlg[hidden]{display:none}
