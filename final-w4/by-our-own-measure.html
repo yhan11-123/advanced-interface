@@ -712,6 +712,7 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
 @media (prefers-reduced-motion:reduce){.bsd rect.tl{animation:none;scale:1}.bsd g.nt{animation:none;opacity:1}}
 
 .bsd .bg2{position:relative;padding:0 0 4px;color:#1b2638}
+.bsd path.jn{transform-box:fill-box;transform-origin:50% 50%;scale:0;animation:bsdIn .5s cubic-bezier(.3,.7,.2,1) forwards}@media (prefers-reduced-motion:reduce){.bsd path.jn{animation:none;scale:1}}
 .bsd .bg2 svg.bgb{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:0}
 .bsd .bg2>*:not(svg){position:relative;z-index:1}
 .bsd .gh{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 16px var(--f);padding:12px 16px 4px 20px}.bsd .gh .rc{display:inline-flex;align-items:center;gap:7px}
@@ -1886,9 +1887,39 @@ addEventListener('resize',()=>{place();frame()});place();rv(0);requestAnimationF
     h+=`<div class="gr"><div class="gl"><b>${es(S.name)}</b></div>${mc}<div class="nc"><em class="nt2">${lbl}</em><span class="nt3">${/^\d/.test(it)?'has ':''}${es(it)}</span></div></div>`});h+='</div>'});
   h+=`<p class="lg2"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="8" fill="none" stroke="#e8ecf4" stroke-width="1.3" stroke-dasharray="2.6 2.4"/></svg>you <svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="8" fill="#e8ecf4" fill-opacity=".45" stroke="#e8ecf4" stroke-width="1.2"/></svg>it, by area</p>`;
   el.innerHTML=h;bodies(el)};
- const bodies=el=>{const NS='http://www.w3.org/2000/svg';el.querySelectorAll('.bg2').forEach((G,gi)=>{const sv=G.querySelector('svg.bgb'),W=G.clientWidth,hd=G.querySelector('.gh'),rows=[...G.querySelectorAll('.gr')],H=G.clientHeight;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  let k=0;const rs=[];const hw=Math.min(W,Math.ceil((hd.scrollWidth+28)/14)*14);rs.push([0,0,W,hd.offsetHeight+6]);if(rows.length){const t=0,l=rows[rows.length-1];rs.push([0,t,W,l.offsetTop+l.offsetHeight+4-t])}
-  sv.innerHTML=`<defs><filter id="bgf${gi}" filterUnits="userSpaceOnUse" x="-50" y="-50" width="${W+100}" height="${H+100}"><feGaussianBlur stdDeviation="4"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20"/></filter></defs><g filter="url(#bgf${gi})" fill="#e8ecf4">${rs.map((q,j)=>`<rect class="tl" style="animation-delay:${gi*90+j*45}ms" x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}"/>`).join('')}</g>`})};
+ // each group body in the tile language (Younhee 17:32 "box shape more dynamic", after her joined-tile reference): the header is a tab tile;
+ // every measure row splits into two tiles (words + chart | ratio). Tiles keep an even gap and are joined, by the group's own seed, with
+ // straight concave necks, merged bars, or diagonal bridges whose edges keep the gap around the corners. Tiles grow in, then the joins reach across.
+ const bodies=el=>{el.querySelectorAll('.bg2').forEach((G,gi)=>{const sv=G.querySelector('svg.bgb'),W=G.clientWidth,hd=G.querySelector('.gh'),rows=[...G.querySelectorAll('.gr')],H=G.clientHeight;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let z=0;for(const ch of (sel||'')+gi)z=Math.imul(z^ch.charCodeAt(0),16777619)>>>0;z=z||7;const R=()=>(z=Math.imul(z^z>>>15,2246822519)^Math.imul(z^z>>>13,3266489917),((z>>>0)%1000)/1000);
+  const g=6,rr=12,T=[],J=[];let ti=0;const rect=(x,y,w,h)=>{T.push(`<rect class="tl" style="animation-delay:${gi*90+(ti++)*40}ms" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="${rr}"/>`)};
+  const jn=(d)=>J.push(`<path class="jn" style="animation-delay:${gi*90+260+J.length*55}ms" d="${d}"/>`);
+  const f=g*.9,f1=v=>v.toFixed(1);
+  const neckV=(cx,y1,hw)=>jn(`M${f1(cx-hw-f)} ${f1(y1-1)}Q${f1(cx-hw+.2*f)} ${f1(y1+g/2)} ${f1(cx-hw-f)} ${f1(y1+g+1)}L${f1(cx+hw+f)} ${f1(y1+g+1)}Q${f1(cx+hw-.2*f)} ${f1(y1+g/2)} ${f1(cx+hw+f)} ${f1(y1-1)}Z`);
+  const neckH=(x1,cy,hw)=>jn(`M${f1(x1-1)} ${f1(cy-hw-f)}Q${f1(x1+g/2)} ${f1(cy-hw+.2*f)} ${f1(x1+g+1)} ${f1(cy-hw-f)}L${f1(x1+g+1)} ${f1(cy+hw+f)}Q${f1(x1+g/2)} ${f1(cy+hw-.2*f)} ${f1(x1-1)} ${f1(cy+hw+f)}Z`);
+  const bandH=(x1,x2,cy,hw)=>jn(`M${f1(x1-1)} ${f1(cy-hw-f)}Q${f1(x1+f*.6)} ${f1(cy-hw)} ${f1(x1+f*1.4)} ${f1(cy-hw)}L${f1(x2-f*1.4)} ${f1(cy-hw)}Q${f1(x2-f*.6)} ${f1(cy-hw)} ${f1(x2+1)} ${f1(cy-hw-f)}L${f1(x2+1)} ${f1(cy+hw+f)}Q${f1(x2-f*.6)} ${f1(cy+hw)} ${f1(x2-f*1.4)} ${f1(cy+hw)}L${f1(x1+f*1.4)} ${f1(cy+hw)}Q${f1(x1+f*.6)} ${f1(cy+hw)} ${f1(x1-1)} ${f1(cy+hw+f)}Z`);
+  const fill=(x,y,w,h)=>jn(`M${f1(x)} ${f1(y)}h${f1(w)}v${f1(h)}h${f1(-w)}Z`);
+  const dia=(a,b,flip)=>{// corner of the upper tile at (a,b); lower tile starts at (a+g,b+g); flip mirrors it around the gap's centre line
+   const m=x=>flip?2*a+g-x:x,sw=flip?1:0,sw2=flip?0:0;const A=Math.PI;
+   const p1=[m(a),b-rr],p2=[m(a+g+rr),b+g],p3=[m(a+g),b+g+rr],p4=[m(a-rr),b],Rr=rr+g;
+   jn(`M${f1(p1[0])} ${f1(p1[1])}A${Rr} ${Rr} 0 0 ${flip?1:0} ${f1(p2[0])} ${f1(p2[1])}L${f1(p3[0])} ${f1(p3[1])}A${Rr} ${Rr} 0 0 ${flip?1:0} ${f1(p4[0])} ${f1(p4[1])}Z`)};
+  const hh=hd.offsetHeight+6,hw=Math.min(W*.62,hd.firstElementChild.offsetLeft+hd.firstElementChild.offsetWidth+26);
+  const ncs=rows.map(r=>r.querySelector('.nc')),sx=rows.length?Math.min(...ncs.map(n=>[...n.children].reduce((m,c)=>Math.min(m,c.offsetLeft),1e9)))-14:W*.6;
+  // header tab: either its own tile joined by a neck, or one long bar with the first row's left tile
+  const rc=hd.querySelector('.rc'),rcx=rc?rc.offsetLeft-14:W;const hdTile=[0,0,hw,hh-g/2];rect(...hdTile);if(rc){if(rcx-hw<g+2*rr){rect(hw-rr,0,W-hw+rr,hh-g/2)}else{rect(rcx,0,W-rcx,hh-g/2);if(R()<.65)bandH(hw,rcx,(hh-g/2)/2,3+R()*5)}}
+  const Y=rows.map(r=>[r.offsetTop+g/2,r.offsetTop+r.offsetHeight-g/2]);
+  if(rows.length){const y0=Y[0][0];if(y0-hdTile[3]<g-.5)Y[0][0]=hdTile[3]+g}
+  rows.forEach((r,i)=>{const[y1,y2]=Y[i],merged=R()<.22;if(merged){rect(0,y1,W,y2-y1)}else{rect(0,y1,sx,y2-y1);rect(sx+g,y1,W-sx-g,y2-y1);if(R()<.55)neckH(sx,(y1+y2)/2,6+R()*8)}r._m=merged});
+  if(rows.length){const yb=hdTile[3];const c=R();if(c<.4)fill(0,yb-rr,Math.min(hw,rows[0]._m?hw:sx),g+2*rr);else neckV(rr+14+R()*Math.max(10,Math.min(hw,sx)-2*rr-40),yb,6+R()*7);
+   if(!rows[0]._m&&hw>sx+g+rr*2&&R()<.5)neckV(sx+g+rr+12,yb,6)}
+  for(let i=0;i<rows.length-1;i++){const yb=Y[i][1],A=rows[i],B=rows[i+1],nJ=1+(R()<.55?1:0);const used=new Set();
+   for(let j=0;j<nJ;j++){let o=Math.floor(R()*5);if(used.has(o))o=(o+2)%5;used.add(o);
+    if((A._m||B._m)&&(o===2||o===3))o=o-2;
+    if(o===0)neckV(rr+10+R()*Math.max(4,sx-2*rr-34),yb,6+R()*8);
+    else if(o===1)neckV(sx+g+rr+10+R()*Math.max(4,W-sx-g-2*rr-34),yb,6+R()*8);
+    else if(o===2)dia(sx,yb,false);else if(o===3)dia(sx,yb,true);
+    else{const L=R()<.5;L?fill(0,yb-rr,sx,g+2*rr):fill(sx+g,yb-rr,W-sx-g,g+2*rr)}}}
+  sv.innerHTML=`<g fill="#e8ecf4">${T.join('')}${J.join('')}</g>`})};
  setInterval(bsd,250);addEventListener('resize',()=>{const el=$('bsd');if(el&&el.firstChild)bodies(el)})}
 {const Lh=$('list');if(Lh){const show=(b,on)=>{const li=b.closest('li'),sm=li&&li.querySelector(':scope>button small');if(!sm)return;if(sm.dataset.t==null)sm.dataset.t=sm.textContent;sm.textContent=on?SENSES[+b.dataset.m].rows.length:sm.dataset.t;li.classList.toggle('hm',on)};
  Lh.addEventListener('pointerover',e=>{const b=e.target.closest('button.sm');if(b)show(b,true)});Lh.addEventListener('pointerout',e=>{const b=e.target.closest('button.sm');if(b&&!b.contains(e.relatedTarget))show(b,false)});
@@ -2123,6 +2154,16 @@ const sc=W/1.6,g=Math.max(5,W/170);
 /* back row on Pattern: to the map, and to the list when you came from the Index (Younhee 2026-12-11) */
 .side .bkr{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;margin:3px 0 18px 3px;flex:none}.side .bkr .bkm{margin:0!important}.side .bkr .bkm[hidden]{display:none!important}
 .side .bkl .ar{transform:rotate(-90deg)}
+/* back buttons, tidied (Younhee 17:32): one height (38px); the tile sits flush in the bar's left end, so its corners follow the bar's corners;
+   one gap between the two bars; the list arrow is the same drawn arrow turned, and on hover each arrow moves the way it points */
+.side .bkr{gap:6px}
+.side .bkm{height:38px;padding:0 14px 0 0!important;gap:11px!important;border-radius:11px!important;font:500 14px var(--f)!important;overflow:hidden}
+.side .bkm .ar{align-self:stretch;width:36px!important;height:auto!important;border-radius:0!important;transition:width .4s cubic-bezier(.3,.7,.2,1)}
+.side .bkm .ar::before{left:calc(50% - 1.2px)!important;top:calc(50% - 6px)!important}
+.side .bkm .ar::after{left:calc(50% - 4.7px)!important;top:calc(50% - 6.4px)!important}
+.side .bkm:hover .ar{width:42px!important}
+.side .bkl:hover .ar::before{transform:translateY(-3px)}
+.side .bkm:active{background:#e8ecf4!important}
 /* no scroll cue on the intro (Younhee 2026-12-11) */#scr,#boot>.scr{display:none!important}
 /* Make its texture: the arrow tile buds out as a square the height of the bar, joined by a neck with concave sides, both in the bar's ring */
 .kc.mcard .wgo i{left:calc(100% + 9px)!important;right:auto!important;top:0!important;translate:none!important;height:100%!important;width:auto!important;aspect-ratio:1;border-radius:12px!important;font-size:16px!important;box-shadow:0 0 0 6px #101827;transform-origin:-9px 50%!important;scale:.35 .35!important;opacity:0;transition:scale .62s cubic-bezier(.22,.9,.24,1),opacity .28s cubic-bezier(.3,.7,.2,1),background .25s!important}
