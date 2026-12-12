@@ -3,426 +3,579 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Final W3-2 &middot; Components of Many Minds Field &middot; Advanced Interface</title>
-<meta name="description" content="The component concept behind Many Minds Field: an interface that answers the visitor in its own language, because we can only ever read another mind through its responses.">
-<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--page:#0a0a0b;--ink:#f3f3f0;--dim:#8d8e92;--faint:#4a4b4f;--ver:#fa4515;--vio:#6f62ff;--ln:rgba(255,255,255,.14);
-  --f:'Inter Tight',system-ui,sans-serif;--m:'JetBrains Mono',ui-monospace,monospace}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background-color:var(--page);background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:96px 96px;color:var(--ink);font:300 16px/1.55 var(--f);-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.mono,.lab,nav,.k,.num,figcaption,.rule b,.tbl th,.tbl td:first-child{font-family:var(--m);text-transform:uppercase;letter-spacing:.07em}
-.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
-
-/* top bar */
-.top{position:sticky;top:0;z-index:5;background:rgba(10,10,11,.88);backdrop-filter:blur(6px);border-bottom:1.5px solid var(--ink)}
-.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
-.top nav{display:flex;gap:22px;font-size:10.5px;font-weight:500}
-.top nav a{text-decoration:none;color:var(--dim)}.top nav a:hover{color:var(--ink)}
-.brand{font:700 11px var(--m);letter-spacing:.07em;text-transform:uppercase;text-decoration:none}
-
-/* head */
-header.hd{padding:96px 0 56px}
-.k{font-size:11px;font-weight:700;color:var(--dim)}
-h1{font-weight:600;font-size:clamp(44px,7vw,96px);line-height:.95;letter-spacing:-.03em;margin:14px 0 22px}
-.lead{font-size:clamp(18px,2vw,22px);max-width:40ch;color:var(--ink)}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:26px}
-.tags span{font:700 9.5px var(--m);letter-spacing:.07em;text-transform:uppercase;border:1.5px solid var(--faint);color:var(--dim);border-radius:999px;padding:4px 10px}
-.tags span:first-child{background:var(--ink);border-color:var(--ink);color:var(--page)}
-
-section{padding:56px 0;border-top:1.5px solid var(--ink)}
-section>.wrap>h2{font-weight:600;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em;line-height:1.05;margin:10px 0 18px}
-.num{font-size:11px;font-weight:700;display:flex;align-items:center;gap:10px}
-.num::before{content:'';width:12px;height:12px;border:2px solid var(--ink);border-radius:50%;box-shadow:inset 0 0 0 2px var(--page),inset 0 0 0 8px var(--ink)}
-p+p{margin-top:12px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
-.muted{color:var(--dim)}
-.big{font-size:20px;max-width:46ch}
-
-/* colour + type keys */
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--ink);margin-top:28px}
-.keys>div{padding:16px 16px 18px;border-right:1px solid var(--ln)}.keys>div:last-child{border-right:0}
-.sw{height:56px;border-radius:0;margin-bottom:12px;border:1px solid var(--ln)}
-.keys b{display:block;font:700 10.5px var(--m);letter-spacing:.07em;text-transform:uppercase}
-.keys small{display:block;font:400 10.5px/1.5 var(--m);color:var(--dim);margin-top:4px}
-
-/* flow strip */
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:28px;counter-reset:f}
-.flow figure{counter-increment:f}
-.flow img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border:1.5px solid var(--faint)}
-figcaption{font-size:10px;font-weight:500;color:var(--dim);margin-top:8px;line-height:1.5}
-figcaption b{color:var(--ink);font-weight:700}
-
-/* component cards */
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
-.card{border:1.5px solid var(--ink);display:flex;flex-direction:column;background:rgba(10,10,11,.75)}
-.card.wide{grid-column:1/-1}
-.card h3{background:var(--ink);color:var(--page);font:700 11px var(--m);letter-spacing:.07em;text-transform:uppercase;padding:9px 16px;display:flex;justify-content:space-between;gap:12px}
-.card h3 em{font-style:normal;color:#55565a}
-.stage{min-height:220px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;padding:28px 20px;border-bottom:1px solid var(--ln);position:relative}
-.stage img{max-width:100%;display:block}
-.why{padding:14px 16px 18px;font-size:14.5px}
-.why p{margin:0}.why p+p{margin-top:8px}
-.why .use{font:500 10px/1.6 var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-top:10px}
-.hint{position:absolute;left:12px;bottom:8px;font:500 9.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
-
-/* ===== the real components, same values as the final ===== */
-/* pill button with a target */
-.fb{all:unset;position:relative;display:inline-flex;align-items:center;cursor:pointer;background:var(--ink);color:var(--page);border:1.5px solid var(--ink);border-radius:999px;height:42px;padding:0 20px 0 42px;font:700 11.5px/1 var(--m);letter-spacing:.07em;text-transform:uppercase;transition:background .25s,color .25s;box-sizing:border-box}
-.fb.sm{height:32px;padding:0 14px 0 32px;font-size:10.5px}
-.fb .nu{position:absolute;left:14px;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box}
-.fb.sm .nu{left:10px;width:14px;height:14px;margin-top:-7px}
-.fb .nu::before{content:'';position:absolute;inset:3px;border-radius:50%;background:currentColor;transition:inset .25s cubic-bezier(.3,1.6,.4,1)}
-.fb:hover{background:transparent;color:var(--ink)}.fb:hover .nu::before,.fb.div .nu::before{inset:0}
-.fb:focus-visible,.tg:focus-visible,.steps button:focus-visible,.list button:focus-visible,.fs:focus-visible,.chip:focus-visible{outline:1px dashed var(--ink);outline-offset:4px}
-/* steps */
-.steps{list-style:none;padding:2px;margin:0;display:inline-flex;border:1.5px solid var(--ink);border-radius:999px}
-.steps button{all:unset;cursor:pointer;padding:5px 9px;border-radius:999px;font:700 9.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);transition:color .2s,background .2s}
-.steps button:hover{color:var(--ink)}.steps button[aria-current=step]{background:var(--ink);color:var(--page)}
-/* list */
-.list{list-style:none;padding:0;width:250px;border-top:1.5px solid var(--ink)}
-.list button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.09);font:500 11.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);transition:color .25s}
-.list button:hover,.list button[aria-pressed=true]{color:var(--ink)}.list button[aria-pressed=true]{font-weight:700}
-.list .cell{position:relative;width:16px;height:16px;flex:none;border:1.5px solid var(--faint);border-radius:50%;transition:background .2s,border-color .2s}
-.list .cell::before,.list .cell::after{content:'';position:absolute;background:var(--faint);left:50%;top:50%}
-.list .cell::before{width:1.5px;height:8px;margin:-4px 0 0 -.75px}.list .cell::after{width:8px;height:1.5px;margin:-.75px 0 0 -4px}
-.list .cell i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--page);scale:0;z-index:1;transition:scale .35s cubic-bezier(.3,1.5,.4,1)}
-.list button:hover .cell{border-color:var(--ink)}.list button:hover .cell::before,.list button:hover .cell::after{background:var(--ink)}
-.list button[aria-pressed=true] .cell{background:var(--ink);border-color:var(--ink)}.list button[aria-pressed=true] .cell::before,.list button[aria-pressed=true] .cell::after{display:none}.list button[aria-pressed=true] .cell i{scale:1}
-.list small{margin-left:auto;font:700 11px var(--m);color:inherit}
-/* slider */
-.sl{width:260px}
-.fsl-h{display:flex;justify-content:space-between;align-items:baseline;font:500 10.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}.fsl-h .v{color:var(--ink);font-weight:700}
-.fs{position:relative;height:28px;--v:.5;cursor:ew-resize;touch-action:none;outline:none}
-.fs::before{content:'';position:absolute;left:12px;right:12px;top:50%;height:10px;margin-top:-5px;background:repeating-linear-gradient(115deg,var(--faint) 0 1.5px,transparent 1.5px 6px)}
-.fs::after{content:'';position:absolute;left:12px;top:50%;height:10px;margin-top:-5px;width:calc((100% - 24px)*var(--v));background:repeating-linear-gradient(115deg,var(--ink) 0 3.5px,transparent 3.5px 6px)}
-.fs b{position:absolute;z-index:1;top:50%;left:calc(12px + (100% - 24px)*var(--v));width:14px;height:14px;margin:-7px;background:var(--ink);rotate:45deg;box-shadow:0 0 0 3px var(--page);transition:scale .25s}
-.fs.drag b,.fs:hover b{scale:1.35}
-/* toggle */
-.tg{all:unset;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:500 11px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
-.tg i{position:relative;display:block;width:34px;height:18px;border:1.5px solid var(--faint);border-radius:999px;box-sizing:border-box;transition:background .25s,border-color .25s}
-.tg b{position:absolute;top:2.5px;left:3px;width:10px;height:10px;border-radius:50%;background:var(--dim);transition:left .45s cubic-bezier(.6,0,.2,1),background .25s}
-.tg[aria-checked=true]{color:var(--ink);font-weight:700}.tg[aria-checked=true] i{background:var(--ink);border-color:var(--ink)}.tg[aria-checked=true] b{left:18px;background:var(--page)}
-.col{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
-/* readout */
-.rd{display:grid;grid-template-columns:1fr auto;gap:5px 10px;width:250px;font:500 10.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);border-top:1.5px solid var(--ink);padding-top:9px}
-.rd b{color:var(--ink);font-weight:700;text-align:right}.rd .c{display:inline-flex;gap:3px}.rd .c i{width:18px;height:11px;border-radius:3px;display:block}
-/* mark chips */
-.chips{display:flex;gap:6px}
-.chip{all:unset;cursor:default;width:36px;height:36px;border:1.5px solid var(--faint);border-radius:9px;display:grid;place-items:center;color:var(--dim);box-sizing:border-box;transition:color .2s,border-color .2s,background .2s}
-.chip svg{width:22px;height:22px}.chip svg *{stroke-width:2.6}
-.chip:hover{border-color:var(--ink);color:var(--ink)}
-.chip[data-sel=a]{background:var(--ver);border-color:var(--ver);color:var(--page)}.chip[data-sel=b]{background:var(--vio);border-color:var(--vio);color:var(--page)}
-.habs{display:grid;grid-template-columns:repeat(5,auto);gap:4px 14px;font:500 9.5px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-top:10px;text-align:center}
-/* window that draws itself */
-.win{position:relative;width:300px;padding:0 18px 16px;background:rgba(10,10,11,.9)}
-.win .ln{position:absolute;background:var(--ink)}
-.win .lt,.win .lb{left:0;right:0;height:1.5px}.win .lr,.win .ll{top:0;bottom:0;width:1.5px}
-.win .lt{top:0;transform-origin:0 50%}.win .lr{right:0;transform-origin:50% 0}.win .lb{bottom:0;transform-origin:100% 50%}.win .ll{left:0;transform-origin:50% 100%}
-@keyframes lnH{from{transform:scaleX(0)}to{transform:none}}@keyframes lnV{from{transform:scaleY(0)}to{transform:none}}@keyframes show{from{opacity:0}to{opacity:1}}
-.win.in .lt{animation:lnH .4s cubic-bezier(.7,0,.2,1) both}.win.in .lr{animation:lnV .4s cubic-bezier(.7,0,.2,1) .08s both}.win.in .lb{animation:lnH .4s cubic-bezier(.7,0,.2,1) .16s both}.win.in .ll{animation:lnV .4s cubic-bezier(.7,0,.2,1) .24s both}
-.win.in .body{animation:show .35s .35s both}
-.win h4{background:var(--ink);color:var(--page);margin:0 -18px 12px;padding:9px 18px;font:600 18px var(--f);letter-spacing:-.01em}
-.win p{font:400 10.5px/1.5 var(--m);color:var(--dim);letter-spacing:.04em}
-/* diamond handle demo */
-#hd{display:block;touch-action:none;cursor:default}
-
-/* rules table */
-.tbl{width:100%;border-collapse:collapse;margin-top:24px;font-size:14px}
-.tbl th{font-size:10px;font-weight:700;text-align:left;color:var(--dim);padding:0 10px 8px 0;border-bottom:1.5px solid var(--ink)}
-.tbl td{padding:7px 10px 7px 0;border-bottom:1px solid var(--ln);vertical-align:top}
-.tbl td:first-child{font-size:11px;font-weight:700;white-space:nowrap}
-.tbl td:nth-child(2){font-family:var(--m);font-size:12px}
-.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1.5px solid var(--ink);margin-top:24px}
-.rule{padding:16px;border-right:1px solid var(--ln)}.rule:last-child{border-right:0}
-.rule b{display:block;font-size:10.5px;font-weight:700;margin-bottom:6px}
-.rule p{font-size:14.5px}
-
-.shot{border:1.5px solid var(--faint);width:100%;display:block}
-footer{border-top:1.5px solid var(--ink);padding:28px 0 60px}
-footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
-footer small{font:500 10px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
-
-@media (max-width:860px){.two,.grid,.rules{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,1fr)}.keys{grid-template-columns:1fr 1fr}.keys>div:nth-child(2){border-right:0}.rule{border-right:0;border-bottom:1px solid var(--ln)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+<title>Final W3-2 &middot; UI kit of By Our Own Measure &middot; Advanced Interface</title>
 </head>
 <body>
 
-<div class="top"><div class="wrap">
-  <a class="brand" href="../index.html">Advanced Interface</a>
-  <nav><a href="../index.html">Timeline</a><a href="many-minds-field.html">Open the final</a><a href="#components">Components</a><a href="#rules">Rules</a></nav>
-</div></div>
+<meta name="claude:search" content="Every interface component of the By Our Own Measure website on one page, live and clickable: buttons, tabs, toggles, slider, sense list, steps, navigation, tooltip, loader, search field, filter chips, segmented control, combobox, range slider, accordion, pagination, dialog and toast, empty state, and the measure card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a studio's specimen sheet
+   IDEA every part is a body of grid tiles with rounded outer corners and concave inner joins; numbers sit in notch labels
+   PICTURE generated stepped bodies with count labels in their notches
+   COLOUR yellow ground, blue body and ink, paper labels, white figure panels
+   TYPE Inter Tight 700 display + 400/500 text, DM Mono for numbers
+   LAYOUT title over the full-width specimen; rule bands below; components on yellow; card on blue */
+:root{color-scheme:dark;--b:#e8ecf4;--y:#101827;--p:#1b2638;--w:#16213a;--l:#36445e;--e:cubic-bezier(.3,.7,.2,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--y);color:var(--b);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.paper{background:var(--p)}.blue{background:var(--b);color:var(--p)}
+h1{font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-.045em;font-weight:700;margin:0 0 14px}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.08;letter-spacing:-.03em;font-weight:700;margin:0 0 10px}
+h3{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
+p{margin:0 0 10px;max-width:62ch}
+.lead{font-size:clamp(17px,1.6vw,20px);max-width:44ch}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end}
+.top .act{justify-self:end;display:flex;gap:10px;flex-wrap:wrap}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:"Inter Tight",system-ui,sans-serif}
+svg .mono{font-family:"DM Mono",ui-monospace,monospace}
+.hero svg{margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px;margin-top:28px}
+.cell{display:flex;flex-direction:column;gap:10px}
+.cell .fig{background:var(--w);border-radius:22px;padding:18px}
+.rule{font-size:14px;line-height:1.45}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:24px;margin-top:28px}
+.sw div{display:flex;flex-direction:column;gap:6px}
+.sw i{display:block;width:84px;height:84px;border-radius:22px;border:1.4px solid var(--b)}
+.sw b{font-size:17px}.sw code{font:13px "DM Mono",monospace;opacity:.7}.sw span{font-size:14px;line-height:1.4}
+.st{display:grid;grid-template-columns:90px repeat(5,minmax(0,1fr));gap:10px 14px;align-items:center;margin-top:24px}
+.st .h{font-size:13px;font-weight:700}
+.st .fig{background:var(--w);border-radius:16px;padding:10px}
+.mo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:28px;margin-top:24px}
+.mo .fig{background:var(--w);border-radius:22px;padding:18px 18px 12px}
+.time{font-size:14px;display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin-top:8px}
+.comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:40px 32px;margin-top:28px}
+.comp>div{display:flex;flex-direction:column;gap:12px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lab b{font-size:15px}.lab span{font-size:13px;opacity:.75}
+.btn{font:500 16px "Inter Tight";color:var(--b);background:transparent;border:1.4px solid var(--b);border-radius:14px;padding:11px 20px;cursor:pointer;transition:background .24s var(--e),color .24s var(--e)}
+.btn:hover{background:rgba(232,236,244,.14)}
+.btn:active,.btn.f{background:var(--b);color:var(--p)}
+.btn.f:hover{background:#ffffff}
+.btn:focus-visible{outline:2px solid var(--b);outline-offset:3px}
+.btn.o{width:46px;height:46px;padding:0;font-size:20px}
+.btn[disabled]{border-style:dashed;border-color:rgba(232,236,244,.45);color:rgba(232,236,244,.5);background:transparent;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tg{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:16px;user-select:none}
+.tg svg{width:70px}
+#cSl:focus{outline:none}#cSl:focus-visible{outline:2px solid var(--b);outline-offset:4px;border-radius:8px}
+.tg:focus-visible{outline:2px solid var(--b);outline-offset:4px;border-radius:8px}
+.fld{display:flex;align-items:center;border:1.4px solid var(--b);border-radius:14px;padding:4px 4px 4px 18px;max-width:360px}
+.fld input{flex:1;border:0;background:transparent;font:16px "Inter Tight";color:var(--b);outline:none;padding:8px 0}
+.fld input::placeholder{color:var(--b);opacity:.55}
+.fld:focus-within{background:rgba(232,236,244,.08)}
+.fld button{width:40px;height:40px;border-radius:10px;border:0;background:var(--b);color:var(--p);font-size:18px;cursor:pointer}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:32px;align-items:center}
+.foot{font-size:14px;opacity:.85}
+/* motion: tiles step in, bridges slide across; no bounce, no idle movement */
+.tl{transform-box:fill-box;transform-origin:center;transition:transform .64s var(--e),opacity .5s var(--e)}
+.pre .tl{transform:scale(.2);opacity:0;transition:none}
+.br{transform-box:fill-box;transform-origin:left center;transition:transform .5s var(--e)}
+.br.v{transform-origin:center top}
+.br.off{transform:scale(0,1)}.br.v.off{transform:scale(1,0)}
+.fd{transition:opacity .24s var(--e)}
+.sl{transition:transform .44s var(--e),opacity .3s var(--e)}
+.hit{fill:transparent;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.tl,.br,.fd,.sl{transition:none!important}}
+@media(max-width:760px){.top,.card{grid-template-columns:minmax(0,1fr)}.top .act{justify-self:start}.st{grid-template-columns:repeat(5,minmax(0,1fr))}.st .rh{grid-column:1/-1}.st .ch{display:none}}
+.cbx{position:relative;max-width:360px}#cCbx{margin-top:10px}
+.dlg{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px}
+.dlg[hidden]{display:none}
+.dbg{position:absolute;inset:0;background:rgba(16,24,39,.82);animation:dF .3s var(--e)}
+.dp{position:relative;width:min(460px,100%);color:var(--p)}
+.dsv{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.dc{position:relative;padding:20px 24px 26px;display:flex;flex-direction:column;gap:16px;animation:dF .4s var(--e) .25s both}
+.dc h3{font-size:20px;margin:0;color:var(--p)}
+.dch{display:flex;gap:10px}
+.dch button,.dbt button{font:500 15px "Inter Tight";border-radius:12px;padding:9px 16px;cursor:pointer;border:1.4px solid var(--p);background:transparent;color:var(--p);transition:background .24s var(--e),color .24s var(--e)}
+.dch button:hover,.dbt .dno:hover{background:rgba(27,38,56,.16)}
+.dch button[aria-checked=true],.dbt .dok{background:var(--p);color:var(--b)}
+.dbt .dok:hover{background:#fff}
+.dch button:focus-visible,.dbt button:focus-visible{outline:2px solid var(--p);outline-offset:3px}
+.dpv{width:100%;background:var(--p);border-radius:14px}
+.dbt{display:flex;justify-content:flex-end;gap:10px}
+@keyframes dF{from{opacity:0}}
+/* closing runs in order: the words leave first, the body folds back after them, the ground clears last */
+.dlg.cl .dc{opacity:0;transition:opacity .2s var(--e);animation:none}.dlg.cl .dbg{opacity:0;transition:opacity .38s var(--e) .42s;animation:none}.dlg.cl{pointer-events:none}
+.toast{position:fixed;left:50%;bottom:28px;z-index:60;width:260px;height:52px;transform:translate(-50%,calc(100% + 48px));opacity:0;visibility:hidden;transition:transform .5s var(--e),opacity .3s var(--e),visibility 0s .5s;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .5s var(--e),opacity .3s var(--e)}
+.toast svg{position:absolute;inset:0;width:100%;height:100%}
+.toast span{position:absolute;left:96px;top:0;line-height:52px;color:var(--p);font-weight:500}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.dbg,.dc{animation:none}}
+.kh{padding-bottom:8px!important}.kh .kl{font:500 14px "DM Mono",monospace;letter-spacing:.02em}.kh h1{margin:.2em 0 .1em}</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
+<filter id="fb" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.4"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20"/></filter>
+<filter id="fo" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.4" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20" result="g"/><feMorphology in="g" operator="erode" radius="1.3" result="e"/><feComposite in="g" in2="e" operator="out"/></filter>
+<filter id="fbS" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20"/></filter>
+<filter id="foS" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20" result="g"/><feMorphology in="g" operator="erode" radius="1.1" result="e"/><feComposite in="g" in2="e" operator="out"/></filter>
+<filter id="fbL" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20"/></filter>
+<filter id="foL" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20" result="g"/><feMorphology in="g" operator="erode" radius="1.4" result="e"/><feComposite in="g" in2="e" operator="out"/></filter>
+<filter id="ghp" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.5" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9" result="g"/><feMorphology in="g" operator="dilate" radius="8" result="d"/><feMorphology in="d" operator="erode" radius="1.2" result="e"/><feComposite in="d" in2="e" operator="out" result="ln"/><feFlood flood-color="#1b2638" flood-opacity=".55"/><feComposite in2="ln" operator="in"/></filter>
+<filter id="ghb" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.5" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9" result="g"/><feMorphology in="g" operator="dilate" radius="6" result="d"/><feMorphology in="d" operator="erode" radius="1.1" result="e"/><feComposite in="d" in2="e" operator="out" result="ln"/><feFlood flood-color="#e8ecf4" flood-opacity=".5"/><feComposite in2="ln" operator="in"/></filter>
+<filter id="gp" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.5"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9"/></filter>
+</defs></svg>
 
-<header class="hd"><div class="wrap">
-  <div class="k">Final W3-2 &middot; Dec 5, 2026</div>
-  <h1>Components of<br>Many Minds Field</h1>
-  <p class="lead">We cannot look inside another mind. We only ever see how it responds. So every component in this final is built to <em>respond</em> rather than explain.</p>
-  <div class="tags"><span>final</span><span>components</span><span>design system</span><span>many minds</span></div>
-</div></header>
-
-<section><div class="wrap two">
-  <div>
-    <div class="num">The idea</div>
-    <h2>An interpreter that is not human</h2>
-    <p>This final is combined with my Many Minds class. There, the question is how we decide that something has a mind. Usually we judge by our own standard: can it talk to us, does it notice what we notice. An octopus, a fungus or a machine fails that test because the test is ours.</p>
-    <p>In philosophy of mind, behaviour is the only window we have into another mind. I took that literally for the interface. The site never tells the visitor what it is. It reads what they bring (where they click, how far they pull, how fast they move, their colours and sound) and answers in its own language of lines, rings and diamonds.</p>
-  </div>
-  <div>
-    <div class="num">What that means for components</div>
-    <h2>Signs, not words</h2>
-    <p>Every component is a solid white sign on black, the way instruments on a flight deck are read at a glance. Labels are short mono capitals. Meaning sits in the shape and in how it moves: a target fills, a diamond slides along a line, a box draws itself with four lines.</p>
-    <p>Colour has one job only. <span style="color:var(--ver)">Orange</span> is what a human can also sense. <span style="color:var(--vio)">Violet</span> is what lies beyond the human range. Everything else stays black and white.</p>
-  </div>
+<section class="band kh"><div class="in"><span class="kl">UI kit · By Our Own Measure</span><h1>One tile, one join, one notch</h1><p class="lead">Every part of the site is a body of rounded blocks on one half grid. Hover tints it, pressing fills it, choosing joins it to its neighbour. Numbers sit in notches.</p></div></section>
+<section hidden class="band hero"><div class="in">
+ <div class="top">
+  <div><h1>Module system</h1>
+  <p class="lead">Every part of By Our Own Measure is a body of blocks and bars on one half grid, free in size and thickness. They round off at their outer corners and melt into each other at the inside ones. Numbers and words sit in labels set into the notches.</p></div>
+  <div class="act"><button class="btn" id="regrow">Grow new bodies</button><button class="btn f" id="replay">Replay the opening</button></div>
+ </div>
+ <svg id="hero" viewBox="0 0 1200 600" role="img" aria-label="Three free-form bodies of rounded blocks and bars with their part counts in notch labels"></svg>
 </div></section>
 
-<section><div class="wrap">
-  <div class="num">Tokens</div>
-  <h2>One style for every part</h2>
-  <div class="keys">
-    <div><div class="sw" style="background:#0a0a0b"></div><b>Ground #0A0A0B</b><small>with a 96&nbsp;px grid at 4.5&nbsp;% white</small></div>
-    <div><div class="sw" style="background:#f3f3f0"></div><b>Ink #F3F3F0</b><small>every sign, line and label</small></div>
-    <div><div class="sw" style="background:#fa4515"></div><b>Orange #FA4515</b><small>inside what you sense</small></div>
-    <div><div class="sw" style="background:#6f62ff"></div><b>Violet #6F62FF</b><small>beyond what you sense</small></div>
-  </div>
-  <div class="keys" style="border-top:0">
-    <div style="grid-column:span 2"><b style="font:600 30px/1 var(--f);letter-spacing:-.02em;text-transform:none">Inter Tight</b><small>titles 600, body 300</small></div>
-    <div style="grid-column:span 2"><b style="font-size:14px">JetBrains Mono</b><small>labels, values, buttons: capitals, 500 to 700, +7&nbsp;% tracking</small></div>
-  </div>
-  <div class="keys" style="border-top:0">
-    <div><b>Lines</b><small>1.5&nbsp;px, never hairline</small></div>
-    <div><b>Shapes</b><small>pill, target ring, diamond, slashes</small></div>
-    <div><b>Motion</b><small>one eased move, 0.25 to 1.1&nbsp;s, then still</small></div>
-    <div><b>Reduced motion</b><small>all animation off</small></div>
-  </div>
+<section hidden class="band paper"><div class="in">
+ <h2>One tile, one join, one notch</h2>
+ <p>Parts snap to a half grid but are free in size: a thin bar, a wide block, a single tile. Outer corners round to 0.3 of a tile; where two tiles meet at an inside corner, the corner fills with a concave curve of the same radius. Tiles never touch at a single point.</p>
+ <div class="grid3">
+  <div class="cell"><div class="fig"><svg id="gTile" viewBox="0 0 300 170"></svg></div><h3>Tile · the unit</h3><p class="rule">A square with rounded corners. Beings, senses, places, steps and slider marks are all one tile or a row of them. Filled when chosen or measured, outlined when only available.</p></div>
+  <div class="cell"><div class="fig"><svg id="gJoin" viewBox="0 0 300 170"></svg></div><h3>Join · the inside corner</h3><p class="rule">When tiles share an edge they become one body. The inside corner curves in, so a body reads as one soft piece, never as boxes stacked together.</p></div>
+  <div class="cell"><div class="fig"><svg id="gNotch" viewBox="0 0 300 170"></svg></div><h3>Notch · where numbers sit</h3><p class="rule">A label is a paper tile set into a gap in the body, with a ring of ground around it. Numbers in mono, words in sans. A body can carry several.</p></div>
+ </div>
 </div></section>
 
-<section><div class="wrap">
-  <div class="num">Where they live</div>
-  <h2>The flow of the final</h2>
-  <div class="flow">
-    <figure><img src="images/title.jpg" alt="Title screen with a spiral line under the words Many Minds" loading="lazy"><figcaption><b>01 Title</b><br>Spiral cue, no button</figcaption></figure>
-    <figure><img src="images/map.jpg" alt="Full-screen 3D map of strands in orange and violet around a white centre" loading="lazy"><figcaption><b>02 Map</b><br>113 beings around you</figcaption></figure>
-    <figure><img src="images/pattern.jpg" alt="Map with diamond handles on the left and a pattern of dots and crosses on the right" loading="lazy"><figcaption><b>03 Pattern</b><br>The map is the tool</figcaption></figure>
-    <figure><img src="images/you.jpg" alt="Full-screen pattern with camera and microphone toggles and a readout" loading="lazy"><figcaption><b>04 You</b><br>Camera, mic, pointer</figcaption></figure>
-    <figure><img src="images/poster.jpg" alt="Take-home poster: Many Minds title, the pattern of Mosquito in rings and plus marks, and a caption" loading="lazy" style="object-fit:contain;background:#0a0a0b"><figcaption><b>05 Take home</b><br>Poster PNG, 1800 &times; 2400</figcaption></figure>
-  </div>
+<section class="band paper" style="padding-top:0"><div class="in">
+ <h2>Colour has one job each</h2>
+ <div class="sw">
+  <div><i style="background:var(--b)"></i><b>Light</b><code>#e8ecf4</code><span>The only body colour, and all ink. A tile turns light when it is chosen or measured.</span></div>
+  <div><i style="background:var(--y)"></i><b>Night</b><code>#101827</code><span>Ground for everything and the ring around every label. Never a body.</span></div>
+  <div><i style="background:var(--p)"></i><b>Deep</b><code>#1b2638</code><span>Labels, and text on light.</span></div>
+  <div><i style="background:var(--w)"></i><b>Panel</b><code>#16213a</code><span>Figure panels only.</span></div>
+  <div><i style="background:var(--l);border-color:var(--l)"></i><b>Slate</b><code>#36445e</code><span>Off and unreachable states.</span></div>
+  <div><i style="background:#ffb547"></i><b>Amber</b><code>#ffb547</code><span>Warm parts of a pattern, and the chosen mark.</span></div>
+ </div>
 </div></section>
 
-<section id="components"><div class="wrap">
-  <div class="num">Components</div>
-  <h2>Each one, and why</h2>
-  <p class="muted" style="max-width:60ch">These are live and use the same values as the final. Try them.</p>
-
-  <div class="grid">
-
-    <article class="card">
-      <h3>Scroll cue <em>title</em></h3>
-      <div class="stage"><canvas id="spi" aria-label="A line winding downward"></canvas></div>
-      <div class="why"><p>A line winds down around an invisible tall cylinder and a diamond rides it off the bottom. There is no word &ldquo;scroll&rdquo; and no button.</p><p>The page shows a direction instead of giving an order, so people move on by instinct, the same way you would follow an animal's gaze.</p><p class="use">Used on the title. Any scroll, swipe or arrow key starts the loader.</p></div>
-    </article>
-
-    <article class="card">
-      <h3>Loader <em>hub and spoke</em></h3>
-      <div class="stage"><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><canvas id="ld" role="status" aria-label="Loading"></canvas><span class="mono" id="ldN" style="font-size:12px;font-weight:700">00/09</span></div><span class="hint">Click to replay</span></div>
-      <div class="why"><p>One ring in the middle (you) and nine rings placed at random around it. A line leaves the middle for each, one after another. When all are joined, loading is done.</p><p>It previews the map that follows: you at the centre, every other being reached by one line.</p><p class="use">Used once, between title and map. 2.6&nbsp;s.</p></div>
-    </article>
-
-    <article class="card">
-      <h3>Button <em>pill with a target</em></h3>
-      <div class="stage"><button class="fb" id="b1"><span class="nu"></span>Take it home</button><button class="fb sm" id="b2"><span class="nu"></span>Whole view</button></div>
-      <div class="why"><p>A solid white pill with a target ring at its left. On hover the pill empties and the target fills: the eye goes from the word to the sign.</p><p>The target is the same ring as the loader and the map's centre, so every action points back to &ldquo;you&rdquo;.</p><p class="use">Whole view (return the camera), Take it home (poster).</p></div>
-    </article>
-
-    <article class="card">
-      <h3>Steps <em>one pill in three parts</em></h3>
-      <div class="stage"><ol class="steps" id="steps"><li><button data-s="1" aria-current="step">01 Map</button></li><li><button data-s="2">02 Pattern</button></li><li><button data-s="3">03 You</button></li></ol></div>
-      <div class="why"><p>The three stages share one outline, and the current one is filled. It tells you where you are without a menu.</p><p>Changing step fades the screen out and in (0.32&nbsp;s) so the map, pattern and mirror feel like one space seen three ways.</p><p class="use">Top left on every stage.</p></div>
-    </article>
-
-    <article class="card">
-      <h3>Sense list <em>target that fills</em></h3>
-      <div class="stage"><ul class="list" id="list"></ul></div>
-      <div class="why"><p>Twelve senses, each with the number of beings measured for it. An empty ring with a plus means off. A filled ring means this sense is in the map and in the pattern.</p><p>The list is the &ldquo;legend&rdquo; of the other minds. Turning one on is choosing which window you look through.</p><p class="use">Left column, steps 1 to 3.</p></div>
-    </article>
-
-    <article class="card">
-      <h3>Slider <em>slashes and a diamond</em></h3>
-      <div class="stage"><div class="sl"><div class="fsl-h"><span>From you</span><span class="v" id="rv"></span></div><div class="fs" id="reach" role="slider" tabindex="0" aria-label="How far from the human range to look" aria-valuemin="0" aria-valuemax="100"><b></b></div></div></div>
-      <div class="why"><p>A bar of diagonal slashes; the part you have pulled turns thick and white. The handle is a diamond, the same sign used for the handles on the map.</p><p>Its value reads <span class="mono" style="font-size:12px">within you</span> until you pass the human range, then <span class="mono" style="font-size:12px">beyond</span>. The slider itself says where the human standard ends.</p><p class="use">&ldquo;From you&rdquo; on the map. Arrow keys work.</p></div>
-    </article>
-
-    <article class="card wide">
-      <h3>Diamond handle <em>a slider that lives on the map</em></h3>
-      <div class="stage" style="gap:40px">
-        <canvas id="hd" aria-label="Drag the diamonds along their lines"></canvas>
-        <img src="images/handles.jpg" alt="The handles in the final, with the tooltip open on High sound" style="width:320px;border:1.5px solid var(--faint)">
-        <span class="hint">Drag a diamond along its line</span>
-      </div>
-      <div class="why"><p>In last week's pattern generator there were twelve unnamed sliders. Now each slider <em>is</em> a sense on the map: a white diamond sitting on that sense's line. Pull it out from the centre and the value grows. Hover shows a white tooltip with the sense, what it sets in the pattern and its value.</p><p>Senses that belong together share one axis at its two ends (high sound up, low sound down), so a pair reads as one line through you.</p><p class="use">Step 2. Left: a live sketch of the behaviour. Right: the final.</p></div>
-    </article>
-
-    <article class="card">
-      <h3>Info box <em>Venn, you and it</em></h3>
-      <div class="stage"><img src="images/infobox.jpg" alt="Info box for Horse: for each sense, a white outlined circle for you and a filled orange or violet circle for the horse" style="width:100%;max-width:440px"></div>
-      <div class="why"><p>For each sense, two circles share an edge: yours is a white outline, the other being's is filled. Smaller and orange means less than you; larger and violet means beyond you.</p><p>The overlap is what you share. The crescent is what only one of you has. It compares without ranking.</p><p class="use">Opens when you choose a being. Hover never changes it; click outside closes it.</p></div>
-    </article>
-
-    <article class="card">
-      <h3>Window <em>made of four lines</em></h3>
-      <div class="stage"><div class="win in" id="win"><i class="ln lt"></i><i class="ln lr"></i><i class="ln lb"></i><i class="ln ll"></i><div class="body"><h4>Horse <span style="font:700 10px var(--m);color:#55565a;letter-spacing:.07em">ANIMAL</span></h4><p>A space that shows something is drawn by four lines, one after another, before its content appears.</p></div></div><span class="hint">Click to redraw</span></div>
-      <div class="why"><p>The info box does not pop in. Its frame is drawn side by side (0.4&nbsp;s each, staggered) and then the content fades in.</p><p>A window is how we look at another mind, so the window has to be built in front of you.</p><p class="use">The frame of the info box.</p></div>
-    </article>
-
-    <article class="card">
-      <h3>Mark tiles <em>where it lives</em></h3>
-      <div class="stage"><div><div class="chips" id="chips"></div><div class="habs"><span>rooted</span><span>land</span><span>air</span><span>electric</span><span>water</span></div></div></div>
-      <div class="why"><p>Five marks from last week's pattern, each tied to a habitat: water is a ring, land a plus, air a cross, rooted things a dot, electric things a star. A being that lives in two places gets two marks (orange and violet).</p><p>The visitor never picks a mark by taste; the being's world picks it.</p><p class="use">Step 2, &ldquo;Lives in&rdquo;. A display, not a control: set automatically when you choose a being (here: a seal, water + land).</p></div>
-    </article>
-
-    <article class="card">
-      <h3>Toggles <em>a pill that fills</em></h3>
-      <div class="stage"><div class="col"><button class="tg" role="switch" aria-checked="false"><i><b></b></i>Camera</button><button class="tg" role="switch" aria-checked="false"><i><b></b></i>Microphone</button><button class="tg" role="switch" aria-checked="true"><i><b></b></i>Names</button></div></div>
-      <div class="why"><p>Off is an outline with a grey dot. On fills the pill white and the dot crosses over.</p><p>Camera and microphone are opt-in only. They are read in the moment: nothing is recorded or saved, and the site never plays any sound. (These demos do not open your camera.)</p><p class="use">Step 3: Camera, Microphone. Step 1: Names. Step 2: Pattern only.</p></div>
-    </article>
-
-    <article class="card">
-      <h3>Readout <em>what it reads from you</em></h3>
-      <div class="stage"><div class="rd" id="rd"><span>Colours</span><b class="c"><i style="background:#fa4515"></i><i style="background:#6f62ff"></i></b><span>Light</span><b>---</b><span>Movement</span><b id="mv">000</b><span>Sound</span><b>---</b></div><span class="hint">Move your pointer here</span></div>
-      <div class="why"><p>Four numbers in three digits, like an instrument panel: the two colours the camera sees on you and behind you, light, movement and sound. Until the camera or microphone is on, your pointer is read instead.</p><p>It shows the visitor exactly what the interpreter takes from them, and nothing more.</p><p class="use">Step 3.</p></div>
-    </article>
-
-  </div>
+<section hidden class="band paper" style="padding-top:0"><div class="in">
+ <h2>Where text sits</h2>
+ <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))">
+  <div class="cell"><div class="fig"><svg id="tA" viewBox="0 0 260 130"></svg></div><p class="rule"><b>In a bar:</b> one word or short phrase, paper on blue, the bar as long as its word in whole tiles.</p></div>
+  <div class="cell"><div class="fig"><svg id="tB" viewBox="0 0 260 130"></svg></div><p class="rule"><b>In a notch label:</b> the number large in mono, its sentence in a second label beside it.</p></div>
+  <div class="cell"><div class="fig"><svg id="tC" viewBox="0 0 260 130"></svg></div><p class="rule"><b>Along a bar:</b> a longer note may run along a bar, small, in the bar's direction.</p></div>
+  <div class="cell"><div class="fig"><svg id="tD" viewBox="0 0 260 130"></svg></div><p class="rule"><b>Outside, top right:</b> the count, bold, as a caption for the whole body.</p></div>
+ </div>
 </div></section>
 
-<section id="rules"><div class="wrap">
-  <div class="num">Rules</div>
-  <h2>Nothing in the pattern is arbitrary</h2>
-  <p class="big">Choosing a being on the map sets its pattern. Every visual property comes from a stated rule.</p>
-  <div class="rules">
-    <div class="rule"><b>Where it lives &rarr; mark</b><p>Water ring, land plus, air cross, rooted dot, electric star. Two places, two marks.</p></div>
-    <div class="rule"><b>How many senses &rarr; complexity</b><p>One or two senses make a simple wave. Each extra sense adds another wave source, so many senses make a complex pattern.</p></div>
-    <div class="rule"><b>Each sense &rarr; one property</b><p>The being's measured value, compared with yours, sets that property. You can still pull each diamond.</p></div>
-  </div>
-  <table class="tbl">
-    <thead><tr><th>Sense</th><th>Pattern property</th><th>Paired with</th></tr></thead>
-    <tbody>
-      <tr><td>High sound</td><td>waves</td><td class="muted">Low sound, same axis</td></tr>
-      <tr><td>Low sound</td><td>echo</td><td class="muted">High sound</td></tr>
-      <tr><td>Strength</td><td>turn of the marks</td><td class="muted">Memory</td></tr>
-      <tr><td>Colour</td><td>hue</td><td class="muted">Heat</td></tr>
-      <tr><td>Smell</td><td>centre, left to right</td><td class="muted">Taste</td></tr>
-      <tr><td>Sharpness</td><td>grain</td><td class="muted">Field of view</td></tr>
-      <tr><td>Taste</td><td>line weight</td><td class="muted">Smell</td></tr>
-      <tr><td>Field of view</td><td>size</td><td class="muted">Sharpness</td></tr>
-      <tr><td>Heat</td><td>ground</td><td class="muted">Colour</td></tr>
-      <tr><td>Electric</td><td>balance of the two marks</td><td class="muted">Signal speed</td></tr>
-      <tr><td>Memory</td><td>centre, top to bottom</td><td class="muted">Strength</td></tr>
-      <tr><td>Signal speed</td><td>speed</td><td class="muted">Electric</td></tr>
-    </tbody>
-  </table>
-  <p class="muted" style="margin-top:18px;max-width:64ch">In step 3 the visitor is read on top of this: movement moves the centre and speeds the waves, sound scatters the marks and grows them, light shifts the balance, and the camera's two colours are mixed into the two mark colours.</p>
+<section class="band paper" style="padding-top:0"><div class="in">
+ <h2>States</h2>
+ <p>Hover tints, press fills, choosing joins. Nothing leans, breathes or follows the pointer.</p>
+ <div class="st" id="states"></div>
 </div></section>
 
-<section><div class="wrap two">
-  <div>
-    <div class="num">Status</div>
-    <h2>Built and next</h2>
-    <p><b class="mono" style="font-size:11px">Built:</b> all components above, the 3D map of 113 beings (animals, plants, fungi, bacteria, machines), the rule-based pattern, opt-in camera and microphone, and the poster.</p>
-    <p><b class="mono" style="font-size:11px">Next:</b> the screensaver export, checking every figure against its source (they are rounded and not yet verified), and refining the motion along one line on the map.</p>
-  </div>
-  <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">
-    <a class="fb" href="many-minds-field.html"><span class="nu"></span>Open the final</a>
-    <a class="fb sm" href="../index.html"><span class="nu"></span>Back to timeline</a>
-  </div>
+<section class="band paper" style="padding-top:0"><div class="in">
+ <h2>Motion</h2>
+ <div class="mo">
+  <div class="cell"><div class="fig"><svg id="mOpen" viewBox="0 0 420 160"></svg></div><div class="row"><button class="btn" id="mOpenB">Replay</button><span class="rule">Opening: tiles step in one by one along the body and melt into the ones before.</span></div></div>
+  <div class="cell"><div class="fig"><svg id="mJoin" viewBox="0 0 420 160"></svg></div><div class="row"><button class="btn" id="mJoinB">Join</button><span class="rule">Choosing: a bridge tile slides across between neighbours; letting go pulls it back.</span></div></div>
+ </div>
+ <div class="time"><b>Open</b><span>640 ms per tile, 45 ms apart</span><b>Join, release</b><span>500 ms</span><b>Change of state</b><span>420 ms cross-fade, old over new</span><b>Hover</b><span>240 ms tint, 440 ms slide</span><b>Easing</b><span>cubic-bezier(.3, .7, .2, 1) everywhere, no overshoot</span><b>Never</b><span>idle breathing, pointer following, wobble on click</span></div>
 </div></section>
 
-<footer><div class="wrap"><small>Advanced Interface &middot; Fall 2026 &middot; Younhee Han</small><small>Final W3-2</small></div></footer>
+<section class="band"><div class="in">
+ <h1>Components</h1>
+ <p class="lead">Every part of By Our Own Measure, live. Each is built from one rounded tile, its join and its notch.</p>
+ <h2 style="margin-top:40px">On the site</h2>
+ <div class="comp">
+  <div><div class="lab"><b>Buttons</b><span>bar, filled bar, tile</span></div>
+   <div class="row"><button class="btn f">Continue to Pattern</button><button class="btn">Whole view</button><button class="btn o" aria-label="Next">→</button><button class="btn" disabled>Off</button></div></div>
+  <div><div class="lab"><b>Tabs</b><span>bars joined by bridges</span></div><svg id="cTabs" viewBox="0 0 380 56"></svg></div>
+  <div><div class="lab"><b>Toggles</b><span>two sockets, one tile</span></div>
+   <div class="row" style="gap:28px"><label class="tg" data-on="1"><svg viewBox="0 0 70 34"></svg>Names</label><label class="tg" data-on="0"><svg viewBox="0 0 70 34"></svg>Camera</label></div></div>
+  <div><div class="lab"><b>Slider</b><span id="slV">06 / 10</span></div><svg id="cSl" viewBox="0 0 360 200" style="touch-action:none;cursor:pointer" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="10" aria-label="Distance from you"></svg><span class="rule">From you: one start point fans out into as many strands as the value, one at 1 and ten at 10. Drag, click or use the arrow keys.</span></div>
+  <div><div class="lab"><b>Sense list</b><span>chosen neighbours join</span></div><svg id="cList" viewBox="0 0 400 470"></svg></div>
+  <div><div class="lab"><b>Steps</b><span>the intro, as a staircase</span></div><svg id="cSteps" viewBox="0 0 420 300"></svg></div>
+  <div><div class="lab"><b>Navigation</b><span>the path to where you are fills</span></div><svg id="cNav" viewBox="0 0 390 230"></svg></div>
+  <div><div class="lab"><b>Tooltip and tags</b><span>a stepped leader from its point</span></div><svg id="cTip" viewBox="0 0 380 160"></svg></div>
+  <div><div class="lab"><b>Loader</b><span>a stepped body that keeps re-forming</span></div><svg id="cLd" viewBox="0 0 180 130" style="max-width:240px"></svg></div>
+  <div><div class="lab"><b>Search field</b><span>bar with a tile to go</span></div><form class="fld" onsubmit="event.preventDefault()"><input id="q" placeholder="Name a being" aria-label="Name a being"><button aria-label="Search">→</button></form></div>
+ </div>
+</div></section>
 
-<script>
-(()=>{
-const $=id=>document.getElementById(id),clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,RM=matchMedia('(prefers-reduced-motion: reduce)').matches,DPR=Math.min(2,devicePixelRatio||1);
-const size=(c,w,h)=>{c.width=w*DPR;c.height=h*DPR;c.style.width=w+'px';c.style.height=h+'px';const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);return x};
+<section class="band" id="more" style="padding-top:0"><div class="in">
+ <h2>Proposed</h2>
+ <div class="comp">
+  <div><div class="lab"><b>Filter chips</b><span id="chV">125 shown</span></div><svg id="cChip" viewBox="0 0 400 110"></svg></div>
+  <div><div class="lab"><b>Segmented control</b><span>one body, the fill slides</span></div><svg id="cSeg" viewBox="0 0 360 56" style="max-width:360px"></svg></div>
+  <div><div class="lab"><b>Combobox</b><span>compare with another being</span></div><div class="cbx"><form class="fld" onsubmit="event.preventDefault()"><input id="cbQ" placeholder="Compare with…" aria-label="Compare with another being" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cCbx"><button type="button" id="cbB" aria-label="Open list">↓</button></form><svg id="cCbx" viewBox="0 0 360 10" role="listbox"></svg></div></div>
+  <div><div class="lab"><b>Range slider</b><span id="rgV">depth 02 – 05</span></div><svg id="cRg" viewBox="0 0 380 110" style="touch-action:none;cursor:pointer" role="group" tabindex="0" aria-label="Depth range"></svg></div>
+  <div><div class="lab"><b>Accordion</b><span>one open at a time</span></div><svg id="cAcc" viewBox="0 0 400 200"></svg></div>
+  <div><div class="lab"><b>Pagination</b><span>next being</span></div><svg id="cPg" viewBox="0 0 400 96"></svg></div>
+  <div><div class="lab"><b>Dialog and toast</b><span>save the pattern</span></div><div class="row"><button class="btn f" id="dlgB">Download pattern</button></div></div>
+  <div><div class="lab"><b>Empty state</b><span>a missing tile</span></div><svg id="cEmp" viewBox="0 0 380 150"></svg><div class="row"><button class="btn" id="empB">Use the pointer instead</button></div></div>
+ </div>
+</div></section>
+<div class="dlg" id="dlg" hidden><div class="dbg" data-x></div><div class="dp" role="dialog" aria-modal="true" aria-labelledby="dlgT"><svg class="dsv" aria-hidden="true"></svg><div class="dc"><h3 id="dlgT">Download pattern</h3><div class="dch" role="radiogroup" aria-label="What to save"><button type="button" role="radio" aria-checked="true" data-v="0">Poster</button><button type="button" role="radio" aria-checked="false" data-v="1">Screensaver</button></div><svg class="dpv" viewBox="0 0 300 150" aria-hidden="true"></svg><div class="dbt"><button type="button" class="dno" data-x>Cancel</button><button type="button" class="dok" id="dlgS">Save</button></div></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><svg viewBox="0 0 260 52" aria-hidden="true"></svg><span>Poster saved</span></div>
+<section class="band blue"><div class="in card">
+ <div><h2>The measure card</h2><p>A being's card is a body of tiles: our grid, our numbers. Words sit in notches cut into it. The chart follows the sense map: you at the centre, one axis per sense. Each measure is a pair, your dashed ring and the dog's disc. The disc is sized by area, and slides outward when it senses more than you, inward when less.</p></div>
+ <svg id="cCard" viewBox="0 0 960 480" role="img" aria-label="Yellow tile card with text in notches and a radial chart"></svg>
+</div></section>
 
-/* spiral scroll cue (same drawing as the final) */
-{const c=$('spi'),w=96,h=190,x=size(c,w,h),R=26,cx=w/2,top=14,bot=h-22,TURNS=4.5,N=220;
- (function f(now){const t=RM?0:now/1000;x.clearRect(0,0,w,h);x.lineCap='round';const ph=-t*1.6,pt=u=>{const a=u*TURNS*6.283+ph;return[cx+Math.cos(a)*R,top+(bot-top)*u+Math.sin(a)*R*.28,Math.sin(a)]};
-  for(const front of[0,1]){x.strokeStyle=front?'#f3f3f0':'rgba(243,243,240,.22)';x.lineWidth=front?2.2:1.2;x.beginPath();let pen=false;for(let i=0;i<=N;i++){const q=pt(i/N);if((q[2]>=0)==!!front){pen?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);pen=true}else pen=false}x.stroke()}
-  const u=(t*.32)%1,q=pt(u),z=q[2]>=0?6:4;x.globalAlpha=(q[2]>=0?1:.4)*Math.min(1,u*8,(1-u)*8);x.fillStyle='#f3f3f0';x.beginPath();x.moveTo(q[0],q[1]-z);x.lineTo(q[0]+z,q[1]);x.lineTo(q[0],q[1]+z);x.lineTo(q[0]-z,q[1]);x.fill();x.globalAlpha=1;
-  const o=(t*.9)%1;x.strokeStyle='#f3f3f0';x.lineWidth=2.2;x.globalAlpha=1-o;x.beginPath();x.moveTo(cx,bot+8+o*6);x.lineTo(cx,bot+16+o*6);x.stroke();x.globalAlpha=1;
-  if(!RM)requestAnimationFrame(f)})(performance.now())}
+<section hidden class="band"><div class="in"><p class="foot">Draft for review. Not applied to the website yet: once this looks right, it replaces the sense list, slider, tabs, navigation, loader, tooltip and info card there.</p></div></section>
+<script>{
+const B='#e8ecf4',Y='#101827',P='#1b2638',W='#fff',L='#36445e',NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a||{})e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const $=id=>document.getElementById(id);
+const cv=document.createElement('canvas').getContext('2d');
+const tw=(s,fs,w,f)=>{cv.font=`${w||500} ${fs}px ${f||'"Inter Tight"'}`;return cv.measureText(s).width};
+const txt=(p,x,y,s,a)=>{const t=el('text',Object.assign({x,y,'font-size':14,'font-weight':500,fill:B,'dominant-baseline':'central'},a),p);t.textContent=s;return t};
+// state changes cross-fade: the old drawing lies on top and fades out while the new one shows through, so a fill never snaps
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const xf=(s,fn)=>{if(RM){fn();return}const old=[...s.childNodes];fn();const g=el('g',{style:'pointer-events:none;transition:opacity .42s cubic-bezier(.4,0,.2,1)'},s);old.forEach(n=>g.appendChild(n));g.getBoundingClientRect();requestAnimationFrame(()=>g.style.opacity=0);setTimeout(()=>g.remove(),480)};
+const play=svg=>{svg.classList.add('pre');svg.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>svg.classList.remove('pre')))};
+const G=(p,f,a)=>el('g',Object.assign({filter:`url(#${f})`},a),p);
+// a tile or bar; the filter rounds outer corners and fills inside corners
+const R=(p,x,y,w,h,a)=>el('rect',Object.assign({x:x-.4,y:y-.4,width:w+.8,height:h+.8,fill:B},a),p);
+// a notch label: paper tile with a ring of ground around it
+const lab=(p,x,y,s,o={})=>{const fs=o.fs||22,mono=o.mono!==false,f=mono?'"DM Mono"':'"Inter Tight"',w=tw(s,fs,500,f)+(o.pad||22)*2,h=o.h||fs*1.9;
+ el('rect',{x,y,width:w,height:h,rx:Math.min(14,h*.32),fill:P,stroke:o.ring||Y,'stroke-width':7,'paint-order':'stroke'},p);
+ txt(p,x+w/2,y+h/2+1,s,{'text-anchor':'middle','font-size':fs,class:mono?'mono':'',fill:B});return w};
+const RN=s=>{let q=s;return()=>(q=q*16807%2147483647)/2147483647};
 
-/* hub-and-spoke loader (same as the final), replays on click */
-{const c=$('ld'),lab=$('ldN'),w=340,h=230,x=size(c,w,h);let run=0;
- const go=()=>{const id=++run,N=9,cx=w/2,cy=h/2,R=7,P=[];for(let i=0;i<N;i++){const a=i/N*6.283+(Math.random()-.5)*.45-1.571,r=52+Math.random()*52;P.push([cx+Math.cos(a)*r*1.25,cy+Math.sin(a)*r,a,Math.hypot(Math.cos(a)*r*1.25,Math.sin(a)*r)])}
-  P.sort(()=>Math.random()-.5);const t0=performance.now(),T=RM?200:2600;
-  (function f(now){if(id!==run)return;const u=clamp((now-t0)/T)*N,k=Math.floor(u);x.clearRect(0,0,w,h);x.strokeStyle='#f3f3f0';x.lineWidth=2;x.lineCap='round';x.beginPath();x.arc(cx,cy,R,0,6.283);x.stroke();
-   P.forEach((q,i)=>{const pr=clamp(u-i),e=pr<.5?2*pr*pr:1-Math.pow(-2*pr+2,2)/2,ux=(q[0]-cx)/q[3],uy=(q[1]-cy)/q[3],a=R+5,b=q[3]-R-5;x.globalAlpha=pr>=1?1:.35;x.beginPath();x.arc(q[0],q[1],R,0,6.283);x.stroke();x.globalAlpha=1;
-    if(e>0){x.beginPath();x.moveTo(cx+ux*a,cy+uy*a);x.lineTo(cx+ux*(a+(b-a)*e),cy+uy*(a+(b-a)*e));x.stroke()}});
-   lab.textContent=String(Math.min(N,k)).padStart(2,'0')+'/'+String(N).padStart(2,'0');if(u<N)requestAnimationFrame(f)})(t0)};
- const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){go();io.disconnect()}});io.observe(c);c.parentElement.parentElement.addEventListener('click',go)}
+/* ---------- hero: stepped bodies grown on the grid ---------- */
+let seed=7;
+function walk(n,cw,ch,rn){const S=new Set(),O=[],D=[[1,0],[0,1],[-1,0],[0,-1]],k=(a,b)=>a+','+b;let x=Math.floor(cw/2),y=Math.floor(ch/2),d=Math.floor(rn()*4);S.add(k(x,y));O.push([x,y]);
+ // a new tile may not close a 2x2 block, so bodies stay one tile thick like drawn strokes
+ const blk=(a,b)=>[[0,0],[-1,0],[0,-1],[-1,-1]].some(([u,v])=>[[0,0],[1,0],[0,1],[1,1]].every(([i,j])=>(a===a+0&&u+i===0&&v+j===0)||S.has(k(a+u+i,b+v+j))));
+ let g=0;while(O.length<n&&g++<6000){if(rn()<.2&&O.length>2)[x,y]=O[Math.floor(rn()*O.length)];if(rn()<.5)d=(d+(rn()<.5?1:3))%4;const len=1+Math.floor(rn()*3);
+  for(let i=0;i<len&&O.length<n;i++){const nx=x+D[d][0],ny=y+D[d][1];if(nx<0||ny<0||nx>=cw||ny>=ch)break;if(!S.has(k(nx,ny))&&blk(nx,ny))break;x=nx;y=ny;if(!S.has(k(x,y))){S.add(k(x,y));O.push([x,y])}}}
+ return{O,S}}
+// free-form bodies: blocks and bars of many sizes on a half grid, each attached along a side of another
+function grow(n,cw,ch,rn){const K=[[1,3,8],[1,3,8],[2,2,4],[2,4,7],[3,3,5],[4,4,6]],P=[],C=new Set(),k=(x,y)=>x+','+y;
+ const fits=(q,par)=>{if(q.x<0||q.y<0||q.x+q.w>cw||q.y+q.h>ch)return false;for(const o of P){if(o===par)continue;if(q.x<o.x+o.w+1&&q.x+q.w+1>o.x&&q.y<o.y+o.h+1&&q.y+q.h+1>o.y)return false}
+  for(const o of P)if(o===par&&q.x<o.x+o.w&&q.x+q.w>o.x&&q.y<o.y+o.h&&q.y+q.h>o.y)return false;return true};
+ const pick=()=>{const t=K[Math.floor(rn()*K.length)],a=t[0],l=t[1]+Math.floor(rn()*(t[2]-t[1]+1));return rn()<.5?[l,a]:[a,l]};
+ {const[w,h]=pick();P.push({x:Math.floor((cw-w)/2),y:Math.floor((ch-h)/2),w,h})}
+ let g=0;while(P.length<n&&g++<3000){const p=P[Math.floor(rn()*P.length)],[w,h]=pick(),sd=Math.floor(rn()*4),q={w,h};
+  if(sd<2){q.x=sd?p.x+p.w:p.x-w;const lo=p.y-h+2,hi=p.y+p.h-2;if(hi<lo)continue;q.y=lo+Math.floor(rn()*(hi-lo+1))}
+  else{q.y=sd===2?p.y+p.h:p.y-h;const lo=p.x-w+2,hi=p.x+p.w-2;if(hi<lo)continue;q.x=lo+Math.floor(rn()*(hi-lo+1))}
+  if(fits(q,p))P.push(q)}
+ P.forEach(q=>{for(let i=q.x;i<q.x+q.w;i++)for(let j=q.y;j<q.y+q.h;j++)C.add(k(i,j))});return{P,C}}
+function body(svg,n,ox,oy,cw,ch,u,rn,d0){const h=u/2,{P,C}=grow(n,cw,ch,rn),g=G(svg,'fbL');
+ P.forEach((q,i)=>R(g,ox+q.x*h,oy+q.y*h,q.w*h,q.h*h,{class:'tl',style:`transition-delay:${d0+i*90}ms`}));
+ // the notch: an empty 3x2 gap held by the body on two sides
+ let best=null;for(let y=-2;y<=ch;y++)for(let x=-3;x<=cw;x++){let ok=true;for(let i=0;i<3&&ok;i++)for(let j=0;j<2;j++)if(C.has((x+i)+','+(y+j)))ok=false;if(!ok)continue;
+  let sides=0,t=0;const H=(i,j)=>C.has(i+','+j);const l=H(x-1,y)||H(x-1,y+1),r=H(x+3,y)||H(x+3,y+1),u0=H(x,y-1)||H(x+1,y-1)||H(x+2,y-1),d=H(x,y+2)||H(x+1,y+2)||H(x+2,y+2);sides=l+r+u0+d;
+  const sc=sides*10+(sides>=2&&(l||r)&&(u0||d)?15:0)-y*.05;if(sides&&(!best||sc>best.sc))best={x,y,sc}}
+ const T=el('g',{class:'tl',style:`transition-delay:${d0+P.length*90+120}ms`},svg),lh=h*1.6,lx=ox+best.x*h+4,ly=oy+best.y*h+(2*h-lh)/2;
+ const w=lab(T,lx,ly,String(P.length),{fs:22,h:lh,pad:13});lab(T,lx+w+10,ly+(lh-26)/2,'parts',{fs:13,mono:false,h:26,pad:10});return P.length}
+function hero(){const s=$('hero');s.innerHTML='';const rn=RN(seed),u=46;
+ body(s,14,560,10,27,25,u,rn,0);body(s,6,30,280,16,13,u,rn,600);body(s,3,300,40,10,8,u,rn,1000);play(s)}
+$('regrow').onclick=()=>{seed=Math.floor(Math.random()*1e6)+1;hero()};$('replay').onclick=()=>play($('hero'));
 
-/* buttons: the target fills for a moment when pressed */
-document.querySelectorAll('button.fb').forEach(b=>{let t;b.addEventListener('click',()=>{b.classList.add('div');clearTimeout(t);t=setTimeout(()=>b.classList.remove('div'),720)})});
+/* ---------- tile, join, notch ---------- */
+{const s=$('gTile');R(G(s,'fbL'),118,43,64,64);const d=el('g',{stroke:B,'stroke-width':1,fill:'none'},s);el('line',{x1:118,y1:128,x2:182,y2:128},d);el('line',{x1:118,y1:123,x2:118,y2:133},d);el('line',{x1:182,y1:123,x2:182,y2:133},d);
+ txt(s,150,145,'1 tile',{'text-anchor':'middle','font-size':13});el('circle',{cx:188,cy:37,r:3,fill:B},s);el('line',{x1:188,y1:37,x2:214,y2:26,stroke:B,'stroke-width':1},s);txt(s,218,24,'r = 0.3',{'font-size':13,class:'mono'})}
+{const s=$('gJoin'),g=G(s,'fbL'),u=44;[[0,0],[0,1],[1,1],[2,1],[2,0]].forEach(([x,y])=>R(g,84+x*u,30+y*u,u,u));
+ [[128,74],[172,74]].forEach(([x,y])=>{el('circle',{cx:x,cy:y,r:10,fill:'none',stroke:Y,'stroke-width':2,'stroke-dasharray':'3 3'},s)});txt(s,150,150,'inside corners curve in',{'text-anchor':'middle','font-size':13})}
+{const s=$('gNotch'),g=G(s,'fbL'),u=34;[[0,0],[1,0],[2,0],[3,0],[0,1],[0,2],[1,2],[2,2],[3,2],[3,1]].forEach(([x,y])=>R(g,82+x*u,16+y*u,u,u));
+ lab(s,127,57,'45',{fs:20,h:26,pad:12,ring:B});txt(s,150,145,'a gap in the body holds the label',{'text-anchor':'middle','font-size':13})}
 
-/* steps */
-$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('steps').querySelectorAll('button').forEach(o=>o===b?o.setAttribute('aria-current','step'):o.removeAttribute('aria-current'))});
+/* ---------- where text sits ---------- */
+{const s=$('tA');R(G(s,'fb'),48,41,164,48);txt(s,130,66,'Whole view',{'text-anchor':'middle',fill:P,'font-size':17})}
+{const s=$('tB'),g=G(s,'fb'),u=30;[[0,1],[1,1],[2,1],[2,2],[3,2],[4,2],[4,1],[5,1]].forEach(([x,y])=>R(g,20+x*u,10+y*u,u,u));const w=lab(s,96,24,'12+',{fs:20,h:34,ring:W});lab(s,40,86,'technologies counted',{fs:12,mono:false,h:26,pad:10,ring:W})}
+{const s=$('tC'),gr=el('g',{transform:'rotate(-32 130 65)'},s),g=G(gr,'fb');R(g,30,48,200,36);R(g,30,20,36,40);R(g,194,70,36,40);const t=txt(gr,74,66,'slides out when it senses more',{'font-size':10.5,fill:P})}
+{const s=$('tD'),g=G(s,'fb'),u=28;[[0,1],[1,1],[1,2],[2,2],[3,2],[3,1]].forEach(([x,y])=>R(g,70+x*u,20+y*u,u,u));txt(s,182,30,'6 tiles',{'text-anchor':'end','font-weight':700,'font-size':14})}
 
-/* sense list: names and counts from the final */
-const S=[['High sound',45],['Low sound',34],['Strength',16],['Colour',34],['Smell',28],['Sharpness',28],['Taste',13],['Field of view',16],['Heat',6],['Electric',8],['Memory',13],['Signal speed',12]],ON=new Set([0,1,3]);
-$('list').innerHTML=S.map(([n,k],i)=>`<li><button data-i="${i}" aria-pressed="${ON.has(i)}"><span class="cell"><i></i></span>${n}<small>${k}</small></button></li>`).join('');
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+/* ---------- states ---------- */
+{const st=$('states'),H=['Rest','Hover','Pressed','Chosen','Off'];st.innerHTML='<span class="ch"></span>'+H.map(h=>`<span class="h ch">${h}</span>`).join('');
+ const mk=(kind,i)=>{const d=document.createElement('div');d.className='fig';const s=el('svg',{viewBox:'0 0 160 70'},d),w=kind==='t'?40:84,x=kind==='t'?50:14,y=15,h=40,word=kind==='t'?'A':'Map',fs=kind==='t'?14:15;
+  if(i===1)R(G(s,'fb',{opacity:.16}),x,y,w,h);
+  if(i<2)R(G(s,'fo'),x,y,w,h);
+  if(i===2)R(G(s,'fb'),x,y,w,h);
+  if(i===3){const g=G(s,'fb');R(g,x,y,w,h);R(g,x+w,y+10,20,20);R(g,x+w+20,y,kind==='t'?36:40,h)}
+  if(i===4)el('rect',{x,y,width:w,height:h,rx:11,fill:'none',stroke:L,'stroke-width':1.4,'stroke-dasharray':'4 4'},s);
+  txt(s,x+w/2,y+h/2+1,word,{'text-anchor':'middle','font-size':fs,class:kind==='t'?'mono':'',fill:i===2||i===3?P:i===4?L:B});return d};
+ [['t','Tile'],['b','Bar']].forEach(([k,n])=>{const h=document.createElement('span');h.className='h rh';h.textContent=n;st.appendChild(h);for(let i=0;i<5;i++)st.appendChild(mk(k,i))})}
 
-/* slider: "within you" up to the human range, then "beyond" */
-{const el=$('reach'),H=.3;let v=.62,dr=false;const paint=()=>{el.style.setProperty('--v',v);el.setAttribute('aria-valuenow',Math.round(v*100));$('rv').textContent=(v<=H+.01?'within you ':'beyond ')+String(Math.round(v*100)).padStart(3,'0')};
- const at=e=>{const r=el.getBoundingClientRect();v=clamp((e.clientX-r.left-12)/(r.width-24));paint()};
- el.addEventListener('pointerdown',e=>{dr=true;el.classList.add('drag');el.setPointerCapture(e.pointerId);at(e)});el.addEventListener('pointermove',e=>{if(dr)at(e)});
- const up=()=>{dr=false;el.classList.remove('drag')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
- el.addEventListener('keydown',e=>{const s=e.shiftKey?.2:.05;if(e.key==='ArrowRight'||e.key==='ArrowUp'){v=clamp(v+s);e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){v=clamp(v-s);e.preventDefault()}else if(e.key==='Home')v=0;else if(e.key==='End')v=1;paint()});paint()}
+/* ---------- motion demos ---------- */
+function mOpen(){const s=$('mOpen');s.innerHTML='';const g=G(s,'fbL'),u=34,path=[[0,1],[1,1],[1,2],[2,2],[3,2],[3,1],[4,1],[4,0],[5,0],[6,0],[6,1],[7,1],[7,2],[8,2],[9,2],[9,1]];
+ path.forEach(([x,y],i)=>R(g,40+x*u,28+y*u,u,u,{class:'tl',style:`transition-delay:${i*90}ms`}));play(s)}
+$('mOpenB').onclick=mOpen;
+{const s=$('mJoin'),g=G(s,'fbL');R(g,30,54,150,52);R(g,240,54,150,52);const n=R(g,178,66,64,28,{class:'br off'});
+ txt(s,105,80,'Hearing',{'text-anchor':'middle',fill:P,'font-size':17});txt(s,315,80,'Sight',{'text-anchor':'middle',fill:P,'font-size':17});
+ $('mJoinB').onclick=e=>{const off=n.classList.toggle('off');e.target.textContent=off?'Join':'Release'}}
 
-/* diamond handles: a sketch of the step-2 behaviour (paired senses on one axis, drag along the line, tooltip on hover) */
-{const c=$('hd'),w=440,h=320,x=size(c,w,h),O=[w/2,h/2],L=120;
- const H=[{n:'High sound',p:'waves',d:[0,-1],v:.35},{n:'Low sound',p:'echo',d:[0,1],v:.5},{n:'Colour',p:'hue',d:[.94,-.34],v:.62},{n:'Heat',p:'ground',d:[-.94,.34],v:.8}];
- let hov=-1,drag=-1;const pos=k=>{const r=L*(.12+.88*H[k].v);return[O[0]+H[k].d[0]*r,O[1]+H[k].d[1]*r]};
- const dia=(px,py,z)=>{x.beginPath();x.moveTo(px,py-z);x.lineTo(px+z,py);x.lineTo(px,py+z);x.lineTo(px-z,py);x.closePath()};
- const draw=()=>{x.clearRect(0,0,w,h);x.lineCap='round';
-  H.forEach(k=>{x.setLineDash([2,4]);x.strokeStyle='rgba(243,243,240,.35)';x.lineWidth=1;x.beginPath();x.moveTo(O[0]-k.d[0]*L*1.05,O[1]-k.d[1]*L*1.05);x.lineTo(O[0]+k.d[0]*L*1.05,O[1]+k.d[1]*L*1.05);x.stroke();x.setLineDash([])});
-  H.forEach((k,i)=>{const p=pos(i);x.strokeStyle='#f3f3f0';x.lineWidth=2;x.beginPath();x.moveTo(O[0],O[1]);x.lineTo(p[0],p[1]);x.stroke()});
-  x.fillStyle='#f3f3f0';x.beginPath();x.arc(O[0],O[1],9,0,6.283);x.fill();x.fillStyle='#0a0a0b';x.beginPath();x.arc(O[0],O[1],3,0,6.283);x.fill();
-  x.font='500 10.5px "JetBrains Mono",monospace';x.textBaseline='middle';
-  H.forEach((k,i)=>{const p=pos(i),on=i===hov||i===drag,z=on?13:10;x.fillStyle='#0a0a0b';dia(p[0],p[1],z+4);x.fill();x.fillStyle='#f3f3f0';dia(p[0],p[1],z);x.fill();x.strokeStyle='#f3f3f0';x.lineWidth=1;dia(p[0],p[1],z+4);x.stroke();x.fillStyle='#0a0a0b';x.fillRect(p[0]-1.5,p[1]-1.5,3,3);
-   if(!on){const Lf=p[0]<O[0]-1;x.textAlign=Lf?'right':'left';x.fillStyle='#f3f3f0';x.fillText(k.n.toUpperCase(),p[0]+(Lf?-20:20),p[1])}});
-  const t=drag>=0?drag:hov;if(t>=0){const p=pos(t),k=H[t],a=k.n.toUpperCase(),b='SETS '+k.p.toUpperCase()+' · '+String(Math.round(k.v*100)).padStart(3,'0'),cc='DRAG ALONG THE LINE';
-   x.font='700 11px "JetBrains Mono",monospace';const bw=Math.max(x.measureText(a).width,x.measureText(b).width*.95,x.measureText(cc).width*.95)+26,bh=58;let bx=p[0]+22,by=p[1]-bh-6;if(bx+bw>w-4)bx=p[0]-22-bw;if(by<4)by=p[1]+16;
-   x.fillStyle='#f3f3f0';x.fillRect(bx,by,bw,bh);x.fillStyle='#0a0a0b';x.textAlign='left';x.textBaseline='alphabetic';x.fillText(a,bx+12,by+18);x.font='500 10px "JetBrains Mono",monospace';x.fillText(b,bx+12,by+34);x.globalAlpha=.55;x.fillText(cc,bx+12,by+49);x.globalAlpha=1}};
- const hit=(px,py)=>{let b=-1,bd=22*22;H.forEach((k,i)=>{const p=pos(i),d=(p[0]-px)**2+(p[1]-py)**2;if(d<bd){bd=d;b=i}});return b};
- const loc=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
- c.addEventListener('pointermove',e=>{const[px,py]=loc(e);if(drag>=0){const k=H[drag],t=((px-O[0])*k.d[0]+(py-O[1])*k.d[1])/L;k.v=clamp((t-.12)/.88);draw();return}const h2=hit(px,py);c.style.cursor=h2>=0?'pointer':'default';if(h2!==hov){hov=h2;draw()}});
- c.addEventListener('pointerdown',e=>{const[px,py]=loc(e);const h2=hit(px,py);if(h2>=0){drag=h2;c.setPointerCapture(e.pointerId);draw()}});
- c.addEventListener('pointerup',()=>{drag=-1;draw()});c.addEventListener('pointerleave',()=>{if(drag<0){hov=-1;draw()}});
- document.fonts&&document.fonts.ready.then(draw);draw()}
+/* ---------- tabs ---------- */
+// the chosen fill is liquid inside the chain: it runs into the bridges, and on a change its front flows through the passages first and its back follows
+let tab=1,tFill=null;function tabs(){const s=$('cTabs');s.innerHTML='';const words=['Intro','Map','Pattern'],h=44,gap=12,o=G(s,'fo'),f=G(s,'fb'),T=el('g',{},s),bars=[],brs=[],tx=[];let x=2;
+ words.forEach((w0,i)=>{const w=Math.ceil((tw(w0,16)+36)/12)*12;bars.push({x,w});R(o,x,4,w,h);if(i<words.length-1){brs.push({x:x+w-2,w:gap+4,o:R(o,x+w-2,4+h/2,gap+4,0)})}x+=w+gap});
+ // at rest the places stand apart; a passage opens only while the fill travels, then closes again
+ const pass=(lo,hi,k)=>brs.forEach(b=>{const on=b.x>lo&&b.x<hi,hh=on?h*.4*k:0;b.o.setAttribute('y',4+h/2-hh/2);b.o.setAttribute('height',hh)});
+ const pieces=[...bars.map(b=>({...b,y:4,h,r:R(f,b.x,4,0,h)})),...brs.map(b=>({...b,y:4+h*.3,h:h*.4,r:R(f,b.x,4+h*.3,0,h*.4)}))];
+ const paint=(a,b)=>pieces.forEach(p=>{const l=Math.max(a,p.x),r=Math.min(b,p.x+p.w);if(r>l){p.r.setAttribute('x',l-.4);p.r.setAttribute('width',r-l+.8)}else p.r.setAttribute('width',0)});
+ words.forEach((w0,i)=>{const B0=bars[i];tx.push(txt(T,B0.x+B0.w/2,4+h/2+1,w0,{'text-anchor':'middle','font-size':16,fill:i===tab?P:B,style:'transition:fill .3s'}));
+  el('rect',{x:B0.x,y:4,width:B0.w,height:h,class:'hit'},T).onclick=()=>{if(i===tab)return;const A=bars[tab],Z=bars[i],right=i>tab;tx[tab].setAttribute('fill',B);tab=i;
+   const a0=A.x,b0=A.x+A.w,a1=Z.x,b1=Z.x+Z.w,t0=performance.now(),D=520,lag=180,ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+   if(RM){paint(a1,b1);tx[i].setAttribute('fill',P);return}
+   const fr=now=>{const tf=Math.min(1,(now-t0)/D),tb=Math.max(0,Math.min(1,(now-t0-lag)/D)),ef=ez(tf),eb=ez(tb);
+    const a=right?a0+(a1-a0)*eb:a0+(a1-a0)*ef,b=right?b0+(b1-b0)*ef:b0+(b1-b0)*eb;paint(a,b);const tt=Math.min(1,(now-t0)/(D+lag)),k=Math.min(1,tt*5,(1-tt)*4);pass(Math.min(a0,a1),Math.max(b0,b1),k*k*(3-2*k));if(tf>.7)tx[i].setAttribute('fill',P);if(tb<1)requestAnimationFrame(fr)};requestAnimationFrame(fr)}});
+ paint(bars[tab].x,bars[tab].x+bars[tab].w);s.setAttribute('viewBox',`0 0 ${x} ${h+8}`)}
 
-/* window: redraw on click */
-{const w=$('win');w.parentElement.addEventListener('click',()=>{w.classList.remove('in');void w.offsetWidth;w.classList.add('in')})}
+/* ---------- toggles ---------- */
+document.querySelectorAll('.tg').forEach(l=>{const s=l.querySelector('svg');const tint=G(s,'fb',{class:'fd'});[R(tint,2,2,30,30,{fill:L}),R(tint,31,9,8,16,{fill:L}),R(tint,38,2,30,30,{fill:L})];
+ const o=G(s,'fo');R(o,2,2,30,30);R(o,31,9,8,16);R(o,38,2,30,30);const k=R(G(s,'fb'),7,7,20,20,{style:'transition:transform .46s cubic-bezier(.3,.7,.2,1)'});
+ const draw=()=>{const on=l.dataset.on==='1';tint.style.opacity=on?1:0;k.style.transform=on?'translateX(36px)':'none';l.setAttribute('aria-checked',on)};
+ l.setAttribute('role','switch');l.tabIndex=0;l.onclick=e=>{e.preventDefault();l.dataset.on=l.dataset.on==='1'?'0':'1';draw()};l.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();l.click()}};draw()});
 
-/* mark tiles */
-{const ANG={plus:[0,Math.PI/2],cross:[Math.PI/4,-Math.PI/4],star:[0,Math.PI/2,Math.PI/4,-Math.PI/4]},F=['dot','plus','cross','star','ring'];
- const shp=f=>f==='dot'?'<circle r="4" fill="currentColor"/>':f==='ring'?'<circle r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>':'<path d="'+ANG[f].map(a=>`M${(-Math.cos(a)*9).toFixed(1)} ${(-Math.sin(a)*9).toFixed(1)}L${(Math.cos(a)*9).toFixed(1)} ${(Math.sin(a)*9).toFixed(1)}`).join('')+'" stroke="currentColor" stroke-width="1.5" fill="none"/>';
- let A='ring',B='plus';const el=$('chips'),paint=()=>el.querySelectorAll('.chip').forEach(b=>b.dataset.sel=b.dataset.f===A?'a':b.dataset.f===B?'b':'');
- el.innerHTML=F.map(f=>`<span class="chip" data-f="${f}" role="img" aria-label="${f} mark"><svg viewBox="-12 -12 24 24">${shp(f)}</svg></span>`).join('');
- paint()}
+/* ---------- slider ---------- */
+// value N: one start point fans out into N strands of small tiles, one strand at 1 and ten at 10; near the start they run together, further out they part
+const FAN=(n,W,cy,ox,put)=>{const spr=(n-1)*9.5;for(let j=0;j<n;j++){const off=n>1?j/(n-1)*2-1:0;for(let x=ox+14;x<=W-8;x+=10.5){const t=(x-ox)/(W-8-ox),y=cy+off*spr*Math.pow(t,1.7),z=5.5+1.2*(1-t);put(x-z/2,y-z/2,z,z)}}return spr};
+let sv=6;function slider(){const s=$('cSl');s.innerHTML='';const W=352,cy=100,ox=8,f=G(s,'fbS'),T=el('g',{},s);
+ R(f,ox,cy-10,20,20);const spr=FAN(sv,W,cy,ox+10,(x,y,w,h)=>R(f,x,y,w,h));
+ const v=String(sv).padStart(2,'0');lab(T,W-tw(v,12,500,'"DM Mono"')-14,cy-spr-40,v,{fs:12,mono:true,h:24,pad:8});
+ $('slV').textContent=v+' / 10';s.setAttribute('aria-valuenow',sv)}
+{const s=$('cSl');const set=e=>{const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*360,v=Math.max(1,Math.min(10,Math.floor((x-4)/35)+1));if(v!==sv){sv=v;xf(s,slider)}};
+ s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);set(e);s.onpointermove=set};s.onpointerup=()=>s.onpointermove=null;
+ s.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){sv=Math.min(10,sv+1);xf(s,slider);e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){sv=Math.max(1,sv-1);xf(s,slider);e.preventDefault()}}}
 
-/* toggles */
-document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')));
+/* ---------- sense list ---------- */
+const SN=[['Hearing',79,'#6a5cf0',['High sound','Low sound']],['Sight',78,'#e09a00',['Colour','Sharpness','Field of view']],['Smell & taste',41,'#2f9e6a',['Smell','Taste']],['Heat & electric',14,'#f0512d',['Heat','Electric']],['Movement',49,'#1f8fd6',['Strength','Speed']],['Memory',13,'#d44aa8',['How long it lasts']]],MC={'High sound':45,'Low sound':34,'Colour':34,'Sharpness':28,'Field of view':16,'Smell':28,'Taste':13,'Heat':6,'Electric':8,'Strength':16,'Speed':33,'How long it lasts':13},ch=new Set([0,1]);
+// the list: each chosen sense is one stepped block; a chosen neighbour either locks into it with a wide tab, or keeps a gap
+// motion: every tile remembers where it was, so on a change each one slides, grows or shrinks into its new place instead of the list being redrawn
+let LG={},LY={},LO=new Set(ch);
+function cList(anim){const s=$('cList');s.innerHTML='';const W0=400,f=G(s,'fb'),bd=el('g',{},s),T0=el('g',{},s),hh=36,lh=26,gap=14;let y=0,prev=null;const OG=LG,OY=LY,OO=LO,K=[];LG={};LY={};LO=new Set(ch);
+ SN.forEach(([n,c,col,ms],i)=>{const on=ch.has(i),rn=RN(i*131+7),rows=Math.ceil(ms.length/2),ink=on?P:B,H=hh+rows*lh+8,T=el('g',{},T0),tc=[];LY[i]=y;if(anim&&OY[i]!=null&&OY[i]!==y){T.style.transform=`translateY(${OY[i]-y}px)`;K.push(()=>{T.style.transition='transform .6s var(--e)';T.style.transform='none'})}
+  const need=r=>{const a=ms[r*2],b=ms[r*2+1];return(b?236+tw(b,13):46+tw(a,13))+22},lock=on&&prev&&rn()<.6;
+  let shape=null;if(on){shape=[];const hx=rn()<.35?20:0,hw=Math.max(Math.ceil((tw(n,17,700)+tw(String(c),14,500,'"DM Mono"')+80)/20)*20,Math.round((260+rn()*140)/20)*20);shape.push([hx,y,Math.min(W0,hw)-hx,hh]);
+   for(let r=0;r<rows;r++){const w=Math.min(W0,Math.ceil((need(r)+rn()*100)/20)*20),x0=rn()<.3?20:0;shape.push([x0,y+hh+r*lh,w-x0,lh+(r===rows-1?8:0)])}
+   // lock: a wide tab of this block rises into the gap under the block above
+   if(lock){const lo=Math.max(prev.x,shape[0][0]),hi=Math.min(prev.x+prev.w,shape[0][0]+shape[0][2]);if(hi-lo>80){const tw0=Math.round((80+rn()*Math.min(140,hi-lo-80))/20)*20,tx0=Math.round((lo+rn()*(hi-lo-tw0))/20)*20;shape.push([tx0,y-gap-1,tw0,gap+2])}}
+   shape.forEach((r,k)=>{const key=i+':'+(k===0?'h':lock&&k===shape.length-1?'t':'r'+(k-1));LG[key]=r;K.push([key,R(f,...r),r])})}
+  const hw0=shape?shape[0][0]+shape[0][2]:W0,hx0=shape?shape[0][0]:0;
+  tc.push(txt(T,hx0+14,y+hh/2+1,n,{'font-size':17,'font-weight':700,fill:ink}));const cw=tw(String(c),14,500,'"DM Mono"'),ex=hw0-14;el('circle',{cx:ex-cw-12,cy:y+hh/2+1,r:4.5,fill:col},T);tc.push(txt(T,ex,y+hh/2+1,String(c),{'text-anchor':'end','font-size':14,class:'mono',fill:ink}));
+  el('rect',{x:0,y,width:W0,height:hh,class:'hit'},T).onclick=()=>{ch.has(i)?ch.delete(i):ch.add(i);cList(true)};
+  ms.forEach((m,k)=>{const cx=k%2?236:46,ty=y+hh+Math.floor(k/2)*lh+lh/2,tt=el('g',{style:'cursor:default'},T),t=txt(tt,cx,ty,m,{'font-size':13,fill:ink});tc.push(t);el('rect',{x:cx-6,y:ty-lh/2,width:tw(m,13)+12,height:lh,fill:'transparent'},tt);
+   // hover: the count slides out to the left of the measure, on the same line
+   const sx=cx-48,bx=el('g',{class:'sl',style:'pointer-events:none;transform:translateX(30px);opacity:0'},bd);el('rect',{x:sx,y:ty-10,width:40,height:20,rx:6,fill:on?P:B},bx);txt(bx,sx+20,ty,String(MC[m]),{'text-anchor':'middle','font-size':12,class:'mono',fill:on?B:P});
+   tt.onpointerenter=()=>{bx.style.transform='none';bx.style.opacity=1;t.setAttribute('text-decoration','underline')};tt.onpointerleave=()=>{bx.style.transform='translateX(30px)';bx.style.opacity=0;t.removeAttribute('text-decoration')}});
+  if(anim&&OO.has(i)!==on){const was=on?B:P;tc.forEach(t=>{t.setAttribute('fill',was);t.style.transition='fill .45s var(--e) .12s'});K.push(()=>tc.forEach(t=>t.setAttribute('fill',ink)))}
+  prev=on?{x:shape[shape.length-(lock?2:1)][0],w:shape[shape.length-(lock?2:1)][2]}:null;y+=H+gap});
+ const H1=y-gap,H0=+(s.getAttribute('data-h')||H1);s.setAttribute('data-h',H1);if(!anim||RM){s.setAttribute('viewBox',`0 0 ${W0} ${H1}`);return}
+ // tiles that leave shrink toward their own middle; new tiles open from their top edge
+ for(const key in OG)if(!LG[key]){const r=OG[key];K.push([key,R(f,...r),r,[r[0]+r[2]*.1,r[1]+r[3]/2,r[2]*.8,0]])}
+ const tw0=K.filter(k=>Array.isArray(k)).map(([key,el0,to,end])=>{const a=end?to:(OG[key]||[to[0],to[1],to[2],0]),b=end||to;return{el0,a,b,gone:!!end}});
+ tw0.forEach(t=>{const[x,y0,w,h]=t.a;el0set(t.el0,x,y0,w,h)});s.setAttribute('viewBox',`0 0 ${W0} ${H0}`);
+ requestAnimationFrame(()=>K.forEach(k=>typeof k==='function'&&k()));
+ const t0=performance.now(),D=600,ez=t=>1-Math.pow(1-t,4);
+ const fr=now=>{const u=Math.min(1,(now-t0)/D),e=ez(u);tw0.forEach(t=>{const v=t.a.map((a,j)=>a+(t.b[j]-a)*e);el0set(t.el0,...v)});s.setAttribute('viewBox',`0 0 ${W0} ${H0+(H1-H0)*e}`);
+  if(u<1)requestAnimationFrame(fr);else{tw0.forEach(t=>t.gone&&t.el0.remove());s.setAttribute('viewBox',`0 0 ${W0} ${H1}`)}};requestAnimationFrame(fr)}
+function el0set(r,x,y,w,h){r.setAttribute('x',x-.4);r.setAttribute('y',y-.4);r.setAttribute('width',Math.max(0,w+.8));r.setAttribute('height',Math.max(0,h+.8))}
 
-/* readout: pointer movement, as the final does without a camera */
-{const st=$('rd').parentElement,mv=$('mv');let m=0,lx=0,ly=0;st.addEventListener('pointermove',e=>{const s=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;m+=(clamp(s/70)-m)*.3});
- setInterval(()=>{m*=.9;mv.textContent=String(Math.round(m*100)).padStart(3,'0')},90)}
-})();
-</script>
+/* ---------- steps ---------- */
+// moving between steps: small squares leave the old step one after another, travel the passages and gather in the new one
+let stp=0,stBusy=false;const W0S=['Know the world','Study and assume','Habits, not thoughts','Want to reach them'],SH=46,SDY=70,SDX=54,SP=W0S.map((w,i)=>({x:2+i*SDX,y:4+i*SDY,w:Math.ceil((tw(w,18)+44)/12)*12}));
+function steps(hide){const s=$('cSteps');s.innerHTML='';const o=G(s,'fo'),f=G(s,'fb'),T=el('g',{},s);
+ SP.forEach((p,i)=>{R(o,p.x,p.y,p.w,SH);if(i<SP.length-1){const q=SP[i+1];R(o,q.x+14,p.y+SH-2,26,SDY-SH+4)}
+  if(i===stp&&!hide)R(f,p.x,p.y,p.w,SH);txt(T,p.x+p.w/2,p.y+SH/2+1,W0S[i],{'text-anchor':'middle','font-size':18,fill:i===stp&&!hide?P:B,class:'tx'});el('rect',{x:p.x,y:p.y,width:p.w,height:SH,class:'hit'},T).onclick=()=>go(i)})}
+function go(to){if(to===stp||stBusy)return;if(RM){stp=to;steps();return}stBusy=true;const s=$('cSteps'),from=stp,d=to>from?1:-1,pts=[];
+ // waypoints: through each bar's passage column, then into the next bar
+ for(let i=from;i!==to;i+=d){const a=SP[i],b=SP[i+d],col=(d>0?b:a).x+27;pts.push([col,a.y+SH/2],[col,b.y+SH/2])}
+ const start=[SP[from].x+SP[from].w/2,SP[from].y+SH/2],end=[SP[to].x+SP[to].w/2,SP[to].y+SH/2],path=[start,...pts,end],seg=[];let L=0;
+ for(let k=1;k<path.length;k++){const l=Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]);seg.push(l);L+=l}
+ const at=t=>{let d0=t*L;for(let k=0;k<seg.length;k++){if(d0<=seg[k]||k===seg.length-1){const u=seg[k]?Math.min(1,d0/seg[k]):1;return[path[k][0]+(path[k+1][0]-path[k][0])*u,path[k][1]+(path[k+1][1]-path[k][1])*u]}d0-=seg[k]}};
+ stp=to;steps(true);const Tw=s.lastChild,tws=[...Tw.querySelectorAll('text')];tws.forEach(t=>t.style.transition='fill .45s cubic-bezier(.4,0,.2,1)');tws[from].setAttribute('fill',P);requestAnimationFrame(()=>tws[from].setAttribute('fill',B));const g=G(s,'fb');s.insertBefore(g,Tw);const N=5,Z=22,sq=[...Array(N)].map(()=>R(g,0,0,Z,Z)),fill=R(g,SP[to].x,SP[to].y,SP[to].w,SH,{style:'opacity:0;transition:opacity .4s cubic-bezier(.4,0,.2,1)'});
+ const old=R(g,SP[from].x,SP[from].y,SP[from].w,SH,{style:'transition:opacity .35s cubic-bezier(.4,0,.2,1)'});requestAnimationFrame(()=>old.style.opacity=0);
+ const dur=380+L*2.1,lag=110,t0=performance.now(),ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;let shown=false;
+ const fr=now=>{let done=true;sq.forEach((r,k)=>{const t=Math.max(0,Math.min(1,(now-t0-k*lag)/dur));if(t<1)done=false;const[x,y]=at(ez(t));r.setAttribute('x',x-Z/2);r.setAttribute('y',y-Z/2);r.style.opacity=t>=1?0:1});
+  if(!shown&&now-t0>dur*.75){shown=true;fill.style.opacity=1;tws[to].setAttribute('fill',P)}
+  if(!done)requestAnimationFrame(fr);else{stBusy=false;steps()}};requestAnimationFrame(fr)}
+
+/* ---------- navigation ---------- */
+// one free-form body: every place is a block, the path from Intro to where you are fills blue, names sit in labels across the edges
+const NV=[{id:'Intro',b:[30,92,112,54],l:[14,104]},{id:'1',b:[34,30,44,64],l:[22,20],p:0},{id:'2',b:[98,48,44,46],l:[112,36],p:0},{id:'3',b:[34,144,44,52],l:[22,182],p:0},{id:'4',b:[98,144,44,40],l:[112,170],p:0},
+ {id:'Map',b:[140,106,32,26],nk:1,p:0},{id:'Map',b:[170,92,74,54],l:[186,72],p:0,m:5},{id:'Pattern',b:[242,106,30,26],nk:1,p:6},{id:'Pattern',b:[270,84,96,70],l:[262,140],p:6,m:7},
+ {id:'Yours',b:[300,22,66,64],l:[290,8],p:8},{id:'List',b:[278,152,62,52],l:[300,188],p:8}];
+let cur=6;function nav(){const s=$('cNav');s.innerHTML='';const on=new Set();let k=cur;while(k!=null){on.add(k);if(NV[k].m!=null)on.add(NV[k].m);k=NV[k].p}
+ const g0=G(s,'fbL'),g1=G(s,'fbL'),T=el('g',{},s);
+ NV.forEach((n,i)=>R(g0,...n.b,{fill:L}));NV.forEach((n,i)=>{if(on.has(i))R(g1,...n.b)});
+ NV.forEach((n,i)=>{if(!n.l)return;const small=n.id.length<2,lg=el('g',{style:'cursor:pointer'},T);lab(lg,n.l[0],n.l[1],n.id,{fs:small?14:15,mono:small,h:small?28:32,pad:small?9:12,ring:Y});
+  if(i===cur)lg.lastChild.setAttribute('font-weight',700);lg.onclick=()=>{cur=i;xf(s,nav)};const hb=el('rect',{x:n.b[0],y:n.b[1],width:n.b[2],height:n.b[3],class:'hit'},T);hb.onclick=()=>{cur=i;xf(s,nav)}})}
+/* ---------- tooltip and tags ---------- */
+{const s=$('cTip'),g=G(s,'fb'),t='hears up to 40 kHz',w=Math.ceil((tw(t,15)+32)/10)*10;R(g,14,98,18,18);R(g,18,40,10,62);R(g,18,40,30,10);R(g,44,22,w,40);txt(s,44+w/2,43,t,{'text-anchor':'middle','font-size':15,fill:P});
+ const g2=G(s,'fb');let x=14;['Land','Water'].forEach((wd,i)=>{const ww=Math.ceil((tw(wd,14)+28)/10)*10;R(g2,x,124,ww,32);if(!i)R(g2,x+ww-2,132,14,16);txt(s,x+ww/2,141,wd,{'text-anchor':'middle','font-size':14,fill:P});x+=ww+10});
+ txt(s,x+6,141,'two places, two marks',{'font-size':13,opacity:.8})}
+
+/* ---------- loader ---------- */
+// four columns, each tile up or down; the pattern steps on like a wave, the body re-forms at every step
+{const s=$('cLd'),u=30,ox=30,oy=34,g=G(s,'fb'),cols=[0,1,2,3].map(i=>R(g,ox+i*u,oy,u,u,{style:'transition:transform .56s cubic-bezier(.45,0,.2,1)'}));
+ const pat=k=>[0,1,2,3].map(i=>((k+i)%4)<2?0:1);let k=0;const step=()=>{pat(k).forEach((v,i)=>cols[i].style.transform=v?`translateY(${u}px)`:'none');k++};
+ step();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(step,900)}
+
+function pix(svg,u,body,holes,fill,halo,ox=0,oy=0){const on=new Set();body.forEach(([x,y,w,h])=>{for(let i=x;i<x+w;i++)for(let j=y;j<y+h;j++)on.add(i+','+j)});
+ holes.forEach(([x,y,w,h])=>{for(let i=x;i<x+w;i++)for(let j=y;j<y+h;j++)on.delete(i+','+j)});
+ const rs=[];const ys=new Set([...on].map(k=>+k.split(',')[1]));ys.forEach(j=>{const xs=[...on].filter(k=>+k.split(',')[1]===j).map(k=>+k.split(',')[0]).sort((a,b)=>a-b);let s0=xs[0],p=xs[0];for(let q=1;q<=xs.length;q++){if(xs[q]!==p+1){rs.push([s0,j,p-s0+1]);s0=xs[q]}p=xs[q]}});
+ [[halo,'#000'],['url(#gp)',fill]].forEach(([f,c])=>{const g=el('g',{filter:f},svg);rs.forEach(([x,y,w])=>el('rect',{x:ox+x*u-.3,y:oy+y*u-.3,width:w*u+.6,height:u+.6,fill:c},g))})}
+
+/* ---------- measure card ---------- */
+{const s=$('cCard');
+ // a free-form body of yellow blocks; the chart sits in a window cut into it, the words in labels across its edges
+ const g=G(s,'fbL'),bl=[[300,20,620,420],[140,40,170,120],[236,150,74,90],[60,226,250,120],[120,340,140,100],[880,330,60,110]];bl.forEach(([x,y,w,h])=>R(g,x,y,w,h,{fill:Y}));
+ el('rect',{x:330,y:48,width:562,height:364,rx:22,fill:B},s);
+ const lb=(x,y,t,o={})=>lab(s,x,y,t,Object.assign({ring:B},o));
+ {const w=lb(100,62,'Dog',{fs:40,mono:false,h:66,pad:20});s.lastChild.setAttribute('font-weight',700);lb(100+w+12,80,'Land',{fs:15,mono:false,h:32,pad:12})}
+ {const w=lb(38,250,'8',{fs:34,h:58,pad:18});lb(38+w+12,262,'senses measured',{fs:14,mono:false,h:34,pad:12})}
+ {const w=lb(136,372,'×2.3',{fs:30,h:54,pad:16});lb(80,436,'hears high sounds 2.3 times your limit',{fs:13,mono:false,h:30,pad:12})}
+ lb(700,410,'Dashed ring: you. Disc: the dog, by area.',{fs:13,mono:false,h:30,pad:12});
+ const cx=640,cy=232,GG=[['Hearing',-90,'#b3a9ff',[['High sound',2.3,-108,105],['Low sound',.3,-78,160]]],['Sight',-25,'#f0a51a',[['Sharpness',.2,-44,165],['Colour',.7,-22,105],['Field of view',1.2,6,138]]],['Smell & taste',45,'#3fc184',[['Smell',2,34,112],['Taste',.2,58,165]]],['Heat & electric',100,'#ff7a55',[]],['Movement',150,'#5fb6f0',[['Speed',1.3,150,118]]],['Memory',210,'#f07acb',[]]];
+ GG.forEach(([n,ang])=>{const t=ang*Math.PI/180;el('line',{x1:cx+Math.cos(t)*56,y1:cy+Math.sin(t)*56,x2:cx+Math.cos(t)*190,y2:cy+Math.sin(t)*170,stroke:P,'stroke-width':1,'stroke-dasharray':'4 5',opacity:.35},s)});
+ for(let k=1;k<=5;k++)el('circle',{cx,cy,r:8*k,fill:'none',stroke:P,'stroke-width':k===5?2.2:.7,opacity:k===5?1:.5},s);txt(s,cx,cy,'YOU',{'text-anchor':'middle','font-size':12,'font-weight':700,fill:P,'letter-spacing':'.08em'});
+ GG.forEach(([n,ang,c,ms])=>{ms.forEach(([m,r,aa,dist],k)=>{const t=aa*Math.PI/180,px=cx+Math.cos(t)*dist*1.1,py=cy+Math.sin(t)*dist*.92,R=17,rb=R*Math.sqrt(r),off=Math.min(26,15*Math.abs(Math.log(r)))*(r>1?1:-1),bx=px+Math.cos(t)*off,by=py+Math.sin(t)*off;
+   el('circle',{cx:bx,cy:by,r:rb,fill:c,'fill-opacity':.55,stroke:c,'stroke-width':1.4},s);el('circle',{cx:px,cy:py,r:R,fill:'none',stroke:P,'stroke-width':1.4,'stroke-dasharray':'3 3'},s);
+   const side=Math.cos(t)>=-.1?1:-1,lx=Math.max(px,bx)*(side>0)+Math.min(px,bx)*(side<0)+side*(Math.max(R,rb)+8);txt(s,lx,Math.min(py,by)-4,m,{'text-anchor':side>0?'start':'end','font-size':12.5,'font-weight':700,fill:c});txt(s,lx,Math.min(py,by)+12,'×'+r,{'text-anchor':side>0?'start':'end','font-size':12,fill:P,opacity:.85})})})}
+
+
+
+/* ================= more components ================= */
+// motion here follows the sheet: nothing is redrawn on a change. Fills grow inside their tiles, bridges reach across, bodies fold and unfold, things below slide. 640 ms per tile at most, 45 ms apart, no overshoot.
+const snap=(v,u)=>Math.ceil(v/u)*u;
+const TR=(e,t)=>{e.style.transformBox='fill-box';e.style.transformOrigin=t||'center';return e};
+const ease='cubic-bezier(.3,.7,.2,1)';
+const ezio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const keyAct=(h,go)=>{h.onclick=go;h.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();go()}}};
+
+/* ---------- filter chips: a chip's fill grows from its left edge; two chosen neighbours reach for each other once both are full ---------- */
+const KD=[['Animals',101],['Plants',4],['Fungi & bacteria',3],['Machines',17]],kOn=new Set([0,1,2,3]);let CH=null;
+function chips(){const s=$('cChip');
+ if(!CH){s.innerHTML='';CH=[];const h=40,gap=14,W0=400,o=G(s,'fo'),f=G(s,'fb'),T=el('g',{},s),pos=[];let x=0,y=4;
+  KD.forEach(([n,c])=>{const w=snap(tw(n,15)+tw(String(c),13,500,'"DM Mono"')+44,10);if(x+w>W0){x=0;y+=h+gap}pos.push({x,y,w});x+=w+gap});
+  pos.forEach((p,i)=>{R(o,p.x,p.y,p.w,h);const fl=TR(R(f,p.x,p.y,p.w,h),'left center'),q=pos[i+1],br=q&&q.y===p.y?R(f,p.x+p.w-2,p.y+h*.3,gap+4,h*.4,{class:'br off'}):null;
+   const t1=txt(T,p.x+16,p.y+h/2+1,KD[i][0],{'font-size':15,style:'transition:fill .36s'}),t2=txt(T,p.x+p.w-14,p.y+h/2+1,String(KD[i][1]),{'text-anchor':'end','font-size':13,class:'mono',style:'transition:fill .36s'});
+   const hit=el('rect',{x:p.x,y:p.y,width:p.w,height:h,class:'hit',role:'checkbox',tabindex:0,'aria-label':KD[i][0]},T);keyAct(hit,()=>{kOn.has(i)?kOn.delete(i):kOn.add(i);chips()});
+   CH.push({fl,br,t:[t1,t2],hit})});s.setAttribute('viewBox',`0 0 ${W0} ${y+h+4}`)}
+ CH.forEach((c,i)=>{const on=kOn.has(i),join=on&&kOn.has(i+1);
+  c.fl.style.transition=`transform .5s ${ease} ${on?0:.12}s`;c.fl.style.transform=on?'none':'scaleX(0)';
+  c.t.forEach(t=>{t.style.transitionDelay=on?'.16s':'0s';t.setAttribute('fill',on?P:B)});c.hit.setAttribute('aria-checked',on);
+  if(c.br){c.br.style.transitionDelay=join?'.36s':'0s';c.br.classList.toggle('off',!join)}});
+ $('chV').textContent=[...kOn].reduce((a,i)=>a+KD[i][1],0)+' shown'}
+
+/* ---------- segmented control: the fill's front runs ahead, its back follows ---------- */
+let seg=0,SG=null;function segm(){const s=$('cSeg');s.innerHTML='';const words=['Side by side','Overlap'],h=44,w=snap(Math.max(...words.map(t=>tw(t,16)))+40,10);
+ R(G(s,'fo'),2,4,w*2,h);const k=R(G(s,'fb'),2,4,w,h),T=el('g',{},s),tx=[],hits=[];let a=2+seg*w,b=a+w;
+ const put=(l,r)=>{k.setAttribute('x',l-.4);k.setAttribute('width',r-l+.8)};put(a,b);
+ words.forEach((t,i)=>{tx.push(txt(T,2+w*i+w/2,4+h/2+1,t,{'text-anchor':'middle','font-size':16,fill:i===seg?P:B,style:'transition:fill .3s'}));
+  const hit=el('rect',{x:2+w*i,y:4,width:w,height:h,class:'hit',role:'radio','aria-checked':i===seg,tabindex:0,'aria-label':t},T);hits.push(hit);
+  keyAct(hit,()=>{if(i===seg)return;const right=i>seg;seg=i;hits.forEach((r,j)=>r.setAttribute('aria-checked',j===seg));const a0=a,b0=b,a1=2+seg*w,b1=a1+w,t0=performance.now(),D=460,lag=140;
+   if(RM){a=a1;b=b1;put(a,b);tx.forEach((t0,j)=>t0.setAttribute('fill',j===seg?P:B));return}
+   const fr=now=>{const tf=Math.min(1,(now-t0)/D),tb=Math.max(0,Math.min(1,(now-t0-lag)/D)),ef=ezio(tf),eb=ezio(tb);
+    a=right?a0+(a1-a0)*eb:a0+(a1-a0)*ef;b=right?b0+(b1-b0)*ef:b0+(b1-b0)*eb;put(a,b);if(tf>.55)tx.forEach((t0,j)=>t0.setAttribute('fill',j===seg?P:B));if(tb<1)requestAnimationFrame(fr)};requestAnimationFrame(fr)})});
+ s.setAttribute('viewBox',`0 0 ${w*2+4} ${h+8}`)}
+
+/* ---------- combobox: the list unfolds row by row; it folds back up the same way; the pointer mark slides between rows ---------- */
+const BE=['Bat','Bee','Cat','Dog','Dolphin','Elephant','Mantis shrimp','Owl','Pit viper','Shark','Snake','Spider'];let cbOpen=false,cbHi=-1,cbMk=null,cbT=0;const rh=38;
+function cbx(open){const s=$('cCbx'),q=$('cbQ'),v=q.value.trim().toLowerCase(),L0=BE.filter(n=>n.toLowerCase().includes(v)).slice(0,6);clearTimeout(cbT);
+ if(!open||!L0.length){q.setAttribute('aria-expanded','false');const tl=[...s.querySelectorAll('.tl')];if(!tl.length||RM){s.innerHTML='';s.style.height='0';cbOpen=false;return}
+  tl.reverse().forEach((t,i)=>{t.style.transition=`transform .36s ${ease} ${i*35}ms,opacity .3s ${ease} ${i*35}ms`;t.style.transform='scale(1,0)';t.style.opacity=0});
+  s.querySelectorAll('text').forEach(t=>{t.style.transition='opacity .16s';t.style.opacity=0});if(cbMk)cbMk.style.opacity=0;
+  cbOpen=false;cbT=setTimeout(()=>{s.innerHTML='';s.style.height='0'},360+tl.length*35);return}
+ cbOpen=true;cbHi=Math.min(cbHi,L0.length-1);q.setAttribute('aria-expanded','true');s.innerHTML='';s.style.height='';const f=G(s,'fb'),T=el('g',{},s);
+ L0.forEach((n,i)=>{const w=Math.min(360,snap(tw(n,15)+120,20)),r=TR(R(f,0,i*rh,w,rh+(i<L0.length-1?1:0),{class:'tl',style:`transition-delay:${i*45}ms`}),'center top');
+  txt(T,36,i*rh+rh/2+1,n,{'font-size':15,fill:P,class:'tl',style:`transition-delay:${i*45+120}ms`});const hit=el('rect',{x:0,y:i*rh,width:w,height:rh,class:'hit',role:'option','aria-label':n},T);
+  hit.onpointerenter=()=>hi(i);hit.onclick=()=>{q.value=n;cbHi=-1;cbx(false)}});
+ cbMk=R(G(s,'fbS'),12,rh/2-6,12,12,{fill:P,style:`transition:transform .24s ${ease},opacity .24s;opacity:0`});hi(cbHi);
+ s.setAttribute('viewBox',`0 0 360 ${L0.length*rh}`);play(s)}
+const hi=i=>{cbHi=i;if(!cbMk)return;cbMk.style.opacity=i<0?0:1;if(i>=0)cbMk.style.transform=`translateY(${i*rh}px)`};
+{const q=$('cbQ');q.addEventListener('input',()=>{cbHi=-1;cbx(true)});q.addEventListener('focus',()=>{if(!cbOpen)cbx(true)});
+ $('cbB').onclick=()=>cbx(!cbOpen);
+ q.addEventListener('keydown',e=>{const o=$('cCbx').querySelectorAll('[role=option]'),n=o.length;if(e.key==='ArrowDown'){hi(Math.min(n-1,cbHi+1));e.preventDefault()}if(e.key==='ArrowUp'){hi(Math.max(0,cbHi-1));e.preventDefault()}
+  if(e.key==='Enter'&&cbHi>=0&&o[cbHi]){o[cbHi].dispatchEvent(new Event('click'));e.preventDefault()}if(e.key==='Escape')cbx(false)});
+ document.addEventListener('pointerdown',e=>{if(cbOpen&&!e.target.closest('.cbx'))cbx(false)})}
+
+/* ---------- range slider: tiles fill one after another from the end you moved; the run joins with bridges; the notch slides to the middle of the run ---------- */
+let rg=[2,5],RG=null;const RU=44,RGAP=16,RX=i=>2+(i-1)*(RU+RGAP);
+function range(from){const s=$('cRg');
+ if(!RG){s.innerHTML='';RG={f:[],br:[],t:[]};const y=50,o=G(s,'fo'),f=G(s,'fb'),T=el('g',{},s);
+  for(let i=1;i<=6;i++){const x=RX(i);R(o,x,y,RU,RU);RG.f.push(TR(R(f,x,y,RU,RU)));if(i<6)RG.br.push(R(f,x+RU-2,y+RU*.3,RGAP+4,RU*.4,{class:'br off'}));RG.t.push(txt(T,x+RU/2,y+RU/2+1,String(i).padStart(2,'0'),{'text-anchor':'middle','font-size':13,class:'mono',style:'transition:fill .3s'}))}
+  RG.lab=el('g',{style:`transition:transform .5s ${ease}`},T);const w=lab(RG.lab,0,6,'00 – 00',{fs:14,h:28,pad:10});RG.lw=w;RG.lt=RG.lab.querySelector('text')}
+ const c=from==null?3.5:from;
+ for(let i=1;i<=6;i++){const on=i>=rg[0]&&i<=rg[1],d=RM?0:Math.abs(i-c)*55;const f=RG.f[i-1];f.style.transition=`transform .5s ${ease} ${d}ms,opacity .4s ${ease} ${d}ms`;f.style.transform=on?'none':'scale(.2)';f.style.opacity=on?1:0;
+  RG.t[i-1].style.transitionDelay=d+'ms';RG.t[i-1].setAttribute('fill',on?P:B);if(i<6){const b=RG.br[i-1],j=on&&i<rg[1];b.style.transitionDelay=j?(d+260)+'ms':'0ms';b.classList.toggle('off',!j)}}
+ const lb=String(rg[0]).padStart(2,'0')+' – '+String(rg[1]).padStart(2,'0');RG.lt.textContent=lb;RG.lab.style.transform=`translateX(${(RX(rg[0])+RX(rg[1])+RU)/2-RG.lw/2}px)`;
+ $('rgV').textContent='depth '+lb;s.setAttribute('aria-label','Depth '+lb);s.setAttribute('viewBox','0 0 380 110')}
+{const s=$('cRg');let end=null;const at=e=>{const r=s.getBoundingClientRect();return Math.max(1,Math.min(6,Math.round(((e.clientX-r.left)/r.width*380-2-RU/2)/(RU+RGAP))+1))};
+ s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);const v=at(e);end=v<rg[0]?0:v>rg[1]?1:(v-rg[0]<=rg[1]-v?0:1);mv(e)};
+ const mv=e=>{if(end===null)return;const v=at(e),n=[...rg];n[end]=v;if(n[0]>n[1])return;if(n[0]!==rg[0]||n[1]!==rg[1]){rg=n;range(v)}};s.onpointermove=mv;s.onpointerup=()=>end=null;
+ s.onkeydown=e=>{const k=e.shiftKey?0:1,n=[...rg];if(e.key==='ArrowRight')n[k]++;else if(e.key==='ArrowLeft')n[k]--;else return;e.preventDefault();if(n[0]<1||n[1]>6||n[0]>n[1])return;rg=n;range(n[k])}}
+
+/* ---------- accordion: the header fills from the left, its rows unfold downward one by one, and the headers below slide down to make room ---------- */
+const AC=[['Where the numbers come from',['Published figures, rounded','Each one against yours']],['How a ratio reads',['×2  twice your reach','0.5×  half of it']],['What is left out',['Thoughts','Only habits are measured']]];let acOpen=0,AE=null;
+const AH=44,ARH=32,AGAP=12,AW=400;
+function acc(){const s=$('cAcc');
+ // one clock per item: the header fill, the rows unfolding and the items below sliding all read the same eased value, so nothing steps or lags
+ if(!AE){s.innerHTML='';AE=[];AC.forEach(([t,rows],i)=>{const g=el('g',{},s),hw=Math.min(AW,snap(tw(t,15)+86,20)),o=G(g,'fo'),f=G(g,'fb'),T=el('g',{},g);
+   R(o,0,0,hw,AH);const hf=R(f,0,0,hw,AH),rr=[],rt=[];
+   rows.forEach((r,k)=>{const w=Math.min(AW,snap(tw(r,13)+60,20)+(k%2?20:0)),h=ARH+(k<rows.length-1?2:7);rr.push({e:R(f,0,AH+k*ARH-1,w,0),y:k*ARH,h});rt.push(txt(T,16,AH+k*ARH+ARH/2,r,{'font-size':13,fill:P,opacity:0}))});
+   const ht=txt(T,16,AH/2+1,t,{'font-size':15}),px=hw-26,py=AH/2,c1=el('rect',{x:px-7,y:py-1.2,width:14,height:2.4,rx:1},T),c2=TR(el('rect',{x:px-1.2,y:py-7,width:2.4,height:14,rx:1},T));
+   const hit=el('rect',{x:0,y:0,width:hw,height:AH,class:'hit',role:'button',tabindex:0,'aria-label':t},T);keyAct(hit,()=>{acOpen=acOpen===i?-1:i;acc()});
+   AE.push({g,hf,hw,rr,rt,ht,c:[c1,c2],hit,n:rows.length,H:rows.length*ARH+7,v:0,t:0})});
+  s.setAttribute('viewBox',`0 0 ${AW} ${AC.length*(AH+AGAP)-AGAP+Math.max(...AC.map(a=>a[1].length))*ARH+7}`);AE.forEach(a=>a.v=a.t=0)}
+ const bz=x=>{let a=0,b=1,t=x;for(let j=0;j<18;j++){t=(a+b)/2;const u=1-t,X=3*u*u*t*.3+3*u*t*t*.2+t*t*t;if(X<x)a=t;else b=t}const u=1-t;return 3*u*u*t*.7+3*u*t*t+t*t*t};
+ const paint=()=>{let y=0;AE.forEach(a=>{const e=bz(a.v);a.g.setAttribute('transform',`translate(0 ${y.toFixed(2)})`);
+   a.hf.setAttribute('width',Math.max(0,(a.hw+.8)*e));
+   const vis=a.H*e;a.rr.forEach((r,k)=>{r.e.setAttribute('height',Math.max(0,Math.min(r.h,vis-r.y)))});
+   a.rt.forEach((t,k)=>t.setAttribute('opacity',Math.max(0,Math.min(1,(vis-k*ARH-ARH*.55)/(ARH*.45)))));
+   const c=e>.5?P:B;a.ht.setAttribute('fill',c);a.c.forEach(q=>q.setAttribute('fill',c));a.c[1].style.transform=`scaleY(${1-e})`;
+   y+=AH+a.H*e+AGAP})};
+ AE.forEach((a,i)=>{a.t=i===acOpen?1:0;a.hit.setAttribute('aria-expanded',i===acOpen)});
+ if(RM){AE.forEach(a=>a.v=a.t);paint();return}
+ if(!AE.raf){let lt=performance.now();AE.raf=requestAnimationFrame(function st(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;let busy=false;
+  AE.forEach(a=>{if(a.v===a.t)return;const d=a.t-a.v,stp=dt/.56;a.v=Math.abs(d)<=stp?a.t:a.v+Math.sign(d)*stp;busy=true});paint();AE.raf=busy?requestAnimationFrame(st):0})}}
+
+/* ---------- pagination: one fill slides from tile to tile, the notch and its leader travel with it ---------- */
+let pg=3,PG=null;const PN=12,PU=40,PT=16,PTG=8,PY=44,PX0=PU+18,PNX=PX0+PN*(PT+PTG)+10;
+function pager(){const s=$('cPg');
+ if(!PG){s.innerHTML='';const o=G(s,'fo'),oS=G(s,'foS'),f=G(s,'fb'),fS=G(s,'fbS'),T=el('g',{},s);PG={};
+  R(o,0,PY,PU,PU);R(o,PNX,PY,PU,PU);PG.a=[TR(R(f,0,PY,PU,PU)),TR(R(f,PNX,PY,PU,PU))];
+  for(let i=1;i<=PN;i++)R(oS,PX0+(i-1)*(PT+PTG),PY+(PU-PT)/2,PT,PT);PG.dot=R(fS,PX0,PY+(PU-PT)/2,PT,PT,{style:`transition:transform .5s ${ease}`});
+  PG.at=[txt(T,PU/2,PY+PU/2+1,'←',{'text-anchor':'middle','font-size':17,style:'transition:fill .3s'}),txt(T,PNX+PU/2,PY+PU/2+1,'→',{'text-anchor':'middle','font-size':17,style:'transition:fill .3s'})];
+  PG.lab=el('g',{style:`transition:transform .5s ${ease} 40ms`},T);PG.lw=lab(PG.lab,0,4,'00 / 12',{fs:13,h:26,pad:10});PG.lt=PG.lab.querySelector('text');
+  const go=v=>{if(v<1||v>PN||v===pg)return;pg=v;pager()};
+  const h1=el('rect',{x:0,y:PY,width:PU,height:PU,class:'hit',role:'button',tabindex:0,'aria-label':'Previous being'},T),h2=el('rect',{x:PNX,y:PY,width:PU,height:PU,class:'hit',role:'button',tabindex:0,'aria-label':'Next being'},T);
+  keyAct(h1,()=>go(pg-1));keyAct(h2,()=>go(pg+1));for(let i=1;i<=PN;i++)el('rect',{x:PX0+(i-1)*(PT+PTG)-PTG/2,y:PY,width:PT+PTG,height:PU,class:'hit','aria-label':'Being '+i},T).onclick=()=>go(i);
+  s.setAttribute('viewBox',`0 0 ${PNX+PU+2} ${PY+PU+4}`)}
+ const dx=(pg-1)*(PT+PTG),cx=PX0+dx+PT/2;PG.dot.style.transform=`translateX(${dx}px)`;PG.lt.textContent=String(pg).padStart(2,'0')+' / '+PN;
+ PG.lab.style.transform=`translateX(${cx-PG.lw/2}px)`;
+ [pg>1,pg<PN].forEach((on,j)=>{PG.a[j].style.transition=`transform .4s ${ease},opacity .3s`;PG.a[j].style.transform=on?'none':'scale(.2)';PG.a[j].style.opacity=on?1:0;PG.at[j].setAttribute('fill',on?P:B)})}
+
+/* ---------- dialog and toast: the panel's tiles step in; on closing they fold back in reverse before the ground clears ---------- */
+let dv=0;const dlg=$('dlg'),dp=dlg.querySelector('.dp');
+function dBody(){const s=dlg.querySelector('.dsv'),r=dp.getBoundingClientRect(),W0=r.width,H0=r.height,tw0=snap(tw("Download pattern",20,700)+48,20);s.setAttribute('viewBox',`0 0 ${W0} ${H0}`);s.innerHTML='';const g=G(s,'fbL');
+ R(g,0,0,tw0,64,{class:'tl'});R(g,0,52,W0,H0-52,{class:'tl',style:'transition-delay:45ms'});play(s)}
+let PV=null;function dPrev(){const s=dlg.querySelector('.dpv');
+ if(!PV){s.innerHTML='';PV=[];[[[110,20,80,22],[110,42,22,60],[132,80,58,22],[168,58,22,22]],[[40,46,22,22],[72,60,22,22],[104,74,22,22],[136,60,22,22],[168,46,22,22],[200,60,22,22],[232,74,22,22]]].forEach((set,k)=>{const g=el('g',{},s),f=G(g,'fb');
+   PV.push({g,t:set.map((q,i)=>TR(R(f,...q)))});lab(g,k?118:196,k?108:104,k?'loops':'Owl',{fs:13,mono:false,h:24,pad:10,ring:P})})}
+ PV.forEach((p,k)=>{const on=k===dv;p.t.forEach((t,i)=>{const d=on?140+i*45:i*25;t.style.transition=`transform .5s ${ease} ${d}ms,opacity .4s ${ease} ${d}ms`;t.style.transform=on?'none':'scale(.2)';t.style.opacity=on?1:0});
+  const l=p.g.lastElementChild.previousElementSibling,lt=p.g.lastElementChild;[l,lt].forEach(e=>{e.style.transition=`opacity .3s ${ease} ${on?140+p.t.length*45:0}ms`;e.style.opacity=on?1:0})})}
+let lastF=null,dT=0;const dOpen=()=>{clearTimeout(dT);lastF=document.activeElement;dlg.classList.remove('cl');dlg.hidden=false;dPrev();dBody();dlg.querySelector('[aria-checked=true]').focus()};
+const dClose=()=>{if(dlg.hidden||dlg.classList.contains('cl'))return;dlg.classList.add('cl');const tl=[...dlg.querySelectorAll('.dsv .tl')].reverse();
+ tl.forEach((t,i)=>{t.style.transition=`transform .5s ${ease} ${180+i*70}ms,opacity .36s ${ease} ${300+i*70}ms`;t.style.transform='scale(.2)';t.style.opacity=0});
+ dT=setTimeout(()=>{dlg.hidden=true;dlg.classList.remove('cl');if(lastF)lastF.focus()},RM?0:820)};
+$('dlgB').onclick=dOpen;dlg.querySelectorAll('[data-x]').forEach(b=>b.onclick=dClose);
+dlg.querySelectorAll('.dch button').forEach(b=>b.onclick=()=>{dv=+b.dataset.v;dlg.querySelectorAll('.dch button').forEach(c=>c.setAttribute('aria-checked',c===b));dPrev()});
+dlg.addEventListener('keydown',e=>{if(e.key==='Escape')dClose();if(e.key==='Tab'){const fs=[...dlg.querySelectorAll('button')],i=fs.indexOf(document.activeElement);if(e.shiftKey&&i<=0){fs[fs.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&i===fs.length-1){fs[0].focus();e.preventDefault()}}});
+{const ts=$('toast'),s=ts.querySelector('svg');const g=G(s,'fb');R(g,0,0,260,52);const L1=el('g',{class:'tlab'},s);lab(L1,14,12,'PNG',{fs:13,h:28,pad:10,ring:B});let tt=0;
+ $('dlgS').onclick=()=>{ts.querySelector('span').textContent=(dv?'Screensaver':'Poster')+' saved';dClose();clearTimeout(tt);setTimeout(()=>{ts.classList.add('on');tt=setTimeout(()=>ts.classList.remove('on'),2600)},RM?0:380)}}
+
+/* ---------- empty state: the missing tile grows into its gap when another way in is chosen, and shrinks out again ---------- */
+let emp=false,EM=null;function empty(){const s=$('cEmp'),u=40,gx=40+3*u,gy=10+u;
+ if(!EM){s.innerHTML='';const g=G(s,'fb'),T=el('g',{},s);[[0,1],[1,1],[2,1],[2,2],[3,2],[4,2],[4,1],[5,1],[6,1]].forEach(([x,y])=>R(g,40+x*u,10+y*u,u,u));
+  EM={tile:TR(R(g,gx,gy,u,u)),dash:el('rect',{x:gx+4,y:gy+4,width:u-8,height:u-8,rx:10,fill:'none',stroke:B,'stroke-width':1.4,'stroke-dasharray':'4 4',style:'transition:opacity .3s'},T),
+   a:el('g',{style:'transition:opacity .3s'},T),b:el('g',{style:'transition:opacity .3s'},T)};lab(EM.a,gx-26,gy-30,'Camera blocked',{fs:13,mono:false,h:26,pad:10});lab(EM.b,gx-8,gy-30,'Pointer on',{fs:13,mono:false,h:26,pad:10});s.setAttribute('viewBox','0 0 380 150')}
+ EM.tile.style.transition=`transform .64s ${ease} ${emp?120:0}ms,opacity .5s ${ease} ${emp?120:0}ms`;EM.tile.style.transform=emp?'none':'scale(.2)';EM.tile.style.opacity=emp?1:0;
+ EM.dash.style.transitionDelay=emp?'0s':'.4s';EM.dash.style.opacity=emp?0:1;EM.a.style.transitionDelay=emp?'0s':'.3s';EM.a.style.opacity=emp?0:1;EM.b.style.transitionDelay=emp?'.5s':'0s';EM.b.style.opacity=emp?1:0;
+ $('empB').textContent=emp?'Try the camera again':'Use the pointer instead'}
+$('empB').onclick=()=>{emp=!emp;empty()};
+
+addEventListener('resize',()=>{if(!dlg.hidden)dBody()});
+
+const all=()=>{hero();tabs();slider();cList();steps();nav();mOpen();chips();segm();cbx();range();acc();pager();empty()};
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(all,all);
+}</script>
+
 </body>
 </html>
