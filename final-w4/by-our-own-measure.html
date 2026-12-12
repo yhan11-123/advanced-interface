@@ -687,6 +687,9 @@ body.inmap .src{right:auto!important;left:max(2.2vw,16px)!important;top:max(24vh
 #nav.mod>svg.mnav .full g.gp{opacity:0;transition:opacity .3s cubic-bezier(.3,.7,.2,1) .35s}
 #nav.mod:hover>svg.mnav .full g.gp,#nav.mod:focus-within>svg.mnav .full g.gp{opacity:1;transition-delay:0s}
 @media (prefers-reduced-motion:reduce){#nav.mod>svg.mnav .full .gb,#nav.mod>svg.mnav .full .gl{transition:none}}
+
+/* leaving the landing: the title just goes; it no longer falls back to the old centred title while fading (Younhee 2026-12-11) */
+html:not(.tY) #boot .ttl{visibility:hidden!important;opacity:0!important;transition:none!important}
 </style>
 <style id="bsdcss">/* Encounter: the chosen being's senses as tile graphs (module system) replace the sense list (Younhee 2026-12-11) */
 .side .bsd{display:flex;flex-direction:column;gap:18px;margin:22px 0 0;pointer-events:auto;color:#e8ecf4}
