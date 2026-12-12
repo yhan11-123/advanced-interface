@@ -677,6 +677,16 @@ body.inmap .src{right:auto!important;left:max(2.2vw,16px)!important;top:max(24vh
 .side .mapO .fsl-h .v,#rv{display:none!important}
 @media (min-width:901px){#camv{right:auto!important;left:max(2.2vw,16px)!important;bottom:calc(3vh + 14px)!important;width:18vw!important;height:18vh!important}}
 #hud{display:none!important}
+/* nav opening grows instead of appearing (Younhee 2026-12-11): blocks bud out of their parent in tree order, names follow; folding runs back */
+#nav.mod>svg.mnav g.full{opacity:1!important}
+#nav.mod>svg.mnav .full .gb{transform-box:fill-box;transform-origin:var(--o);transform:var(--s0);transition:transform .64s cubic-bezier(.3,.7,.2,1) calc(.35s + var(--dO))}
+#nav.mod>svg.mnav .full .gl{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);transition:transform .44s cubic-bezier(.3,.7,.2,1) calc(.35s + var(--dO))}
+#nav.mod:hover>svg.mnav .full .gb,#nav.mod:focus-within>svg.mnav .full .gb,#nav.mod:hover>svg.mnav .full .gl,#nav.mod:focus-within>svg.mnav .full .gl{transform:none;transition-delay:var(--dI)}
+#nav.mod>svg.mnav g.rest{transition:opacity .3s cubic-bezier(.3,.7,.2,1) .35s!important}
+#nav.mod:hover>svg.mnav g.rest,#nav.mod:focus-within>svg.mnav g.rest{opacity:0;transition-delay:0s!important}
+#nav.mod>svg.mnav .full g.gp{opacity:0;transition:opacity .3s cubic-bezier(.3,.7,.2,1) .35s}
+#nav.mod:hover>svg.mnav .full g.gp,#nav.mod:focus-within>svg.mnav .full g.gp{opacity:1;transition-delay:0s}
+@media (prefers-reduced-motion:reduce){#nav.mod>svg.mnav .full .gb,#nav.mod>svg.mnav .full .gl{transition:none}}
 </style>
 <style id="bsdcss">/* Encounter: the chosen being's senses as tile graphs (module system) replace the sense list (Younhee 2026-12-11) */
 .side .bsd{display:flex;flex-direction:column;gap:18px;margin:22px 0 0;pointer-events:auto;color:#3d42be}
@@ -1852,13 +1862,17 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
  const draw=(fade)=>{const c=curI(),inI=document.documentElement.classList.contains('inI')||document.documentElement.classList.contains('tY'),gr=inI?'#f3b63f':'#ffffff';
   const old=[...sv.querySelectorAll(':scope>g:not(.rest)')];const g=E('g',{},sv),on=new Set();let k=c;while(k!=null){on.add(k);if(NV[k].m!=null)on.add(NV[k].m);k=NV[k].p}
   const R=(p,n,fill)=>E('rect',{x:n.b[0]-.4,y:n.b[1]-.4,width:n.b[2]+.8,height:n.b[3]+.8,fill},p);
+  // opening: each block grows out of the block it hangs from, one after another along the tree; folding draws them back in reverse
+  const GR=(p,n,i,fill)=>{const r=R(p,n,fill),q=ORD.indexOf(i),P=n.p!=null?NV[n.p]:null;let o='50% 50%',s0='scale(.4,0)';
+   if(P){const dx=(n.b[0]+n.b[2]/2)-(P.b[0]+P.b[2]/2),dy=(n.b[1]+n.b[3]/2)-(P.b[1]+P.b[3]/2);if(Math.abs(dx)>Math.abs(dy)){o=(dx>0?'0%':'100%')+' 50%';s0='scale(0,.4)'}else{o='50% '+(dy>0?'0%':'100%');s0='scale(.4,0)'}}
+   r.setAttribute('class','gb');r.setAttribute('style',`--o:${o};--s0:${s0};--dI:${q*55}ms;--dO:${(ORD.length-1-q)*40}ms`);return r};
   // rest: only the blocks loaded so far (in order up to where you are), all blue, no names
   const upto=ORD.indexOf(c);NV.forEach((n,i)=>{const want=ORD.indexOf(i)<=upto||on.has(i);growTo(i,want?1:0)});
   // full: every place, the path to you filled, names in notches
   const full=E('g',{class:'full'},g),g0=E('g',{filter:'url(#mfL)'},full),g1=E('g',{filter:'url(#mfL)'},full),T=E('g',{},full);
-  NV.forEach(n=>R(g0,n,L2));NV.forEach((n,i)=>{if(on.has(i))R(g1,n,B)});
+  NV.forEach((n,i)=>GR(g0,n,i,L2));g1.setAttribute('class','gp');NV.forEach((n,i)=>{if(on.has(i))R(g1,n,B)});
   NV.forEach((n,i)=>{E('rect',{x:n.b[0],y:n.b[1],width:n.b[2],height:n.b[3],fill:'transparent',style:'cursor:pointer'},T).addEventListener('click',e=>{e.stopPropagation();go(n.k)});
-   if(!n.L)return;const L=n.L,lg=E('g',{style:'cursor:pointer'},T);E('rect',{x:L.cx-L.w/2,y:L.cy-L.h/2,width:L.w,height:L.h,rx:Math.min(14,L.h*.32),fill:P,stroke:gr,'stroke-width':7,'paint-order':'stroke'},lg);
+   if(!n.L)return;const L=n.L,q=ORD.indexOf(i),lg=E('g',{class:'gl',style:`cursor:pointer;--dI:${q*55+260}ms;--dO:${(ORD.length-1-q)*40}ms`},T);E('rect',{x:L.cx-L.w/2,y:L.cy-L.h/2,width:L.w,height:L.h,rx:Math.min(14,L.h*.32),fill:P,stroke:gr,'stroke-width':7,'paint-order':'stroke'},lg);
    const t=E('text',{x:L.cx,y:L.cy+1,'text-anchor':'middle','dominant-baseline':'central','font-size':L.fs,'font-family':L.f,'font-weight':i===c?700:500,fill:B},lg);t.textContent=n.id;
    lg.addEventListener('click',e=>{e.stopPropagation();go(n.k)})});
   if(fade&&!matchMedia('(prefers-reduced-motion: reduce)').matches){g.style.opacity=0;g.style.transition='opacity .42s cubic-bezier(.4,0,.2,1)';old.forEach(o=>{o.style.transition='opacity .42s cubic-bezier(.4,0,.2,1)'});requestAnimationFrame(()=>{g.style.opacity=1;old.forEach(o=>o.style.opacity=0)});setTimeout(()=>old.forEach(o=>o.remove()),480)}else old.forEach(o=>o.remove())};
