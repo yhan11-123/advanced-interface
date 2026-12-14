@@ -1152,18 +1152,74 @@ function card(n){const w=$('win');if(!n){w.classList.remove('in');return}
   out+=`<g class="o" style="--d:.05s" filter="url(#kfL)">${body}</g><rect class="o" style="--d:.12s" x="330" y="48" width="562" height="364" rx="22" fill="${B}"/>`;
   // words in notches
   {const nm=n.length>14?30:38;lab(306,-6,n,{fs:nm,h:nm*1.65,pad:20,w:700,d:'.2s'})}
-  // chart
-  const cx=611,cy=226,ANG=[-90,-25,45,100,150,210],LC=['#b3a9ff','#f0a51a','#3fc184','#ff7a55','#5fb6f0','#f07acb'],TC=['#4a3fd0','#a85f00','#13804c','#c8401c','#1c6fae','#b52f86'];
-  ANG.forEach(ang=>{const t=ang*Math.PI/180;out+=`<line x1="${(cx+Math.cos(t)*56).toFixed(1)}" y1="${(cy+Math.sin(t)*56).toFixed(1)}" x2="${(cx+Math.cos(t)*190).toFixed(1)}" y2="${(cy+Math.sin(t)*160).toFixed(1)}" stroke="${P}" stroke-width="1" stroke-dasharray="4 5" opacity=".35"/>`});
-  for(let k=1;k<=5;k++)out+=`<circle cx="${cx}" cy="${cy}" r="${8*k}" fill="none" stroke="${P}" stroke-width="${k===5?2.2:.7}" opacity="${k===5?1:.5}"/>`;
-  out+=`<text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" letter-spacing=".08em" fill="${P}" font-family="Inter Tight,sans-serif">YOU</text>`;
-  const byG=ANG.map(()=>[]);ns.forEach(p=>byG[GOF[p.s]].push(p));
-  byG.forEach((ps,gi)=>ps.forEach((p,k)=>{const s=SENSES[p.s],r=rat(p),lack=r==null,aa=ANG[gi]+(k-(ps.length-1)/2)*22,dist=k%2?160:108,t=aa*Math.PI/180,px=cx+Math.cos(t)*dist*1.05,py=cy+Math.sin(t)*dist*.88,R=17,
-     rr=lack?1.3:Math.max(.08,Math.min(5,r)),rb=R*Math.sqrt(rr),off=lack?0:Math.min(26,15*Math.abs(Math.log(rr)))*(rr>1?1:-1),bx=px+Math.cos(t)*off,by=py+Math.sin(t)*off,c=LC[gi],d=dd(k+gi);
-    out+=`<g class="o" style="--d:${d}"><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${rb.toFixed(1)}" fill="${c}" fill-opacity=".55" stroke="${c}" stroke-width="1.4"/>`+(lack?'':`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${R}" fill="none" stroke="${P}" stroke-width="1.4" stroke-dasharray="3 3"/>`)+`</g>`;
-    const side=Math.cos(t)>=-.1?1:-1,lx=(side>0?Math.max(px,bx):Math.min(px,bx))+side*(Math.max(R,rb)+8),ly=Math.min(py,by);
-    out+=`<g class="t" style="--d:${d}"><text x="${lx.toFixed(1)}" y="${(ly-6).toFixed(1)}" text-anchor="${side>0?'start':'end'}" font-size="15" font-weight="700" fill="${TC[gi]}" font-family="Inter Tight,sans-serif">${esc(s.name)}</text><text x="${lx.toFixed(1)}" y="${(ly+10).toFixed(1)}" text-anchor="${side>0?'start':'end'}" font-size="13" fill="${TC[gi]}" opacity=".9" font-family="DM Mono,monospace">${lack?'new':(r>=1?'×'+fmt(r):fmt(r)+'×')}</text></g>`}));
+  // chart: the window is a sheet of our own grid, the measure we hold everything against. You are its plain cells.
+  // Each measure is a block of two by two cells. Where the being senses more than you, the grid swells there; where it senses less, the grid is pinched small.
+  // Your own size stays as a dashed square, so the difference is felt before it is read (it is drawn larger than it measures, and no figure is given). A sense you do not have, or one too large for the sheet to hold, breaks the lines around it. A thread ties you to each one.
+  const cx=611,cy=230,G=22,SG=G*2.5,WX=330,WY=48,WW=562,WH=364,ANG=[-90,-25,45,100,150,210],LC=['#a9abe6','#d3a974','#7bc3a4','#e19e8d','#80b8e3','#d79cc0'],TC=['#535193','#7d5210','#1f6b53','#8c4230','#106090','#82416b']; // six hues at one lightness and one strength, toned toward the night palette
+  const SPOTS=[],byG=ANG.map(()=>[]);ns.forEach(p=>byG[GOF[p.s]].push(p));
+  byG.forEach((ps,gi)=>ps.forEach((p,k)=>{const s=SENSES[p.s],r=rat(p),lack=r==null,aa=ANG[gi]+(k-(ps.length-1)/2)*24,t=aa*Math.PI/180,rr=lack?2:Math.max(.05,Math.min(9,r));let dist=k%2?170:108,px,py;
+    for(let q=0;q<6;q++){px=cx+Math.round(Math.cos(t)*dist*1.12/G)*G;py=cy+Math.round(Math.sin(t)*dist*.84/G)*G;if(!SPOTS.some(o=>Math.hypot(o.x-px,o.y-py)<G*3.6))break;dist+=G}
+    px=Math.max(cx-G*11,Math.min(cx+G*11,px));py=Math.max(cy-G*6,Math.min(cy+G*6,py));
+    SPOTS.push({over:!lack&&r>9,hv:0,ph:0,x:px,y:py,s:Math.max(.22,Math.min(2.9,Math.pow(rr,.65))),cs:1,cxy:[px,py],lack,gi,name:s.name,side:Math.cos(t)>=-.1?1:-1,k:SPOTS.length,tw:twm(s.name,15,700)})}));
   $('winB').innerHTML=`<div class="kc mcard"><button class="wgo" type="button"><span>Make its texture</span><i aria-hidden="true">→</i></button><svg viewBox="270 -30 690 480" role="img" aria-label="${esc(n)}: ${ns.length} senses measured against yours"><defs><filter id="kfL" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20"/></filter></defs>${out}</svg></div>`;
+  // the grid is drawn on a canvas laid over the window. Opening the card tells the intro again in small: the lines are drawn, then they give way where the being's senses differ from yours
+  {const kc=$('winB').firstElementChild,svg=kc.querySelector('svg'),cv=document.createElement('canvas'),g=cv.getContext('2d'),ac=new AbortController();cv.className='mgc';cv.setAttribute('aria-hidden','true');kc.appendChild(cv);
+    const t0=performance.now(),hs=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)},c01=v=>v<0?0:v>1?1:v,eo=v=>1-Math.pow(1-c01(v),3),INK='27,38,56';
+    const wp=(x,y)=>{let dx=0,dy=0;for(const o of SPOTS){const vx=x-o.x,vy=y-o.y,f=(o.cs-1)*Math.exp(-(vx*vx+vy*vy)/(SG*SG));dx+=vx*f;dy+=vy*f}return[x+dx,y+dy]};
+    const sc=(o,lx,ly)=>1+(o.cs-1)*Math.exp(-(lx*lx+ly*ly)/(SG*SG)),bp=(o,lx,ly)=>{const f=sc(o,lx,ly);return[o.cxy[0]+lx*f,o.cxy[1]+ly*f]}; // a block keeps its own shape: its neighbours only move it
+    const mark=(qx,qy,pw,f,vt,col)=>{g.fillStyle=col;
+      if(vt===0){const z=pw*(.24+.6*f);g.fillRect(qx-z/2,qy-z/2,z,z);if(f>.55){const z2=z*.38;g.fillStyle=B;g.fillRect(qx-z2/2,qy-z2/2,z2,z2)}}
+      else if(vt===1){const w=pw*(.14+.7*f),h=pw*(.14+.7*(1-f));g.fillRect(qx-w/2,qy-h/2,w,h)}
+      else{const z=pw*.72,lw=pw*(.08+.2*f);g.strokeStyle=col;g.lineWidth=lw;g.strokeRect(qx-z/2+lw/2,qy-z/2+lw/2,z-lw,z-lw);const z2=pw*.26*f;g.fillRect(qx-z2/2,qy-z2/2,z2,z2)}};
+    let cw=0,k=1,fr=0,LB=null,ptr=null,last=t0,live=0;
+    // pointing at a measure (or its name) brings it forward. The pointer is only read, never changed
+    const at=e=>{const r=cv.getBoundingClientRect();if(!r.width)return;const x=WX+(e.clientX-r.left)/r.width*WW,y=WY+(e.clientY-r.top)/r.height*WH;ptr=x<WX||x>WX+WW||y<WY||y>WY+WH?null:[x,y]};
+    addEventListener('pointermove',at,{signal:ac.signal,passive:true});addEventListener('pointerdown',at,{signal:ac.signal,passive:true});
+    const draw=now=>{const sr=svg.getBoundingClientRect(),kr=kc.getBoundingClientRect(),u=sr.width/690;if(!u)return;
+      if(Math.abs(sr.width-cw)>.5){cw=sr.width;const d=Math.min(2,devicePixelRatio||1);cv.style.cssText=`left:${(sr.left-kr.left+(WX-270)*u).toFixed(1)}px;top:${(sr.top-kr.top+(WY+30)*u).toFixed(1)}px;width:${(WW*u).toFixed(1)}px;height:${(WH*u).toFixed(1)}px;border-radius:${(22*u).toFixed(1)}px`;cv.width=Math.round(WW*u*d);cv.height=Math.round(WH*u*d);k=u*d}
+      const el=(now-t0)/1000,dt=Math.min(.1,(now-last)/1000);last=now;live=0;
+      for(const o of SPOTS){let on=0;if(ptr&&o.cxy&&el>1.2){const h=Math.max(G*.8,G*sc(o,G,0))+7;on=Math.abs(ptr[0]-o.cxy[0])<h&&Math.abs(ptr[1]-o.cxy[1])<h?1:0;if(!on&&LB){const l=LB[o.k];on=l&&ptr[0]>l.x0-5&&ptr[0]<l.x0+l.w+5&&Math.abs(ptr[1]-l.ly)<13?1:0}}
+        o.hv+=(on-o.hv)*Math.min(1,dt*9);if(o.hv<.004)o.hv=0;live=Math.max(live,o.hv);o.ph+=dt*(.5+3*o.hv);
+        const p=RM?1:eo((el-.55-o.k*.07)/1.1);o.p=p;o.cs=(1+(o.s-1)*p*(RM?1:1-.04*(.5+.5*Math.sin(el*1.1+o.k*1.7))))*(1+.1*o.hv);o.al=RM?1:eo((el-1-o.k*.07)/.5)}
+      for(const o of SPOTS){let dx=0,dy=0;for(const q of SPOTS){if(q===o)continue;const vx=o.x-q.x,vy=o.y-q.y,f=(q.cs-1)*Math.exp(-(vx*vx+vy*vy)/(SG*SG));dx+=vx*f;dy+=vy*f}o.cxy=[o.x+dx,o.y+dy]}
+      g.setTransform(k,0,0,k,-WX*k,-WY*k);g.clearRect(WX,WY,WW,WH);g.lineJoin='round';g.lineCap='butt';
+      // the sheet: first the lines are drawn, column after column and row after row; then every line bends with what it meets.
+      // Around a sense you do not have, and around one too large for the sheet, the lines break
+      const i0=Math.ceil((WX-cx)/G),i1=Math.floor((WX+WW-cx)/G),j0=Math.ceil((WY-cy)/G),j1=Math.floor((WY+WH-cy)/G),pr=RM?2:el/.62;
+      const gone=(x,y,id)=>{for(const o of SPOTS){if(!o.lack&&!o.over)continue;const dd=Math.hypot(x-o.x,y-o.y);if((o.lack?dd<G*3.4:dd>SG*.85&&dd<SG*1.95)&&hs(id,o.k)<(o.lack?.55:.5)*o.p)return true}return false};
+      for(let pass=0;pass<2;pass++){g.strokeStyle=`rgba(${INK},${pass?.42:.17})`;g.lineWidth=pass?1:.8;g.beginPath();
+        for(let i=i0;i<=i1;i++){if((i%4===0)!==!!pass)continue;const x=cx+i*G,f=c01(pr*1.7-.7*(i-i0)/(i1-i0)),ye=WY-G+(WH+2*G)*f;if(f<=0)continue;let pen=0;for(let y=WY-G;y<=ye;y+=G/2){if(gone(x,y,i*91+Math.floor(y/G))){pen=0;continue}const q=wp(x,y);pen?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);pen=1}}
+        for(let j=j0;j<=j1;j++){if((j%4===0)!==!!pass)continue;const y=cy+j*G,f=c01(pr*1.7-.7*(j-j0)/(j1-j0)-.12),xe=WX-G+(WW+2*G)*f;if(f<=0)continue;let pen=0;for(let x=WX-G;x<=xe;x+=G/2){if(gone(x,y,j*57+Math.floor(x/G)+7000)){pen=0;continue}const q=wp(x,y);pen?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);pen=1}}
+        g.stroke()}
+      // the pieces thrown loose where the lines broke
+      for(const o of SPOTS){if(!(o.lack||o.over)||o.p<=.02)continue;g.strokeStyle=`rgba(${INK},${(.5*o.p).toFixed(3)})`;g.lineWidth=.9;g.beginPath();
+        for(let n=0;n<(o.over?26:16);n++){const a=hs(n,o.k+3)*6.283,rs=o.lack?G*(1.5+2.2*hs(n,o.k+5)):SG*(.95+1.05*hs(n,o.k+5)),q=wp(o.x+Math.cos(a)*rs,o.y+Math.sin(a)*rs),b=hs(n,o.k+7)*3.1416,l=G*(.22+.42*hs(n,o.k+9))*o.p;g.moveTo(q[0]-Math.cos(b)*l,q[1]-Math.sin(b)*l);g.lineTo(q[0]+Math.cos(b)*l,q[1]+Math.sin(b)*l)}g.stroke()}
+      // connection: a thread from you to every measure, a bundle with a knot for the one you point at
+      for(const o of SPOTS){const tp=RM?1:eo((el-.7-o.k*.07)/.9);if(tp<=0)continue;const dx=o.cxy[0]-cx,dy=o.cxy[1]-cy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,e0=G*1.02/Math.max(Math.abs(ux),Math.abs(uy)),e1=G*sc(o,G,0)/Math.max(Math.abs(ux),Math.abs(uy))+1,sx=cx+ux*e0,sy=cy+uy*e0,ex=o.cxy[0]-ux*e1,ey=o.cxy[1]-uy*e1,LL=Math.hypot(ex-sx,ey-sy),bow=(hs(o.k,5)-.5)*LL*.34,dim=1-.6*Math.max(0,live-o.hv);
+        if((ex-sx)*ux+(ey-sy)*uy<4)continue;const ns=2+Math.round(4*o.hv);
+        for(let m=0;m<ns;m++){const of=(m-(ns-1)/2)*(2.2+1.2*o.hv),bw=bow+of*2.2,mx=(sx+ex)/2+nx*bw,my=(sy+ey)/2+ny*bw,x0=sx+nx*of*.5,y0=sy+ny*of*.5,x1=ex+nx*of*.5,y1=ey+ny*of*.5;
+          g.strokeStyle=o.hv>.02&&m===Math.floor(ns/2)?TC[o.gi]:`rgba(${INK},${((.34+.3*o.hv)*dim).toFixed(3)})`;g.globalAlpha=o.hv>.02&&m===Math.floor(ns/2)?.35+.65*o.hv:1;g.lineWidth=m===Math.floor(ns/2)?.9+.7*o.hv:.7;g.beginPath();g.moveTo(x0,y0);const N=18,lim=Math.floor(N*tp);for(let q=1;q<=lim;q++){const f=q/N;g.lineTo((1-f)*(1-f)*x0+2*(1-f)*f*mx+f*f*x1,(1-f)*(1-f)*y0+2*(1-f)*f*my+f*f*y1)}g.stroke();g.globalAlpha=1}
+        if(tp>.98){const f=.46,kx=(1-f)*(1-f)*sx+2*(1-f)*f*((sx+ex)/2+nx*bow)+f*f*ex,ky=(1-f)*(1-f)*sy+2*(1-f)*f*((sy+ey)/2+ny*bow)+f*f*ey;g.fillStyle=o.hv>.5?TC[o.gi]:`rgba(${INK},${(.75*dim).toFixed(3)})`;g.beginPath();g.ellipse(kx,ky,2.6+1.4*o.hv,1.25+.6*o.hv,Math.atan2(dy,dx),0,6.283);g.fill()}}
+      // you: the plain cells at the centre
+      g.fillStyle=B;g.fillRect(cx-G,cy-G,G*2,G*2);g.strokeStyle=P;g.lineWidth=2.4;g.strokeRect(cx-G,cy-G,G*2,G*2);
+      g.fillStyle=P;g.font='700 13px "Inter Tight",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('YOU',cx,cy+1);
+      // each measure: its block of cells, filled with its own texture, against your dashed square
+      for(const o of SPOTS){const c=TC[o.gi],vt=o.gi%3,dim=1-.5*Math.max(0,live-o.hv);g.beginPath();for(let e=0;e<4;e++)for(let n=0;n<8;n++){const f=n/8*2-1,lx=e===0?f:e===1?1:e===2?-f:-1,ly=e===0?-1:e===1?f:e===2?1:-f,q=bp(o,lx*G,ly*G);e+n?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.closePath();
+        g.fillStyle=B;g.fill();g.globalAlpha=dim;g.fillStyle=LC[o.gi];g.globalAlpha=(.26+.14*o.hv)*dim;g.fill();g.globalAlpha=dim;
+        const m=o.s<1.45?4:o.s<2.2?6:8,st=2*G/m; // the more it senses, the finer its texture
+        for(let a=0;a<m;a++)for(let b=0;b<m;b++){const mx=(a+.5)*st-G,my=(b+.5)*st-G,q=bp(o,mx,my),f=.5+.5*Math.sin(a*1.9+b*1.3+o.k*1.7+o.ph);mark(q[0],q[1],st*sc(o,mx,my),f,vt,c)}
+        g.strokeStyle=c;g.lineWidth=1.5+.8*o.hv;g.stroke();g.globalAlpha=1;
+        if(!o.lack){g.setLineDash([3,3]);g.strokeStyle=P;g.lineWidth=1.3;g.strokeRect(o.cxy[0]-G,o.cxy[1]-G,G*2,G*2);g.setLineDash([])}}
+      // names: the lines stop before the words
+      g.font='700 15px "Inter Tight",sans-serif';g.textBaseline='middle';
+      if(!LB){LB=[];const fin=SPOTS.map(o=>{let dx=0,dy=0;for(const q of SPOTS){if(q===o)continue;const vx=o.x-q.x,vy=o.y-q.y,f=(q.s-1)*Math.exp(-(vx*vx+vy*vy)/(SG*SG));dx+=vx*f;dy+=vy*f}return{x:o.x+dx,y:o.y+dy,h:G*(1+(o.s-1)*Math.exp(-G*G/(SG*SG)))}});
+        const hit=(x0,y0,w,h,x1,y1,w1,h1)=>Math.max(0,Math.min(x0+w,x1+w1)-Math.max(x0,x1))*Math.max(0,Math.min(y0+h,y1+h1)-Math.max(y0,y1));
+        SPOTS.forEach((o,n)=>{const F=fin[n],w=g.measureText(o.name).width+2,hh=Math.max(F.h,G*.6),up=F.y<cy?-1:1,C=[[F.x+o.side*(hh+10)+(o.side>0?0:-w),F.y],[F.x-w/2,F.y+up*(hh+15)],[F.x-o.side*(hh+10)+(o.side>0?-w:0),F.y],[F.x-w/2,F.y-up*(hh+15)]];let best=null;
+          C.forEach((c,ci)=>{const x0=c[0],y0=c[1]-11;let pen=ci*40;if(x0<WX+8||x0+w>WX+WW-8||y0<WY+6||y0+22>WY+WH-6)pen+=4000;fin.forEach((q,m)=>{if(m!==n)pen+=hit(x0-4,y0-2,w+8,26,q.x-q.h-3,q.y-q.h-3,q.h*2+6,q.h*2+6)});for(const l of LB)pen+=hit(x0-4,y0-2,w+8,26,l.x0-4,l.ly-13,l.w+8,26);pen+=hit(x0,y0,w,22,cx-G-4,cy-G-4,G*2+8,G*2+8);if(!best||pen<best.pen)best={pen,x0,ly:c[1]}});
+          LB.push({o,w,x0:Math.max(WX+8,Math.min(WX+WW-8-w,best.x0)),ly:best.ly})})}
+      for(const a of LB){const o=a.o;if(o.al<=0)continue;const dim=1-.5*Math.max(0,live-o.hv);g.globalAlpha=o.al;g.fillStyle=B;g.fillRect(a.x0-4,a.ly-11,a.w+8,22);g.globalAlpha=o.al*dim;g.fillStyle=TC[o.gi];g.textAlign='left';g.fillText(o.name,a.x0+1,a.ly+1);g.globalAlpha=1}};
+    (function loop(now){if(!cv.isConnected){ac.abort();return}requestAnimationFrame(loop);const el=now-t0;if(el>2900&&!live&&!ptr&&(RM||(fr++&1)))return;draw(now)})(t0);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{LB=null;if(cv.isConnected)draw(performance.now())})}
   w.classList.remove('in');void w.offsetWidth;w.classList.add('in')}
 
 
@@ -2385,6 +2441,7 @@ const sc=W/1.6,g=Math.max(5,W/170);
 /* landing: the title alone, in the middle, on the cloth */
 html.tY #boot .ttl h1{left:47%!important;top:40.5%!important;bottom:auto!important;transform:translate(-50%,-50%);text-align:center!important;max-width:none!important;white-space:nowrap;font-size:clamp(30px,4.5vw,74px)!important;line-height:1!important}
 @media (max-width:760px){html.tY #boot .ttl h1{left:43%!important;top:41%!important;font-size:clamp(20px,6vw,36px)!important}}
+.kc.mcard canvas.mgc{position:absolute;pointer-events:none;animation:ktxt .4s .12s both}
 </style>
 <div id="veil" aria-hidden="true"></div>
 <script>(()=>{const V=document.getElementById('veil');if(!V||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let T=0;
