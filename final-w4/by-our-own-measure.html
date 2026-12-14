@@ -757,7 +757,7 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
 <div id="hud" aria-hidden="true"><span>Turn<b id="h1">0°</b></span><span>Tilt<b id="h2">0°</b></span><span>Zoom<b id="h3">1.0×</b></span><span>Senses<b id="h4">0/12</b></span></div>
 <section id="idx" hidden aria-label="Index of every being"><div class="ih"><h2>Index</h2><p>Choose one and its pattern opens.</p><div class="ir"><form class="ifl" onsubmit="event.preventDefault()"><input id="idxQ" type="search" placeholder="Find a being" autocomplete="off" aria-label="Find a being"><button type="submit" tabindex="-1" aria-hidden="true">→</button></form><button class="ix" id="idxX"><i aria-hidden="true">✕</i><span>Close</span></button></div><div class="ich" id="idxC" role="group" aria-label="Show kinds"></div></div><div id="idxL"></div><aside id="idxP" aria-hidden="true"><div class="pi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><canvas></canvas></div><b></b><em></em></aside></section>
 <nav id="nav" aria-label="Where you are"><canvas id="navc" aria-hidden="true"></canvas><button data-k="0">Intro</button><button data-k="9">Index</button><button data-k="1">Frame 1</button><button data-k="2">Frame 2</button><button data-k="3">Frame 3</button><button data-k="5">Map</button><button data-k="6">Pattern</button><button data-k="7">Yours</button><button data-k="8">You</button></nav>
-<div id="boot" data-f="0"><canvas id="lcv" aria-hidden="true"></canvas><div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ttl"><h1>By Our Own Measure</h1></div>
+<div id="boot" data-f="0"><canvas id="lcv" aria-hidden="true"></canvas><div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ttl"><h1>By Our Own <span class="tg">Measure</span></h1></div>
 <div class="frs" id="frs"><i class="half" aria-hidden="true"></i><i class="plain" aria-hidden="true"></i>
   <canvas id="igc" aria-hidden="true"></canvas><canvas id="fcv" aria-hidden="true" hidden></canvas>
   <div id="itx">
@@ -1492,8 +1492,12 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
   const FOLDS=[[.24,.53,.12,.26,.09,1.35],[.43,.61,-.65,.2,.08,1.25],[.62,.46,.18,.3,.1,1.1],[.14,.3,1.25,.24,.1,.9],[.78,.62,.04,.22,.09,.9],[.36,.2,1.7,.22,.08,.8],[.55,.84,-.3,.26,.09,.95],[.82,.25,2.2,.2,.08,.8]];
   // how calm the grid stays here: 1 inside a text space, falling to 0 seven cells away
   const calm=(i,j)=>{let m=0;for(const r of CB){const dx=Math.max(r.a-i,0,i-(r.a+r.w)),dy=Math.max(r.r-j,0,j-(r.r+r.h)),g=1-sm(Math.hypot(dx,dy)/4.5);if(g>m)m=g}return m};
+  // the pointer: where it rests, the sheet swells a little, as if something under it pushed up (the same swelling as on the measure card).
+  // the swelling follows the pointer on a soft spring and leans the way the pointer moves; it never reaches into the words
+  let HX=0,HY=0,HVX=0,HVY=0,HS=0,HT=0,MXp=0,MYp=0,HON=1,HR2=1,HAM=0,HDX=0,HDY=0,hT=0;
+  const hov=(q,i,j)=>{if(!HON||HS<.004)return q;const dx=q[0]-HX,dy=q[1]-HY,g=Math.exp(-(dx*dx+dy*dy)/HR2);if(g<.004)return q;const k=g*HS*(1-calm(i,j));q[0]+=(dx*HAM+HDX)*k;q[1]+=(dy*HAM+HDY)*k;return q};
   // where grid point (i,j), in cells, lands on screen
-  const P=(i,j)=>{const sx=X0+i*cs,sy=Y0+j*cs;if(WP<=.0005&&CL<=.0005)return[sx,sy];
+  const P=(i,j)=>{const sx=X0+i*cs,sy=Y0+j*cs;if(WP<=.0005&&CL<=.0005)return hov([sx,sy],i,j);
     const ar=NX/NY,U=i/NY,V=j/NY;let X=U,Y=V;
     for(const f of FOLDS){const dx=U-f[0]*ar,dy=V-f[1],c=Math.cos(f[2]),s=Math.sin(f[2]),al=dx*c+dy*s,dn=-dx*s+dy*c,a=WP*f[5]*1.2*(1+.08*Math.sin(sec*.5+f[0]*9))*Math.exp(-dn*dn/(f[4]*f[4]))*Math.exp(-al*al/(f[3]*f[3])),sh=-dn*a;X+=-s*sh;Y+=c*sh}
     X+=WP*(.012*Math.sin(V*9+U*3)+.007*Math.sin(V*17-U*5+sec*.2));Y+=WP*(.012*Math.sin(U*8+V*4)+.007*Math.sin(U*15+V*7-sec*.17));
@@ -1504,7 +1508,8 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
     if(PN>.001){const ku=KN[0]/NY,kv=KN[1]/NY,k=PN*1.05*Math.exp(-Math.pow((U-ku)/.26,2))*Math.exp(-Math.pow((V-kv)/.24,2));Y+=(kv-Y)*k;X+=(ku-X)*k*.15}
     // where the structure gives way: everything nearby is pulled toward one centre and wrung around it
     if(CL>.001){const cu=CE[0]/NY,cv=CE[1]/NY,dx=cu-X,dy=cv-Y,dd=Math.hypot(dx,dy),k=CL*.34*Math.exp(-dd*dd/.07);X+=dx*k;Y+=dy*k;const a=Math.atan2(dy,dx),w=Math.exp(-dd*dd/.3);X+=CL*.04*w*Math.sin(a*5+dd*20);Y+=CL*.04*w*Math.cos(a*4+dd*18)}
-    const k=1-.74*calm(i,j),A=NY*cs;return[sx+(X0+X*A-sx)*k,sy+(Y0+Y*A-sy)*k]};
+    const k=1-.74*calm(i,j),A=NY*cs;return hov([sx+(X0+X*A-sx)*k,sy+(Y0+Y*A-sy)*k],i,j)};
+  const P0=(i,j)=>{HON=0;const q=P(i,j);HON=1;return q}; // the same place with the pointer left out: the words, the knot and the centre hold still
   // how far a piece at (i,j) has come apart: order holds at the top left, gives way toward the bottom right
   const cdist=(i,j)=>Math.hypot(i-CE[0],j-CE[1])/NY; // how far from the centre of the collapse, in screen heights
   let HB=[];const inHole=(px,py)=>{for(const b of HB)if(px>b[0]&&px<b[1]&&py>b[2]&&py<b[3])return true;return false}; // HB: this frame's gaps on screen, worked out once per drawing
@@ -1558,13 +1563,14 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
     const grow=cl(ph),hl=Math.max(.5,1/d),a1=cl(ph-1),b1=cl(ph-2),A=NY*cs;
     // 1 to 2: first the cloth leans and creases, then the knot ties, lines begin to break, texture comes in. 2 to 3: the structure gives way around one centre
     WP=io(a1/.62)*(1-.2*io(b1));PN=.7*io((a1-.3)/.7)*(1-.25*io(b1));BR=.3*io((a1-.5)/.5)+.3*io(b1);SQ=io((a1-.3)/.7);CL=io(b1);SP=.35*io((a1-.6)/.4)+.65*io(b1);
+    HR2=Math.pow(cs*(3.3+.7*CL),2);HAM=(.28+.13*WP+.13*CL)*(1+.1*Math.sin(sec*1.6));{const m=cs*.6,v=Math.hypot(HVX,HVY)*.021,f=v>m?m/v:1;HDX=HVX*.021*f;HDY=HVY*.021*f}
     const ext=WP>.004;for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const q=P(i,j),n=(j+EY)*SW+i+EX;PX[n]=q[0];PY[n]=q[1]}
     if(ext){const on=(n,n1,n2,ux,uy)=>{let dx=PX[n1]-PX[n2],dy=PY[n1]-PY[n2];const L=Math.hypot(dx,dy)||1;dx=dx/L+(ux-dx/L)*.28;dy=dy/L+(uy-dy/L)*.28;const L2=Math.hypot(dx,dy)||1,len=L+(cs-L)*.3;PX[n]=PX[n1]+dx/L2*len;PY[n]=PY[n1]+dy/L2*len},N=(i,j)=>(j+EY)*SW+i+EX;
       for(let i=0;i<=NX;i++)for(let k=1;k<=EY;k++){on(N(i,NY+k),N(i,NY+k-1),N(i,NY+k-2),0,1);on(N(i,-k),N(i,1-k),N(i,2-k),0,-1)}
       for(let j=-EY;j<=NY+EY;j++)for(let k=1;k<=EX;k++){on(N(NX+k,j),N(NX+k-1,j),N(NX+k-2,j),1,0);on(N(-k,j),N(1-k,j),N(2-k,j),-1,0)}}
-    {const k=Math.max(0,Math.min(2,Math.round(ph)-1));SEG=SEGS[k];HR=HRS[k];HB=HR.map(r=>{const a=P(r.a,r.r),b=P(r.a+r.w,r.r+r.h);return[a[0]-8,b[0]+8,a[1]-9,b[1]+9]})}
+    {const k=Math.max(0,Math.min(2,Math.round(ph)-1));SEG=SEGS[k];HR=HRS[k];HB=HR.map(r=>{const a=P0(r.a,r.r),b=P0(r.a+r.w,r.r+r.h);return[a[0]-8,b[0]+8,a[1]-9,b[1]+9]})}
     for(const b of B)b.length=0;
-    const gE=io(grow)*1.75,c0=P(CE[0],CE[1]),kn=P(KN[0],KN[1]);
+    const gE=io(grow)*1.75,c0=P0(CE[0],CE[1]),kn=P0(KN[0],KN[1]);
     const RX1=X0+NX*cs,RY1=Y0+NY*cs,piece=(s,out)=>{const v=s[0],i=s[1],j=s[2],id=s[4],n=(j+EY)*SW+i+EX,n2=v?n+SW:n+1;let ax=PX[n],ay=PY[n],bx=PX[n2],by=PY[n2],al=1,xa=1;
       if(out){const mx=(ax+bx)/2,my=(ay+by)/2,din=Math.min(mx-X0,RX1-mx,my-Y0,RY1-my)/cs+WP*(hash(id,91)*1.5-.35);xa=cl(din/.8);if(xa<=0||inHole(mx,my))return}
       if(s[5]>0||s[6]<1){const a=v?P(i,j+s[5]):P(i+s[5],j),b=v?P(i,j+s[6]):P(i+s[6],j);ax=a[0];ay=a[1];bx=b[0];by=b[1]}
@@ -1581,7 +1587,7 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
     // ink gathers on the crossings, heavier where the lines bunch
     if(PN+CL>.05){x.fillStyle=rgba(INK,.92);for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const n=(j+EY)*SW+i+EX,h=hash(i*41+j,11),near=Math.exp(-(Math.pow(i-KN[0],2)+Math.pow(j-KN[1],2))/40)*PN+Math.exp(-(Math.pow(i-CE[0],2)+Math.pow(j-CE[1],2))/50)*CL;if(h>.1*PN+.05*CL+.3*near)continue;if(CL<.5&&inHole(PX[n],PY[n]))continue;x.beginPath();x.arc(PX[n],PY[n],1+hash(n,12)*(1.6+3.2*near),0,6.283);x.fill()}}
     // the knot: a sharp blot, and heavy strokes that run through it and past the edge of the grid
-    if(PN>.05){const z=A*.034*PN,L=X0-cs*.6,R=Math.min(X0+NX*cs,P(MB.a,KN[1])[0]-cs),ky=kn[1];x.fillStyle=rgba(INK,.95);x.beginPath();x.moveTo(kn[0]-z*.2,ky+z*.6);x.lineTo(kn[0]+z*1.8,ky-z*2);x.lineTo(kn[0]+z*.6,ky+z*.5);x.closePath();x.fill();
+    if(PN>.05){const z=A*.034*PN,L=X0-cs*.6,R=Math.min(X0+NX*cs,P0(MB.a,KN[1])[0]-cs),ky=kn[1];x.fillStyle=rgba(INK,.95);x.beginPath();x.moveTo(kn[0]-z*.2,ky+z*.6);x.lineTo(kn[0]+z*1.8,ky-z*2);x.lineTo(kn[0]+z*.6,ky+z*.5);x.closePath();x.fill();
       const p=cl(PN/.7);x.strokeStyle=rgba(INK,.9);x.lineWidth=1.5;x.beginPath();x.moveTo(L,ky-A*.05);x.bezierCurveTo(L+(kn[0]-L)*.4,ky-A*.03,L+(kn[0]-L)*.8,ky-A*.004,kn[0],ky);x.bezierCurveTo(kn[0]+(R-kn[0])*.4,ky-A*.02,kn[0]+(R-kn[0])*.7,ky-A*.09,kn[0]+(R-kn[0])*p,ky-A*.13*p);x.stroke();
       x.lineWidth=2.6*PN;x.beginPath();x.moveTo(L,ky+A*.16);x.quadraticCurveTo(L+(kn[0]-L)*.5,ky+A*.07,kn[0]-z,ky+z*.3);x.stroke();
       x.lineWidth=hl;x.strokeStyle=rgba(INK,.6);x.beginPath();for(let m=0;m<5;m++){const o=(m-2)*A*.012;x.moveTo(kn[0],ky);x.quadraticCurveTo(kn[0]+A*.1,ky+o,kn[0]+A*.2*p,ky+o*5*p+A*.03)}x.stroke()}
@@ -1607,7 +1613,7 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
     // fine droplets thrown out from the knot, then from where the structure gives way
     if(SP>.02){const o=[kn[0]+(c0[0]-kn[0])*CL,kn[1]+(c0[1]-kn[1])*CL],R=A*(.28+.42*CL);for(let i=0;i<3000;i++){if(hash(i,47)>SP)continue;const a=hash(i,41)*6.283,r=R*Math.pow(hash(i,43),2.4),al=clamp(1.25-hash(i,45)*.6-r/(R*1.1))*(.55+.45*CL);if(al<=0)continue;const px=o[0]+Math.cos(a)*r*1.35,py=o[1]+Math.sin(a)*r;if(inHole(px,py)&&hash(i,51)>CL)continue;const h=hash(i,49),z=h>.97?3:h>.85?1.7:.9;x.fillStyle=rgba(INK,al);x.fillRect(px-z/2,py-z/2,z,z)}}
     // the words: each block rides with the middle of its space, and never turns
-    const mv=r=>{const q=P(r.a+r.w/2,r.r+r.h/2);return[X0+r.a*cs+cs+q[0]-(X0+(r.a+r.w/2)*cs),Y0+r.r*cs+cs+q[1]-(Y0+(r.r+r.h/2)*cs)]},mt=mv(MT),mb=mv(MB);
+    const mv=r=>{const q=P0(r.a+r.w/2,r.r+r.h/2);return[X0+r.a*cs+cs+q[0]-(X0+(r.a+r.w/2)*cs),Y0+r.r*cs+cs+q[1]-(Y0+(r.r+r.h/2)*cs)]},mt=mv(MT),mb=mv(MB);
     {const tA=cs*(.534*WP+.441*CL),bA=(cs>=25?cs:cs*1.5)*(.224*WP+.185*CL);WD.forEach((ws,n)=>{if(Math.abs(ph-(n+1))>.4)return;for(const w of ws){const v=(w[1]*(w[2]?tA:bA)).toFixed(1)+'px';if(v!==w[3]){w[3]=v;w[0].style.top=v}}})}
     IM.forEach((e,n)=>{const o=n===0?cl((ph-.55)/.4)*cl((1.42-ph)/.3):cl(1-Math.abs(ph-(n+1))/.36);e.style.opacity=o.toFixed(3);e.style.visibility=o>0?'visible':'hidden';if(o>0){e.firstElementChild.style.transform=`translate(${mt[0].toFixed(1)}px,${mt[1].toFixed(1)}px)`;e.lastElementChild.style.transform=`translate(${mb[0].toFixed(1)}px,${mb[1].toFixed(1)}px)`}})};
 
@@ -1629,11 +1635,17 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
       for(let l=1;l<ys.length;l++)for(const p of pcs){if(p.l!==l)continue;for(const u of pcs)if(u.l===l-1&&u.x0<p.x1&&u.x1>p.x0)p.f=Math.max(p.f,u.f-d);for(const w of p.ws)w[1]=p.f}
       // outline of each group: neighbours in one line meet halfway across the word space, so no stub of line is left between them
       pcs.forEach((p,n)=>{const q=pcs[n+1],nx=q&&q.l===p.l?q:null,pv=n&&pcs[n-1].l===p.l?pcs[n-1]:null;p.gx0=pv?(pv.x1+p.x0)/2:p.x0+M.pad;p.gx1=nx?(p.x1+nx.x0)/2:p.x1-M.pad;p.top=p.y+M.base-M.asc;p.bot=p.y+M.base+(p.dsc?M.desc:0);all.push(p)})});PCS[fi]=all})};
-  lay();let rz=0,fc=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{lay();draw()},120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lay();draw()});
+  lay();let rz=0,fc=0,dms=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{lay();draw()},120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lay();draw()});
   (function f(now){requestAnimationFrame(f);if(boot.classList.contains('done')||(began&&ph===tgt&&boot.classList.contains('load')))return;
     const want=began?tgt:fStep;if(want!==tgt){tgt=want;phA=ph;phB=tgt;tA=now;tD=RMo?1:(tgt>phA&&phA<1?1500:1700)*Math.sqrt(Math.min(1.6,Math.abs(phB-phA)))}
     if(ph!==phB&&tD>0){const u=cl((now-tA)/tD);ph=u>=1?phB:phA+(phB-phA)*u}
-    if(ph<=0)return;if(ph===phB&&(fc++&1))return;sec=RMo?0:now/1000;draw()})(performance.now());
+    const dt=Math.min(.05,Math.max(0,(now-hT)/1000));hT=now;let live=0;
+    if(!RMo){const tg=HT&&ph>.6?1:0;if(tg&&HS<.02){HX=MXp;HY=MYp;HVX=HVY=0}HS+=(tg-HS)*(1-Math.exp(-dt/(tg?.2:.4)));if(!tg&&HS<.004)HS=0;
+      if(HS>0){HVX+=((MXp-HX)*170-HVX*13.5)*dt;HVY+=((MYp-HY)*170-HVY*13.5)*dt;HX+=HVX*dt;HY+=HVY*dt;live=Math.abs(HVX)+Math.abs(HVY)>3||Math.abs(tg-HS)>.01}}
+    if(ph<=0)return;if(ph===phB&&(!live||dms>12)&&(fc++&1))return;sec=RMo?0:now/1000;const t0=performance.now();draw();dms+=(performance.now()-t0-dms)*.1})(performance.now()); // a slow machine keeps the calmer pace it already had
+  // the pointer is only read, never changed or followed by a mark
+  if(!RMo){const mv=e=>{MXp=e.clientX;MYp=e.clientY;HT=1},off=()=>{HT=0};addEventListener('pointermove',mv,{passive:true});addEventListener('pointerdown',mv,{passive:true});
+    addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')off()},{passive:true});addEventListener('pointercancel',off,{passive:true});document.documentElement.addEventListener('mouseleave',off);addEventListener('blur',off)}
   window.__intro={get ph(){return ph},get lay(){return{NX,NY,cs,MT,MB}}};
 })();
 
@@ -2440,7 +2452,9 @@ const sc=W/1.6,g=Math.max(5,W/170);
 #itx .im p{font-family:var(--f);font-weight:400;letter-spacing:-.005em;color:#d5dbe8;text-wrap:pretty}
 /* landing: the title alone, in the middle, on the cloth */
 html.tY #boot .ttl h1{left:47%!important;top:40.5%!important;bottom:auto!important;transform:translate(-50%,-50%);text-align:center!important;max-width:none!important;white-space:nowrap;font-size:clamp(30px,4.5vw,74px)!important;line-height:1!important}
-@media (max-width:760px){html.tY #boot .ttl h1{left:43%!important;top:41%!important;font-size:clamp(20px,6vw,36px)!important}}
+/* her ask: a wide space between "By Our Own" and "Measure" */
+#boot .ttl h1 .tg{margin-left:3em}
+@media (max-width:760px){html.tY #boot .ttl h1{left:43%!important;top:41%!important;font-size:clamp(20px,6vw,36px)!important}#boot .ttl h1 .tg{margin-left:1.5em}}
 .kc.mcard canvas.mgc{position:absolute;pointer-events:none;animation:ktxt .4s .12s both}
 </style>
 <div id="veil" aria-hidden="true"></div>
