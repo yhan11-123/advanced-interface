@@ -965,6 +965,16 @@ uniform float uT,uW[12],uCamOn,uSeed,uA,uImgOn,uIA;uniform vec4 uE;uniform sampl
 float h(vec2 p){p=fract(p*vec2(123.34,456.21)+uSeed*.017);p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.1;a*=.5;}return s;}
+float hs1(float k){return fract(sin(uSeed*12.9898+k*78.233)*43758.5453);}
+/* where one sense's technique lives on this being's sheet: a soft territory of its own, so several techniques sit side by side */
+float zone(vec2 uv,float k,float on){if(on<=0.)return 0.;float z=fbm(uv*mix(1.,2.4,hs1(k+40.))+vec2(k*3.71,hs1(k)*9.));return mix(.25,1.,smoothstep(.45,.52,z));}
+/* how strongly each of the six sense groups is there (0 = absent): hearing, sight, smell & taste, heat & electric, movement, memory */
+float gv(int g){return g==0?max(uW[0],uW[1]):g==1?max(uW[3],max(uW[5],uW[7])):g==2?max(uW[4],uW[6]):g==3?max(uW[8],uW[9]):g==4?max(uW[2],uW[11]):uW[10];}
+float nsen(){float c=0.;for(int i=0;i<12;i++)c+=uW[i]>0.?1.:0.;return c;}
+vec2 rot(vec2 p,float a){p-=.5;return vec2(p.x*cos(a)-p.y*sin(a),p.x*sin(a)+p.y*cos(a))+.5;}
+/* the six sense colours of the site (the measure card's), a strong one and a pale one each */
+vec3 gmid(int g){return g==0?vec3(.48,.45,.85):g==1?vec3(.85,.58,.18):g==2?vec3(.25,.64,.48):g==3?vec3(.88,.39,.29):g==4?vec3(.23,.56,.82):vec3(.77,.35,.6);}
+vec3 gtint(int g){return g==0?vec3(.79,.77,.96):g==1?vec3(.95,.82,.6):g==2?vec3(.71,.89,.8):g==3?vec3(.96,.75,.68):g==4?vec3(.7,.84,.95):vec3(.93,.75,.86);}
 vec3 pal(int g,float t){t=clamp(t,0.,1.);
   vec3 c[5];
   if(g==0){c[0]=vec3(.05,.02,.03);c[1]=vec3(.86,.18,.22);c[2]=vec3(.95,.45,.25);c[3]=vec3(.96,.66,.32);c[4]=vec3(.92,.3,.6);}
@@ -990,28 +1000,28 @@ void main(){
   // where you move, the image is pushed and ripples
   p+=M*.06*vec2(sin(uT*3.+uv.y*20.),cos(uT*2.7+uv.x*20.));
   // movement: the image smears into vertical streaks, sliding with speed
-  float mv=pow(max(wSt,wSp),1.6);mv=min(1.,mv+M*.6*(wSt+wSp>0.?1.:0.));if(mv>0.){float cols=mix(80.,14.,wSt);float cx=floor(p.x*cols)/cols;p.x=mix(p.x,cx+h(vec2(cx,3.))*.02,.85*mv);p.y=p.y*mix(1.,.06,mv)+t*.04*(.3+wSp)+h(vec2(cx,7.))*mv;}
+  float mv=pow(max(wSt,wSp),1.6)*zone(uv,2.,wSt+wSp)*.85;mv=min(1.,mv+M*.6*(wSt+wSp>0.?1.:0.));float sa=1.5708*wSp/(wSt+wSp+.001);p=rot(p,sa);if(mv>0.){float cols=mix(80.,14.,wSt);float cx=floor(p.x*cols)/cols;p.x=mix(p.x,cx+h(vec2(cx,3.))*.02,.85*mv);p.y=p.y*mix(1.,.06,mv)+t*.04*(.3+wSp)+h(vec2(cx,7.))*mv;}p=rot(p,-sa);
   // the material: a slow warped field, and your camera when it is on
-  vec2 q=p*2.2+uSeed*.13;float warp=.8+1.6*wLo;vec2 w=vec2(fbm(q+t*.05),fbm(q+7.3-t*.04));
+  vec2 q=p*mix(1.3,4.2,clamp((nsen()-1.)/6.,0.,1.))*(wFv>0.?mix(1.25,.7,wFv):1.)+uSeed*.13;float warp=.8+1.6*wLo;vec2 w=vec2(fbm(q+t*.05),fbm(q+7.3-t*.04));
   float F=fbm(q+w*warp);vec3 ic=vec3(.5);if(uImgOn>.5){ic=texture(uImg,imgUV(mix(cell,p,.25)+(w-.5)*.03)).rgb;F=mix(F,dot(ic,vec3(.3,.59,.11)),.7);}if(uCamOn>.5)F=mix(F,1.-cam(p),.55)+M*.35;
   vec3 col=pal(uG,F);if(uImgOn>.5)col=mix(col,ic,.28);
   // hearing: marbled bands with dark lines between them
-  float hs=wHi+wLo;if(hs>0.){float fr=mix(4.,26.,wHi);float b=F*fr+fbm(q*1.7+w)*2.;float band=fract(b);vec3 bc=pal(uG,fract(floor(b)*.37+.1));col=mix(col,bc,.85*min(1.,hs));
+  float hs=(wHi+wLo)*zone(uv,0.,wHi+wLo);if(hs>0.){float fr=mix(4.,26.,wHi);float b=F*fr+fbm(q*1.7+w)*2.;float band=fract(b);vec3 bc=pal(uG,fract(floor(b)*.37+.1));col=mix(col,bc,.85*min(1.,hs));
     float line=smoothstep(.06,.0,min(band,1.-band))*(.6+.4*wHi);col=mix(col,vec3(.03),line*min(1.,hs));}
   // heat: everything is read by warmth, soft, with the fine lines of a heat camera
-  if(wHe>0.){float tf=smoothstep(.2,.9,F+.15*sin(t*.7));vec3 th=thermal(tf);th*=.93+.07*sin(uv.x*900.);col=mix(col,th,.5+.5*wHe);}
+  if(wHe>0.){float zH=zone(uv,8.,wHe);float tf=smoothstep(.2,.9,F+.15*sin(t*.7));vec3 th=thermal(tf);th*=.93+.07*sin(uv.x*900.);col=mix(col,th,(.5+.5*wHe)*zH);}
   // electric: a glowing body rises from below
   if(wEl>0.){vec2 c=vec2(.5+(h(vec2(uSeed,1.))-.5)*.3,.42);vec2 d=uv-c;float r=.16+.08*wEl;float sd=length(vec2(d.x,max(d.y,0.)))-r;sd=d.y<0.?abs(d.x)-r:sd;
     float glow=exp(-max(sd,0.)*14.)*smoothstep(-.35,.1,d.y+.3);vec3 gc=mix(vec3(.95,.4,.15),vec3(.5,.8,.25),smoothstep(-.1,.3,d.y));col=mix(col,gc,clamp(glow*(.5+.5*wEl),0.,1.)*(sd<0.?1.:.8));}
   // taste: it splits into rounded cells with dark gaps
-  if(wTa>0.){vec2 g=p*mix(5.,11.,wTa)+w*.5;vec2 i=floor(g),f=fract(g);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 b=vec2(x,y),r=b+vec2(h(i+b),h(i+b+9.))*.8+.1-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
-    float e=smoothstep(.0,.18,sqrt(d2)-sqrt(d1));col=mix(col,mix(vec3(.02),col*1.1+.05,e),.75+.25*wTa);}
+  if(wTa>0.){float zT=zone(uv,6.,wTa);vec2 g=p*mix(5.,11.,wTa)+w*.5;vec2 i=floor(g),f=fract(g);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 b=vec2(x,y),r=b+vec2(h(i+b),h(i+b+9.))*.8+.1-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
+    float e=smoothstep(.0,.18,sqrt(d2)-sqrt(d1));col=mix(col,mix(vec3(.02),col*1.1+.05,e),(.75+.25*wTa)*zT);}
   // smell: drifting specks in three inks along the flow
-  if(wSm>0.){vec2 g=floor(uv*420.);float r=h(g);float fl=fbm(vec2(p.x*3.+F*2.,p.y*9.)+t*.03);float dens=smoothstep(.35,.75,fl)*(.35+.6*wSm);
+  if(wSm>0.){vec2 g=floor(uv*420.);float zS=zone(uv,4.,wSm);float r=h(g);float fl=fbm(vec2(p.x*3.+F*2.,p.y*9.)+t*.03);float dens=smoothstep(.35,.75,fl)*(.35+.6*wSm)*zS;
     if(r<dens){float k=h(g+3.1);vec3 ink=k<.45?vec3(.24,.33,.78):k<.75?vec3(.9,.6,.68):vec3(.15,.45,.25);col=mix(col,ink,.9);}else col=mix(col,vec3(.9),.35*wSm*(1.-dens));}
   // memory: ink washes that pool at their edges and echo
-  if(wMe>0.){float e1=fbm(q*.8+w+1.),e2=fbm(q*.8+w+1.+vec2(.06,-.04));float pool=smoothstep(.02,0.,abs(e1-.5))*.5+smoothstep(.015,0.,abs(e2-.5))*.3;
-    vec3 wash=mix(vec3(.94,.93,.91),vec3(.4,.37,.34),smoothstep(.35,.75,e1));col=mix(col,wash,.55*wMe);col*=1.-pool*.45*wMe;
+  if(wMe>0.){float zM=zone(uv,10.,wMe);float e1=fbm(q*.8+w+1.),e2=fbm(q*.8+w+1.+vec2(.06,-.04));float pool=smoothstep(.02,0.,abs(e1-.5))*.5+smoothstep(.015,0.,abs(e2-.5))*.3;
+    vec3 wash=mix(vec3(.94,.93,.91),vec3(.4,.37,.34),smoothstep(.35,.75,e1));col=mix(col,wash,.55*wMe*zM);col*=1.-pool*.45*wMe*zM;
     float dots=step(h(floor(uv*300.)),.5)*smoothstep(.03,0.,abs(e2-.55));col=mix(col,vec3(.97),dots*.8*wMe);}
   // sight: fewer colours survive when it has fewer kinds of receptor; light opens as wide as it sees
   if(pix>0.){float lv=2.+floor((wCo>0.?wCo:.3)*10.);col=floor(col*lv+.5)/lv;vec2 f=fract(uv*pix)-.5;float dot_=smoothstep(.32,.22,length(f));col=mix(col,col*1.18+.04,dot_*.35);}
@@ -1023,7 +1033,11 @@ void main(){
       vec2 wc=vec2(.5+(h(vec2(e,float(k)*7.+1.))-.5)*(uA-.3),.18+.64*h(vec2(e,float(k)*7.+2.)));float ws=(.07+.13*h(vec2(e,float(k)*7.+3.)))*(1.+.35*M)*(.7+.3*smoothstep(0.,.25,a));
       vec2 dd=abs(uv-wc);if(max(dd.x,dd.y)<ws){vec2 lc=(cell-wc)/(2.*ws)+.5;vec2 lu=uIA>1.?vec2((lc.x-.5)/uIA+.5,lc.y):vec2(lc.x,(lc.y-.5)*uIA+.5);vec3 pc=texture(uImg,vec2(lu.x,1.-lu.y)).rgb;float pl=dot(pc,vec3(.3,.59,.11));vec3 pp=mix(pal(uG,pl),pc,.55);float lv=4.+floor(max(wCo,.3)*10.);pp=floor(pp*lv+.5)/lv;col=mix(col,pp,.9*op);}
       float edge=smoothstep(.003,0.,abs(max(dd.x,dd.y)-ws-.006));col=mix(col,vec3(.96),edge*.8*op);}}
-  {/* night survey tone (Younhee 2026-12-11): every sense keeps its texture, but the colours are read into the site's palette: navy ground to slate to pale light by brightness, and warm parts turn amber */float L=clamp(dot(col,vec3(.3,.59,.11)),0.,1.);vec3 nv=vec3(.063,.094,.153),sl=vec3(.212,.267,.369),pl=vec3(.91,.925,.957),am=vec3(1.,.71,.28);vec3 r=L<.5?mix(nv,sl,smoothstep(0.,.5,L)):mix(sl,pl,smoothstep(.5,1.,L));float warm=clamp((col.r-col.b)*2.2+(col.r-col.g)*.6-.15,0.,1.);r=mix(r,am*(.55+.5*L),warm*.85);col=mix(col,r,.88);
+  {/* night survey tone (Younhee 2026-12-11): every sense keeps its texture, but the colours are read into the site's palette: navy ground to slate to pale light by brightness, and warm parts turn amber */float L=clamp(dot(col,vec3(.3,.59,.11)),0.,1.);L=clamp(L+.24*wMe-.12*gv(3),0.,1.);float wk=gv(3);L=clamp((L-.5)*mix(.85,1.5,gv(0))+.5,0.,1.);vec3 nv=vec3(.063,.094,.153),sl=vec3(.212,.267,.369),pl=vec3(.91,.925,.957),am=vec3(1.,.71,.28);/* colour (Younhee 2026-12-14): the being's strongest sense colours its sheet, from night through that colour to its pale tint; a second sense colour takes the warm parts */int g2=int(mod(float(uG)+3.,6.));float b2=-1.;for(int k=0;k<6;k++){if(k!=uG&&gv(k)>b2&&gv(k)>0.){b2=gv(k);g2=k;}}vec3 gm=gmid(uG),gt=gtint(uG),ac=gmid(g2);float sat=mix(.72,1.,gv(uG));gm=mix(sl,gm,sat);gt=mix(pl,gt,sat);vec3 r=L<.33?mix(nv,mix(nv,gm,.55),smoothstep(0.,.33,L)):L<.7?mix(mix(nv,gm,.55),gm,smoothstep(.33,.7,L)):mix(gm,mix(gt,pl,.25),smoothstep(.7,1.,L));float warm=clamp((col.r-col.b)*2.2+(col.r-col.g)*.6-.15,0.,1.);r=mix(r,mix(ac,am,wHe>0.?.7:0.)*(.6+.45*L),warm*mix(.45,.85,wk));col=mix(col,r,.88);
+   /* the print screen this being is printed with: halftone dots, a line screen, hatching, crosses or stipple, at its own angle and size */
+   {float kind=5.;if(gv(1)>0.){kind=wCo>=wSh&&wCo>=wFv?0.:wSh>=wFv?1.:2.;}else if(gv(2)>0.)kind=4.;else if(gv(3)>0.)kind=3.;float ang=.35+1.2*wHi+.6*wLo,fq=mix(38.,85.,wSh>0.?wSh:.4);vec2 sp=rot(vec2(uv.x,uv.y*1.),ang)*fq;vec2 fp=fract(sp)-.5;float Lp=clamp(dot(col,vec3(.3,.59,.11)),0.,1.),ink=0.;
+    if(kind<1.)ink=step(length(fp),.5*sqrt(1.-Lp));else if(kind<2.)ink=step(abs(fp.y),.48*(1.-Lp));else if(kind<3.)ink=max(step(abs(fp.y),.42*(1.-Lp)),step(abs(fp.x),.42*(1.-Lp)-.18));else if(kind<4.)ink=step(min(abs(fp.x),abs(fp.y)),.1+.12*(1.-Lp))*step(max(abs(fp.x),abs(fp.y)),.3*(1.-Lp)+.06);else if(kind<5.)ink=step(h(floor(gl_FragCoord.xy/1.5)+.3),(1.-Lp)*.85);
+    float sm2=kind<5.?.5:0.;vec3 dk=mix(nv,gm,.2),lt=Lp>.5?mix(gt,pl,.4):mix(gm,pl,.35);col=mix(col,mix(lt,dk,ink),sm2*(.6+.4*max(gv(1),gv(2))));}
    /* printed by hand: ink density drifts across the sheet, light ink wears into specks, and the paper has a grain */
    vec2 fc=floor(gl_FragCoord.xy/1.5);float Lk=clamp(dot(col,vec3(.3,.59,.11)),0.,1.),den=fbm(uv*5.+uSeed*.03),wear=step(.9-.12*den,h(fc))*smoothstep(.45,.95,Lk);col=mix(col,sl,wear*.55);col*=.94+.12*den;col+=(h(fc+3.7)-.5)*.045;}o=vec4(col,1);}`;
 /* generative senses: one rule chain, each sense the being has adds its technique; the being's name is the seed, the visitor's camera is the material */
@@ -2236,7 +2250,7 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
    between forms the grid stays tight. Only inside the two areas she drew (ZN). No interaction. */
 (function(){const cv=document.getElementById('lcv'),x=cv.getContext('2d');let lt=0,MK=null;
   const hs=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
-  const ZN=[[[0,0],[0,0],[.8125,0],[.8125,0],[.757,.1],[.694,.2],[.646,.242],[.417,.244],[.278,.261],[.1875,.294],[.149,.344],[.104,.5],[.069,.561],[0,.561],[0,.561]],[[0,1],[0,1],[0,.833],[0,.833],[.049,.822],[.118,.722],[.167,.667],[.278,.612],[.347,.572],[.486,.546],[.604,.556],[.708,.611],[.778,.63],[.833,.633],[.859,.6],[.84,.489],[.8125,.389],[.813,.311],[.84,.233],[.889,.167],[.951,.144],[1,.144],[1,.144],[1,1],[1,1]]];
+  const ZN=[[[0,0],[0,0],[.8125,0],[.8125,0],[.757,0.29],[.694,0.39],[.646,0.432],[.417,0.434],[.278,0.451],[.1875,0.484],[.149,0.534],[.104,0.69],[.069,0.751],[0,0.751],[0,0.751]],[[0,1],[0,1],[0,0.98],[0,0.98],[.049,0.98],[.118,0.912],[.167,0.857],[.278,0.802],[.347,0.762],[.486,0.736],[.604,0.746],[.708,0.801],[.778,0.82],[.833,0.823],[.859,0.79],[.84,0.679],[.8125,0.579],[.813,0.501],[.84,0.423],[.889,0.357],[.951,0.334],[1,0.334],[1,0.334],[1,1],[1,1]]];
   // forms in viewport units (x 0..1.6 of height, y 0..1 of height); a few large ones, many small
   const F=[];{let tries=0;while(F.length<26&&tries<9000){tries++;const u=-.05+hs(tries,401)*1.75,v=.05+hs(tries,402)*1.0,R=.045+Math.pow(hs(tries,403),1.3)*.15,asp=1+hs(tries,404)*.6,th=hs(tries,405)*3.14;
     if(F.every(q=>Math.hypot(q[0]-u,q[1]-v)>(q[2]*q[3]+R*asp)*.82))F.push([u,v,R,asp,th,F.length])}}
@@ -2451,10 +2465,11 @@ const sc=W/1.6,g=Math.max(5,W/170);
 #itx .im .w{display:inline-block;position:relative;background:linear-gradient(#101827,#101827) no-repeat 0 var(--bt,0)/100% var(--bh,100%);padding:0 .08em;margin:0 -.08em}#itx .im p .w{line-height:1.25}#itx .im .w i{position:relative;z-index:1;font-style:normal}
 #itx .im p{font-family:var(--f);font-weight:400;letter-spacing:-.005em;color:#d5dbe8;text-wrap:pretty}
 /* landing: the title alone, in the middle, on the cloth */
-html.tY #boot .ttl h1{left:47%!important;top:40.5%!important;bottom:auto!important;transform:translate(-50%,-50%);text-align:center!important;max-width:none!important;white-space:nowrap;font-size:clamp(30px,4.5vw,74px)!important;line-height:1!important}
-/* her ask: a wide space between "By Our Own" and "Measure" */
-#boot .ttl h1 .tg{margin-left:3em}
-@media (max-width:760px){html.tY #boot .ttl h1{left:43%!important;top:41%!important;font-size:clamp(20px,6vw,36px)!important}#boot .ttl h1 .tg{margin-left:1.5em}}
+html.tY #boot .ttl h1{left:47%!important;top:60%!important;bottom:auto!important;transform:translate(-50%,-50%);text-align:center!important;max-width:none!important;white-space:nowrap;font-size:clamp(36px,5.6vw,92px)!important;line-height:1!important}
+/* her drawn lines (2026-12-14 2:03 PM): "By Our Own" sits on the lower left line, "Measure" on the upper right line */
+html.tY #boot .ttl h1{left:18.2vw!important;top:70.4vh!important;transform:translateY(-82%)!important;text-align:left!important}
+#boot .ttl h1 .tg{position:absolute;left:40vw;top:-13.2vh}
+@media (max-width:760px){html.tY #boot .ttl h1{left:43%!important;top:58%!important;font-size:clamp(24px,7.5vw,44px)!important}html.tY #boot .ttl h1{left:10vw!important;top:64vh!important}#boot .ttl h1 .tg{left:34vw;top:-8vh}}
 .kc.mcard canvas.mgc{position:absolute;pointer-events:none;animation:ktxt .4s .12s both}
 </style>
 <div id="veil" aria-hidden="true"></div>
