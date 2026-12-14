@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" class="tY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>By Our Own Measure</title>
+<title>By Our Own Measure</title><meta name="claude:search" content="By Our Own Measure is an interactive web piece about how people measure other minds by human senses. A three-frame scrolling intro shows a strict grid that twists and then comes apart, followed by a map of measured senses and a generative pattern for each being. Dark navy ground with thin light grid lines.">
 <script>document.documentElement.classList.add('tY')</script><style>#nav:not(.mod){visibility:hidden!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -756,16 +756,15 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
 <div class="win" id="win" aria-live="polite"><i class="ln lt"></i><i class="ln lr"></i><i class="ln lb"></i><i class="ln ll"></i><div class="body" id="winB"></div></div>
 <div id="hud" aria-hidden="true"><span>Turn<b id="h1">0°</b></span><span>Tilt<b id="h2">0°</b></span><span>Zoom<b id="h3">1.0×</b></span><span>Senses<b id="h4">0/12</b></span></div>
 <section id="idx" hidden aria-label="Index of every being"><div class="ih"><h2>Index</h2><p>Choose one and its pattern opens.</p><div class="ir"><form class="ifl" onsubmit="event.preventDefault()"><input id="idxQ" type="search" placeholder="Find a being" autocomplete="off" aria-label="Find a being"><button type="submit" tabindex="-1" aria-hidden="true">→</button></form><button class="ix" id="idxX"><i aria-hidden="true">✕</i><span>Close</span></button></div><div class="ich" id="idxC" role="group" aria-label="Show kinds"></div></div><div id="idxL"></div><aside id="idxP" aria-hidden="true"><div class="pi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><canvas></canvas></div><b></b><em></em></aside></section>
-<nav id="nav" aria-label="Where you are"><canvas id="navc" aria-hidden="true"></canvas><button data-k="0">Intro</button><button data-k="9">Index</button><button data-k="1">Frame 1</button><button data-k="2">Frame 2</button><button data-k="3">Frame 3</button><button data-k="4">Frame 4</button><button data-k="5">Map</button><button data-k="6">Pattern</button><button data-k="7">Yours</button><button data-k="8">You</button></nav>
-<div id="boot" data-f="0"><canvas id="lcv" aria-hidden="true"></canvas><div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ttl"><h1>By Our Own Measure</h1><p>We decide what has a mind by our own senses. Here is everything around that measure.</p></div>
+<nav id="nav" aria-label="Where you are"><canvas id="navc" aria-hidden="true"></canvas><button data-k="0">Intro</button><button data-k="9">Index</button><button data-k="1">Frame 1</button><button data-k="2">Frame 2</button><button data-k="3">Frame 3</button><button data-k="5">Map</button><button data-k="6">Pattern</button><button data-k="7">Yours</button><button data-k="8">You</button></nav>
+<div id="boot" data-f="0"><canvas id="lcv" aria-hidden="true"></canvas><div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ttl"><h1>By Our Own Measure</h1></div>
 <div class="frs" id="frs"><i class="half" aria-hidden="true"></i><i class="plain" aria-hidden="true"></i>
-  <div class="fx">
-    <section class="fr" data-i="1"><span class="fn">01 / 04</span><h2>We always want to know the world around&nbsp;us.</h2><p>Animals, plants, microbes, even the AI we made ourselves. We want to know how they think, how they feel, and how they&nbsp;react.</p></section>
-    <section class="fr" data-i="2"><span class="fn">02 / 04</span><h2>So we study&nbsp;them.</h2><p>We watch, test and measure. But every answer is an assumption: we assume they think this way, we assume they communicate that way. Who&nbsp;knows?</p></section>
-    <section class="fr" data-i="3"><span class="fn">03 / 04</span><h2>We learn their habits, not their&nbsp;thoughts.</h2><p>We discover the habits they keep and the rules they follow. We can know all of that and still never reach what they&nbsp;think.</p></section>
-    <section class="fr" data-i="4"><span class="fn">04 / 04</span><h2>Then why do we keep&nbsp;going?</h2><p>Because we want to communicate. The wish to reach another is the strength that keeps pushing us to learn about&nbsp;them.</p></section>
+  <canvas id="igc" aria-hidden="true"></canvas><canvas id="fcv" aria-hidden="true" hidden></canvas>
+  <div id="itx">
+    <section class="im"><h2><span>We want to understand other&nbsp;minds.</span></h2><p><span>What does another being feel? What does it notice? To find out, we watch it closely and measure what we&nbsp;see.</span></p></section>
+    <section class="im"><h2><span>But the only measure we have is our&nbsp;own.</span></h2><p><span>Everything we record comes through our own senses. So we learn what a being does: the habits it keeps and the rules it follows. These we can learn&nbsp;well.</span></p></section>
+    <section class="im"><h2><span>Their thoughts remain out of&nbsp;reach.</span></h2><p><span>Knowing every habit is not the same as knowing a thought. What we believed we understood may not hold. Still, we keep trying, because we want to&nbsp;connect.</span></p></section>
   </div>
-  <canvas id="fcv" aria-hidden="true"></canvas>
 </div>
 <button class="skp" id="skp" tabindex="-1" aria-hidden="true">By Our Own Measure</button>
 <button class="scr" id="scr" aria-label="Scroll down to continue"><canvas id="spi"></canvas><svg class="kld ksc" viewBox="0 0 78 182" width="78" height="182" aria-hidden="true"><g filter="url(#kgs)" fill="#e8ecf4"><rect x="26" y="26" width="26" height="26" rx="7.8" style="--a:-2.00s"/><rect x="26" y="52" width="26" height="26" rx="7.8" style="--a:-1.84s"/><rect x="26" y="78" width="26" height="26" rx="7.8" style="--a:-1.68s"/><rect x="26" y="104" width="26" height="26" rx="7.8" style="--a:-1.52s"/><rect x="26" y="130" width="26" height="26" rx="7.8" style="--a:-1.36s"/></g></svg></button>
@@ -1414,9 +1413,174 @@ const idxPick=n=>{closeIdx();{const bl=$('backL');if(bl)bl.hidden=false}pin=n;if
       if(e>.35){ctx.globalAlpha=Math.min(1,(e-.35)/.4);ctx.fillStyle=c[3]?gr:ink;ctx.font=`500 ${N[i][2]>25?13:N[i][2]>15?11:10}px Inter Tight, sans-serif`;ctx.textAlign='center';ctx.fillText(N[i][4],c[0],c[1]+4);ctx.globalAlpha=1}});
     requestAnimationFrame(f)})(performance.now())})();
 /* before the map: four frames that say what the piece believes. One step per scroll, forward or back. */
-const setF=n=>{fStep=n;fT0=performance.now();$('boot').dataset.f=n},adv=d=>{if(began)return;const now=performance.now();if(now<fLock)return;fLock=now+850;const n=fStep+d;if(n<0)return;if(n>4){begin();return}setF(n)};
-$('boot').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>4)adv(e.deltaY>0?1:-1)},{passive:true});let ty0=null;$('boot').addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});$('boot').addEventListener('touchmove',e=>{if(ty0==null)return;const dy=ty0-e.touches[0].clientY;if(Math.abs(dy)>36){ty0=null;adv(dy>0?1:-1)}},{passive:true});
+const setF=n=>{fStep=n;fT0=performance.now();$('boot').dataset.f=n},adv=d=>{if(began)return;const now=performance.now();if(now<fLock)return;fLock=now+850;const n=fStep+d;if(n<0)return;if(n>3){begin();return}setF(n)};
+/* one gesture, one frame. A gesture is a run of wheel events with no pause longer than 220 ms; it can move one step only,
+   so a trackpad's long glide cannot carry past the next frame. A new push inside the glide (the deltas had faded and jump up again) counts as new. */
+{let gA=0,gT=0,gS=-1e9,gL=false,gM=1e9;$('boot').addEventListener('wheel',e=>{if(began)return;const now=e.timeStamp||performance.now(),dy=e.deltaMode===1?e.deltaY*32:e.deltaMode===2?e.deltaY*innerHeight:e.deltaY,a=Math.abs(dy);
+  if(now-gT>220){gA=0;gL=false}else if(gL&&now-gS>620&&a>=24&&a>gM*3.5){gA=0;gL=false}
+  gT=now;if(gL){gM=Math.min(gM,a);return}
+  gA+=dy;if(Math.abs(gA)>=18){gL=true;gM=a;if(now-gS<480)return;gS=now;fLock=0;adv(gA>0?1:-1)}},{passive:true})}let ty0=null;$('boot').addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});$('boot').addEventListener('touchmove',e=>{if(ty0==null)return;const dy=ty0-e.touches[0].clientY;if(Math.abs(dy)>40){ty0=null;fLock=0;adv(dy>0?1:-1)}},{passive:true});
 $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('keydown',e=>{if(began)return;if(['ArrowDown','PageDown',' ','Enter','ArrowRight'].includes(e.key)){if(e.target.closest&&e.target.closest('button'))return;e.preventDefault();fLock=0;adv(1)}else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){fLock=0;adv(-1)}});
+
+/* ---- intro, rebuilt 2026-12-14: ONE grid carried through three frames.
+   1 the strict grid we believe in  2 the same grid twists, texture comes into its cells  3 it comes apart into pieces.
+   The words sit in spaces cut out of the grid along its own lines; the letters stay straight, the spaces move with the grid. ---- */
+(function(){
+  const boot=$('boot'),cvs=$('igc'),x=cvs.getContext('2d'),IM=[...document.querySelectorAll('#itx .im')];
+  const RMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const INK=[232,236,244],AMB=[255,181,71],BG='#101827';
+  const rgba=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')',cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=v=>{v=cl(v);return v*v*(3-2*v)},io=v=>{v=cl(v);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2};
+  let W=0,H=0,d=1,NX=0,NY=0,cs=0,X0=0,Y0=0,MT=null,MB=null,HR=[],HA=[],CB=[],HRS=[],SEGS=[],SEG=[],TC=[],PX=null,PY=null,EX=0,EY=0,SW=1,XS=[],PCS=[[],[],[]];
+  let ph=0,phA=0,phB=0,tA=0,tD=1,tgt=0,WP=0,PN=0,BR=0,SQ=0,CL=0,SP=0,sec=0,KN=[0,0],CE=[0,0];
+  // creases of the cloth, from the first intro: centre, angle, half-length, width, strength
+  const FOLDS=[[.24,.53,.12,.26,.09,1.35],[.43,.61,-.65,.2,.08,1.25],[.62,.46,.18,.3,.1,1.1],[.14,.3,1.25,.24,.1,.9],[.78,.62,.04,.22,.09,.9],[.36,.2,1.7,.22,.08,.8],[.55,.84,-.3,.26,.09,.95],[.82,.25,2.2,.2,.08,.8]];
+  // how calm the grid stays here: 1 inside a text space, falling to 0 seven cells away
+  const calm=(i,j)=>{let m=0;for(const r of CB){const dx=Math.max(r.a-i,0,i-(r.a+r.w)),dy=Math.max(r.r-j,0,j-(r.r+r.h)),g=1-sm(Math.hypot(dx,dy)/4.5);if(g>m)m=g}return m};
+  // where grid point (i,j), in cells, lands on screen
+  const P=(i,j)=>{const sx=X0+i*cs,sy=Y0+j*cs;if(WP<=.0005&&CL<=.0005)return[sx,sy];
+    const ar=NX/NY,U=i/NY,V=j/NY;let X=U,Y=V;
+    for(const f of FOLDS){const dx=U-f[0]*ar,dy=V-f[1],c=Math.cos(f[2]),s=Math.sin(f[2]),al=dx*c+dy*s,dn=-dx*s+dy*c,a=WP*f[5]*1.2*(1+.08*Math.sin(sec*.5+f[0]*9))*Math.exp(-dn*dn/(f[4]*f[4]))*Math.exp(-al*al/(f[3]*f[3])),sh=-dn*a;X+=-s*sh;Y+=c*sh}
+    X+=WP*(.012*Math.sin(V*9+U*3)+.007*Math.sin(V*17-U*5+sec*.2));Y+=WP*(.012*Math.sin(U*8+V*4)+.007*Math.sin(U*15+V*7-sec*.17));
+    // the twist: toward the right the sheet turns over on its long axis and is seen in perspective
+    const s=sm((U/ar*.8+V*.2-.34)/.66),th=WP*.95*s,pv=.56,yr=Y-pv,z=yr*Math.sin(th),pf=1/(1+z*.62),xc=ar*.42;
+    X=xc+(X-xc)*pf+WP*s*s*.05;Y=pv+yr*Math.cos(th)*pf-WP*s*s*.07;
+    // the knot: the level lines on one side are drawn together into one point and fan out again
+    if(PN>.001){const ku=KN[0]/NY,kv=KN[1]/NY,k=PN*1.05*Math.exp(-Math.pow((U-ku)/.26,2))*Math.exp(-Math.pow((V-kv)/.24,2));Y+=(kv-Y)*k;X+=(ku-X)*k*.15}
+    // where the structure gives way: everything nearby is pulled toward one centre and wrung around it
+    if(CL>.001){const cu=CE[0]/NY,cv=CE[1]/NY,dx=cu-X,dy=cv-Y,dd=Math.hypot(dx,dy),k=CL*.34*Math.exp(-dd*dd/.07);X+=dx*k;Y+=dy*k;const a=Math.atan2(dy,dx),w=Math.exp(-dd*dd/.3);X+=CL*.04*w*Math.sin(a*5+dd*20);Y+=CL*.04*w*Math.cos(a*4+dd*18)}
+    const k=1-.74*calm(i,j),A=NY*cs;return[sx+(X0+X*A-sx)*k,sy+(Y0+Y*A-sy)*k]};
+  // how far a piece at (i,j) has come apart: order holds at the top left, gives way toward the bottom right
+  const cdist=(i,j)=>Math.hypot(i-CE[0],j-CE[1])/NY; // how far from the centre of the collapse, in screen heights
+  let HB=[];const inHole=(px,py)=>{for(const b of HB)if(px>b[0]&&px<b[1]&&py>b[2]&&py<b[3])return true;return false}; // HB: this frame's gaps on screen, worked out once per drawing
+
+  const lay=()=>{d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cvs.width=Math.round(W*d);cvs.height=Math.round(H*d);
+    const wide=W>760,bar=wide?86:64,m=Math.max(16,Math.round(W*.022)),c0=Math.max(17,Math.min(31,W/48));
+    NX=Math.floor((W-2*m)/c0);NX-=NX%3;cs=(W-2*m)/NX;NY=Math.floor((H-bar-m)/cs);NY-=NY%3;X0=m;Y0=bar+((H-bar-m)-NY*cs)/2;
+    // type is set on the grid: one title line is two cells tall, one body line is one cell (a cell and a half when cells are small)
+    const tf=cs*1.8,tl=cs*2,bf=cl(cs*.62,15,20),bl=cs>=25?cs:cs*1.5;
+    const tw=Math.min(wide?24:NX-3,NX-3),bw=Math.min(wide?18:NX-3,NX-3);let tLines=1,bLines=1;
+    IM.forEach(e=>{const h=e.querySelector('h2'),p=e.querySelector('p');h.style.cssText=`font-size:${tf}px;line-height:${tl}px;width:${(tw-2)*cs}px`;p.style.cssText=`font-size:${bf}px;line-height:${bl}px;width:${(bw-2)*cs}px`;
+      tLines=Math.max(tLines,Math.round(h.offsetHeight/tl));bLines=Math.max(bLines,Math.round(p.offsetHeight/bl))});
+    slipFit();
+    const r3=v=>Math.ceil(v/3)*3,th=r3(tLines*2+2),bh=r3(Math.ceil(bLines*bl/cs)+2),step=NX>=36?Math.min(15,NX-3-bw):0,cw=Math.max(tw,step+bw);
+    // the title and the body are two separate spaces: three rows of grid run between them, and the body starts well to the right
+    const gap=NY-th-bh>=6?3:0,a=Math.max(0,Math.round((NX-cw)/2/3)*3),r=Math.max(0,Math.floor((NY-th-bh-gap)/2/3)*3);
+    MT={a,r,w:tw,h:th};MB={a:a+step,r:r+th+gap,w:bw,h:bh};
+    // the two open quarters beside the stepped words: the knot ties in the lower left, the structure gives way in the upper right
+    if(step){KN=[MB.a*.5,MB.r+MB.h*.6];CE=[MT.a+MT.w+(NX-MT.a-MT.w)*.42,(MT.r+MT.h)*.52]}else{KN=[NX*.3,(MB.r+MB.h+NY)/2];CE=[NX*.62,MT.r*.5]}
+    // every cell edge is one piece of line
+    // the gaps follow the words line by line (no box). For each frame, HRS holds, in cells, the rectangle of every line of its own text
+    // TAMP/BAMP: how far a group has slipped when its frame has settled (cells for the title, lines for the body)
+    HRS=PCS.map((pcs,fi)=>pcs.map(p=>{const m=p.ti?MT:MB,sl=p.f*(p.ti?cs*TAMP[fi]:bl*BAMP[fi]);return{a:m.a+1+p.gx0/cs,r:m.r+1+(p.top+sl)/cs,w:(p.gx1-p.gx0)/cs,h:(p.bot-p.top)/cs}}));HA=[].concat(...HRS);HR=HRS[0];
+    CB=[MT,MB].map(m=>{const q=HA.filter(h=>h.r>=m.r-1&&h.r<m.r+m.h),a=Math.min(...q.map(h=>h.a)),r=Math.min(...q.map(h=>h.r));return{a,r,w:Math.max(...q.map(h=>h.a+h.w))-a,h:Math.max(...q.map(h=>h.r+h.h))-r}}); // the grid stays calmer around the two blocks of words
+    // every cell edge is one piece of line. Where a line meets the words it simply stops, each line at its own distance, so the edge of the gap is uneven
+    SEGS=HRS.map(hr=>{const S=[],cut=(v,n,lo)=>{const h=hash(n,v?71:73),mg=.12+.9*h*h+(n%3===0?.1:0),iv=[];for(const q of hr){if(v){if(n>q.a-.3&&n<q.a+q.w+.3)iv.push([q.r-mg-lo,q.r+q.h+mg-lo])}else if(n>q.r-.4&&n<q.r+q.h+.4)iv.push([q.a-mg-lo,q.a+q.w+mg-lo])}
+        let out=[[0,1]];for(const b of iv){const nx=[];for(const o of out){if(b[1]<=o[0]||b[0]>=o[1]){nx.push(o);continue}if(b[0]>o[0])nx.push([o[0],b[0]]);if(b[1]<o[1])nx.push([b[1],o[1]])}out=nx}return out};
+      for(let i=0;i<=NX;i++)for(let j=0;j<NY;j++)cut(1,i,j).forEach((o,k)=>{if(o[1]-o[0]>.04)S.push([1,i,j,i%3===0?1:0,100000+i*300+j*2+k,o[0],o[1]])});
+      for(let j=0;j<=NY;j++)for(let i=0;i<NX;i++)cut(0,j,i).forEach((o,k)=>{if(o[1]-o[0]>.04)S.push([0,i,j,j%3===0?1:0,i*300+j*2+k,o[0],o[1]])});return S});SEG=SEGS[0];
+    // texture cells: real cells of this grid, one to three cells wide, clear of the words and of each other
+    TC=[];const hit=(a,b,n)=>{for(const q of HA)if(a<q.a+q.w+2&&a+n>q.a-2&&b<q.r+q.h+1.5&&b+n>q.r-1.5)return true;for(const t of TC)if(a<t[0]+t[2]+1&&a+n>t[0]-1&&b<t[1]+t[2]+1&&b+n>t[1]-1)return true;return false};
+    const want=Math.round(NX*NY/70);for(let k=0;k<400&&TC.length<want;k++){const n=[2,3,2,1,3,2][k%6],a=1+Math.floor(hash(k,201)*(NX-n-1)),b=1+Math.floor(hash(k,203)*(NY-n-1));if(a/NX*.7+b/NY*.3<.16+hash(k,205)*.2)continue;if(!hit(a,b,n))TC.push([a,b,n,TC.length])}
+    TC.sort((p,q)=>(p[0]/NX+p[1]/NY)-(q[0]/NX+q[1]/NY)).forEach((t,k)=>t[3]=k);
+    // the sheet runs on past its edge, out of sight while it lies flat: when it twists and shrinks back, these rows and columns come in and keep the field full.
+    // each one carries on from the edge in the edge's own direction and cell size, and eases back to the plain grid further out
+    EX=5;EY=14;SW=NX+2*EX+1;XS=[];
+    for(let j=-EY;j<=NY+EY;j++)for(let i=-EX;i<=NX+EX;i++){if(j<NY+EY&&!(i>=0&&i<=NX&&j>=0&&j<NY))XS.push([1,i,j,i%3===0?1:0,300000+(i+EX)*400+(j+EY)*2,0,1]);if(i<NX+EX&&!(j>=0&&j<=NY&&i>=0&&i<NX))XS.push([0,i,j,j%3===0?1:0,600000+(i+EX)*400+(j+EY)*2,0,1])}
+    PX=new Float32Array(SW*(NY+2*EY+1));PY=new Float32Array(SW*(NY+2*EY+1))};
+
+  const B=[[],[],[],[],[],[],[],[]]; // line pieces sorted by weight and strength, drawn in eight strokes
+  const mark=(qx,qy,pw,f,vt,col,al)=>{x.fillStyle=rgba(col,al);
+    if(vt===0){const z=pw*(.22+.62*f);x.fillRect(qx-z/2,qy-z/2,z,z);if(f>.55){const z2=z*.38;x.fillStyle=BG;x.fillRect(qx-z2/2,qy-z2/2,z2,z2)}}
+    else if(vt===1){const w=pw*(.12+.72*f),h=pw*(.12+.72*(1-f));x.fillRect(qx-w/2,qy-h/2,w,h)}
+    else{const z=pw*.72,lw=pw*(.08+.22*f);x.strokeStyle=rgba(col,al);x.lineWidth=lw;x.strokeRect(qx-z/2+lw/2,qy-z/2+lw/2,z-lw,z-lw);const z2=pw*.24*f;x.fillRect(qx-z2/2,qy-z2/2,z2,z2)}};
+  // one textured cell: n grid cells wide, bent with the lines around it, filled with a small grid of marks
+  const tcell=(a,b,n,col,al,k,v)=>{if(inHole(...P(a+n/2,b+n/2)))return;const m=n*2,p0=P(a,b),p1=P(a+n,b+n),pw=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])/1.414/m,vt=k%3;
+    for(let ii=0;ii<m;ii++)for(let jj=0;jj<m;jj++){if(v<1&&hash(k*97+ii*13+jj,23)>v*1.15)continue;const uu=(ii+.5)/m,vv=(jj+.5)/m,q=P(a+n*uu,b+n*vv),f=.5+.5*Math.sin(uu*3.3+vv*2.4+k*1.7+sec*.35);mark(q[0],q[1],pw,f,vt,col,al)}};
+  const crosses=(sx,sy,mx,my,ex,ey)=>{for(let k=0;k<=14;k++){const f=k/14;if(inHole((1-f)*(1-f)*sx+2*(1-f)*f*mx+f*f*ex,(1-f)*(1-f)*sy+2*(1-f)*f*my+f*f*ey))return true}return false};
+
+  const draw=()=>{x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.lineCap='butt';x.lineJoin='round';
+    const grow=cl(ph),hl=Math.max(.5,1/d),a1=cl(ph-1),b1=cl(ph-2),A=NY*cs;
+    // 1 to 2: first the cloth leans and creases, then the knot ties, lines begin to break, texture comes in. 2 to 3: the structure gives way around one centre
+    WP=io(a1/.62)*(1-.2*io(b1));PN=.7*io((a1-.3)/.7)*(1-.25*io(b1));BR=.3*io((a1-.5)/.5)+.3*io(b1);SQ=io((a1-.3)/.7);CL=io(b1);SP=.35*io((a1-.6)/.4)+.65*io(b1);
+    const ext=WP>.004;for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const q=P(i,j),n=(j+EY)*SW+i+EX;PX[n]=q[0];PY[n]=q[1]}
+    if(ext){const on=(n,n1,n2,ux,uy)=>{let dx=PX[n1]-PX[n2],dy=PY[n1]-PY[n2];const L=Math.hypot(dx,dy)||1;dx=dx/L+(ux-dx/L)*.28;dy=dy/L+(uy-dy/L)*.28;const L2=Math.hypot(dx,dy)||1,len=L+(cs-L)*.3;PX[n]=PX[n1]+dx/L2*len;PY[n]=PY[n1]+dy/L2*len},N=(i,j)=>(j+EY)*SW+i+EX;
+      for(let i=0;i<=NX;i++)for(let k=1;k<=EY;k++){on(N(i,NY+k),N(i,NY+k-1),N(i,NY+k-2),0,1);on(N(i,-k),N(i,1-k),N(i,2-k),0,-1)}
+      for(let j=-EY;j<=NY+EY;j++)for(let k=1;k<=EX;k++){on(N(NX+k,j),N(NX+k-1,j),N(NX+k-2,j),1,0);on(N(-k,j),N(1-k,j),N(2-k,j),-1,0)}}
+    {const k=Math.max(0,Math.min(2,Math.round(ph)-1));SEG=SEGS[k];HR=HRS[k];HB=HR.map(r=>{const a=P(r.a,r.r),b=P(r.a+r.w,r.r+r.h);return[a[0]-8,b[0]+8,a[1]-9,b[1]+9]})}
+    for(const b of B)b.length=0;
+    const gE=io(grow)*1.75,c0=P(CE[0],CE[1]),kn=P(KN[0],KN[1]);
+    const RX1=X0+NX*cs,RY1=Y0+NY*cs,piece=(s,out)=>{const v=s[0],i=s[1],j=s[2],id=s[4],n=(j+EY)*SW+i+EX,n2=v?n+SW:n+1;let ax=PX[n],ay=PY[n],bx=PX[n2],by=PY[n2],al=1,xa=1;
+      if(out){const mx=(ax+bx)/2,my=(ay+by)/2,din=Math.min(mx-X0,RX1-mx,my-Y0,RY1-my)/cs+WP*(hash(id,91)*1.5-.35);xa=cl(din/.8);if(xa<=0||inHole(mx,my))return}
+      if(s[5]>0||s[6]<1){const a=v?P(i,j+s[5]):P(i+s[5],j),b=v?P(i,j+s[6]):P(i+s[6],j);ax=a[0];ay=a[1];bx=b[0];by=b[1]}
+      if(grow<1){ // the lines draw themselves in: uprights from the top, column after column; levels from the left, row after row
+        const f=v?cl((gE-.75*(i/NX))*NY-j):cl((gE-.75*(j/NY)-.12)*NX-i);if(f<=0)return;bx=ax+(bx-ax)*f;by=ay+(by-ay)*f}
+      if(BR>.001){const dd=cdist(i,j),edge=s[5]>0||s[6]<1?.35:1;
+        // lines break: evenly at first; once the centre gives way, the far field thins out and the pieces near the centre are thrown about
+        {const kd=Math.exp(-(Math.pow(i-KN[0],2)+Math.pow(j-KN[1],2))/70),f2=.14+.55*kd,f3=.04+.4*Math.min(1,dd*1.15)+.2*kd;if(hash(id,7)<BR*edge*(f2+(f3-f2)*CL))return}
+        if(CL>.001){const k=CL*Math.exp(-dd*dd/.16)*(1-.7*calm(i,j));if(k>.03&&hash(id,29)<.75){const h1=hash(id,11),h2=hash(id,13),h3=hash(id,17),mx=(ax+bx)/2,my=(ay+by)/2,ro=k*(h3-.5)*3.2,c=Math.cos(ro),sn=Math.sin(ro),vx=(bx-ax)*.5*(1+k*h1),vy=(by-ay)*.5*(1+k*h1),rx=vx*c-vy*sn,ry=vx*sn+vy*c,ox=k*cs*(h2-.5)*2.4,oy=k*cs*(h1-.5)*2.4;ax=mx+ox-rx;ay=my+oy-ry;bx=mx+ox+rx;by=my+oy+ry}
+          al=1-.3*CL*Math.min(1,dd*1.6)}}
+      al*=xa;B[(s[3]?4:0)+(al>.85?3:al>.65?2:al>.5?1:0)].push(ax,ay,bx,by)};
+    for(const s of SEG)piece(s,0);if(ext)for(const s of XS)piece(s,1);
+    for(let q=0;q<8;q++){const b=B[q];if(!b.length)continue;const main=q>3,a=[.4,.58,.78,1][q&3];x.strokeStyle=rgba(INK,(main?.78:.3)*a);x.lineWidth=main?1:hl*1.2;x.beginPath();for(let n=0;n<b.length;n+=4){x.moveTo(b[n],b[n+1]);x.lineTo(b[n+2],b[n+3])}x.stroke()}
+    // ink gathers on the crossings, heavier where the lines bunch
+    if(PN+CL>.05){x.fillStyle=rgba(INK,.92);for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const n=(j+EY)*SW+i+EX,h=hash(i*41+j,11),near=Math.exp(-(Math.pow(i-KN[0],2)+Math.pow(j-KN[1],2))/40)*PN+Math.exp(-(Math.pow(i-CE[0],2)+Math.pow(j-CE[1],2))/50)*CL;if(h>.1*PN+.05*CL+.3*near)continue;if(CL<.5&&inHole(PX[n],PY[n]))continue;x.beginPath();x.arc(PX[n],PY[n],1+hash(n,12)*(1.6+3.2*near),0,6.283);x.fill()}}
+    // the knot: a sharp blot, and heavy strokes that run through it and past the edge of the grid
+    if(PN>.05){const z=A*.034*PN,L=X0-cs*.6,R=Math.min(X0+NX*cs,P(MB.a,KN[1])[0]-cs),ky=kn[1];x.fillStyle=rgba(INK,.95);x.beginPath();x.moveTo(kn[0]-z*.2,ky+z*.6);x.lineTo(kn[0]+z*1.8,ky-z*2);x.lineTo(kn[0]+z*.6,ky+z*.5);x.closePath();x.fill();
+      const p=cl(PN/.7);x.strokeStyle=rgba(INK,.9);x.lineWidth=1.5;x.beginPath();x.moveTo(L,ky-A*.05);x.bezierCurveTo(L+(kn[0]-L)*.4,ky-A*.03,L+(kn[0]-L)*.8,ky-A*.004,kn[0],ky);x.bezierCurveTo(kn[0]+(R-kn[0])*.4,ky-A*.02,kn[0]+(R-kn[0])*.7,ky-A*.09,kn[0]+(R-kn[0])*p,ky-A*.13*p);x.stroke();
+      x.lineWidth=2.6*PN;x.beginPath();x.moveTo(L,ky+A*.16);x.quadraticCurveTo(L+(kn[0]-L)*.5,ky+A*.07,kn[0]-z,ky+z*.3);x.stroke();
+      x.lineWidth=hl;x.strokeStyle=rgba(INK,.6);x.beginPath();for(let m=0;m<5;m++){const o=(m-2)*A*.012;x.moveTo(kn[0],ky);x.quadraticCurveTo(kn[0]+A*.1,ky+o,kn[0]+A*.2*p,ky+o*5*p+A*.03)}x.stroke()}
+    // texture comes into the cells: every textured cell is a being the grid tried to hold
+    if(SQ>.02)for(const t of TC){const k=t[3],v=cl(SQ*2.2-.1-k*(1.2/TC.length));if(v<=0)continue;tcell(t[0],t[1],t[2],k===Math.floor(TC.length*.45)?AMB:INK,k%5===3?.45:.95,k,v)}
+    if(CL>.02){
+      // around the centre the cells fill in, solid and grey, one of them amber
+      const CS=[[0,0,3,1],[-2,1,2],[1,3,2],[3,1,2,2],[-3,-2,2],[2,-2,2],[-1,-3,2,2],[4,-1,1],[0,-5,2],[-4,2,1,2],[3,4,2],[-2,4,1],[5,2,2,2],[-5,0,2],[1,-4,1]],gx=Math.round(CE[0])-1,gy=Math.round(CE[1])-1;
+      CS.forEach((q,k)=>{const v=cl(CL*1.9-k*.06),a=gx+q[0],b=gy+q[1],n=q[2];if(v<=0||a<0||b<0||a+n>NX||b+n>NY)return;tcell(a,b,n,q[3]===1?AMB:INK,q[3]===2?.42:.95,k+20,v)});
+      // connection: loose threads from the broken grid tie each being to its neighbours and to the centre, in bundles, with knots
+      const ND=TC.map(t=>P(t[0]+t[2]/2,t[1]+t[2]/2));ND.push(kn);ND.push(c0);const E=[],LN=ND.length-1,has=(i,j)=>E.some(e=>(e[0]===i&&e[1]===j)||(e[0]===j&&e[1]===i));
+      ND.forEach((p,i)=>{const o=ND.map((q,j)=>[Math.hypot(p[0]-q[0],p[1]-q[1]),j]).filter(z=>z[1]!==i).sort((u,w)=>u[0]-w[0]);[o[0],o[1],o[2]].forEach(z=>{if(z&&!has(i,z[1]))E.push([i,z[1]])});if(i<LN&&!has(i,LN))E.push([i,LN])});if(!has(LN-1,LN))E.push([LN-1,LN]); // and the knot is tied to the centre, straight across the words
+      E.forEach((e,n)=>{const A2=ND[e[0]],B2=ND[e[1]],p=io(cl(CL*1.7-n*(.7/E.length)));if(p<=0)return;const dx=B2[0]-A2[0],dy=B2[1]-A2[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,bw0=(hash(n,63)-.5)*L*.35;
+        const amb=e[1]===LN&&e[0]===Math.floor(TC.length*.45);
+        for(let m=0;m<6;m++){const off=(hash(n*7+m,61)-.5)*A*.04,bow=bw0+off*2,sp=(hash(n*7+m,65)-.5)*cs*.5,ep=(hash(n*7+m,67)-.5)*cs*.5,sx=A2[0]+nx*sp,sy=A2[1]+ny*sp,ex=B2[0]+nx*ep,ey=B2[1]+ny*ep,mx=(sx+ex)/2+nx*bow,my=(sy+ey)/2+ny*bow;
+          x.strokeStyle=rgba(m===0&&amb?AMB:INK,m===0?.92:.3+.3*hash(n*7+m,69));x.lineWidth=m===0?1.5:hl;x.beginPath();x.moveTo(sx,sy);const N3=28,lim=Math.floor(N3*p);for(let k=1;k<=lim;k++){const f=k/N3;x.lineTo((1-f)*(1-f)*sx+2*(1-f)*f*mx+f*f*ex,(1-f)*(1-f)*sy+2*(1-f)*f*my+f*f*ey)}x.stroke()}
+        if(p>.98){const kx=.25*A2[0]+.5*((A2[0]+B2[0])/2+nx*bw0)+.25*B2[0],ky=.25*A2[1]+.5*((A2[1]+B2[1])/2+ny*bw0)+.25*B2[1];x.fillStyle=rgba(INK,.95);x.beginPath();x.ellipse(kx,ky,3.6,1.7,Math.atan2(dy,dx),0,6.283);x.fill()}});
+      // ink runs out from the centre in long strokes that swell into knots and split at their ends
+      for(let k=0;k<11;k++){const a=hash(k,21)*6.283,L=A*(.22+hash(k,23)*.42)*io(cl(CL*1.3-k*.03)),bw=(hash(k,25)-.5)*1.2;if(L<=0)continue;const ex=c0[0]+Math.cos(a)*L,ey=c0[1]+Math.sin(a)*L,mx=c0[0]+Math.cos(a+bw)*L*.5,my=c0[1]+Math.sin(a+bw)*L*.5;
+        x.strokeStyle=rgba(INK,.88);x.lineWidth=.8+hash(k,27)*3;x.beginPath();x.moveTo(c0[0],c0[1]);x.quadraticCurveTo(mx,my,ex,ey);x.stroke();
+        for(let m=0;m<3;m++){const f=.3+m*.25;if(hash(k*7+m,29)<.55){x.fillStyle=rgba(INK,.95);x.beginPath();x.ellipse((1-f)*(1-f)*c0[0]+2*(1-f)*f*mx+f*f*ex,(1-f)*(1-f)*c0[1]+2*(1-f)*f*my+f*f*ey,3.4,1.5,a,0,6.283);x.fill()}}
+        x.lineWidth=hl;for(let m=0;m<4;m++){const b=a+(hash(k*5+m,31)-.5)*1.5,l=A*.07*hash(k*5+m,33);x.beginPath();x.moveTo(ex,ey);x.lineTo(ex+Math.cos(b)*l,ey+Math.sin(b)*l);x.stroke()}}}
+    // fine droplets thrown out from the knot, then from where the structure gives way
+    if(SP>.02){const o=[kn[0]+(c0[0]-kn[0])*CL,kn[1]+(c0[1]-kn[1])*CL],R=A*(.28+.42*CL);for(let i=0;i<3000;i++){if(hash(i,47)>SP)continue;const a=hash(i,41)*6.283,r=R*Math.pow(hash(i,43),2.4),al=clamp(1.25-hash(i,45)*.6-r/(R*1.1))*(.55+.45*CL);if(al<=0)continue;const px=o[0]+Math.cos(a)*r*1.35,py=o[1]+Math.sin(a)*r;if(inHole(px,py)&&hash(i,51)>CL)continue;const h=hash(i,49),z=h>.97?3:h>.85?1.7:.9;x.fillStyle=rgba(INK,al);x.fillRect(px-z/2,py-z/2,z,z)}}
+    // the words: each block rides with the middle of its space, and never turns
+    const mv=r=>{const q=P(r.a+r.w/2,r.r+r.h/2);return[X0+r.a*cs+cs+q[0]-(X0+(r.a+r.w/2)*cs),Y0+r.r*cs+cs+q[1]-(Y0+(r.r+r.h/2)*cs)]},mt=mv(MT),mb=mv(MB);
+    {const tA=cs*(.534*WP+.441*CL),bA=(cs>=25?cs:cs*1.5)*(.224*WP+.185*CL);WD.forEach((ws,n)=>{if(Math.abs(ph-(n+1))>.4)return;for(const w of ws){const v=(w[1]*(w[2]?tA:bA)).toFixed(1)+'px';if(v!==w[3]){w[3]=v;w[0].style.top=v}}})}
+    IM.forEach((e,n)=>{const o=n===0?cl((ph-.55)/.4)*cl((1.42-ph)/.3):cl(1-Math.abs(ph-(n+1))/.36);e.style.opacity=o.toFixed(3);e.style.visibility=o>0?'visible':'hidden';if(o>0){e.firstElementChild.style.transform=`translate(${mt[0].toFixed(1)}px,${mt[1].toFixed(1)}px)`;e.lastElementChild.style.transform=`translate(${mb[0].toFixed(1)}px,${mb[1].toFixed(1)}px)`}})};
+
+  // the words themselves slip as the grid goes wrong: each line is cut into small groups of words, and every group sits a little higher or lower
+  // than its neighbours (never turned, never bent). WD: [element, how far (-1..1), is title]
+  // the words slip: each small group of words can sit a little above or below its line (never turned, never bent). [el, slip -1..1, title?, last top, group, own slip]
+  const WD=IM.map((e,fi)=>{const out=[];[['h2',1],['p',0]].forEach(([tag,ti])=>{const sp=e.querySelector(tag).firstElementChild,ws=sp.innerHTML.split(' ');sp.innerHTML='';let k=0,left=0,f=0,sg=hash(fi*7+ti,81)>.5?1:-1;
+      ws.forEach((w,n)=>{if(left<=0){left=ti?1+Math.floor(hash(fi*31+k,83)*2):2+Math.floor(hash(fi*37+k,85)*3);{const v=hash(fi*41+k+ti*9,87)*2-1,a=Math.abs(v);let g=a<.2?0:Math.sign(v)*(.5+.5*(a-.2)/.8);if(k&&Math.abs(g-f)<.45){const s2=.6+.4*hash(fi*43+k+ti*5,89);g=f>0||(f===0&&sg>0)?f-s2:f+s2}f=Math.max(-1,Math.min(1,g))}k++}left--;const el=document.createElement('span');el.className='w';el.innerHTML='<i>'+w+'</i>';sp.appendChild(el);if(n<ws.length-1)sp.appendChild(document.createTextNode(' '));out.push([el,f,ti,'',ti*100+k,f])})});return out});
+  // a group in one line may not slip into the group right above it: the lower one is held back, so two lines never run into each other
+  const TAMP=[0,.534,.868],BAMP=[0,.224,.364];
+  const slipFit=()=>{const MX=[0,1].map(ti=>{const el=WD[0].find(w=>w[2]===ti)[0],pr=document.createElement('span');pr.style.cssText='display:inline-block;width:0;height:0';el.firstChild.appendChild(pr);el.style.top='';
+      const base=pr.getBoundingClientRect().bottom-el.getBoundingClientRect().top,c=getComputedStyle(el);pr.remove();x.font=c.fontStyle+' '+c.fontWeight+' '+c.fontSize+' '+c.fontFamily;
+      const asc=x.measureText('dhlT').actualBoundingBoxAscent||parseFloat(c.fontSize)*.74,desc=x.measureText('gpy').actualBoundingBoxDescent||parseFloat(c.fontSize)*.2;return{base,asc,desc,pad:parseFloat(c.paddingLeft)||0}});
+    WD.forEach((ws,fi)=>{const all=[];for(const w of ws){w[0].style.top='';w[3]='';w[1]=w[5]}[1,0].forEach(ti=>{const pcs=[],M=MX[ti];let last=null;
+      for(const w of ws){if(w[2]!==ti)continue;const y=Math.round(w[0].offsetTop),x0=w[0].offsetLeft,x1=x0+w[0].offsetWidth,dsc=/[gjpqy,;]/.test(w[0].textContent);
+        w[0].style.setProperty('--bt',(M.base-M.asc-3).toFixed(1)+'px');w[0].style.setProperty('--bh',(M.asc+(dsc?M.desc:0)+6).toFixed(1)+'px');
+        if(last&&last.g===w[4]&&Math.abs(last.y-y)<3){last.x1=x1;last.ws.push(w);last.dsc=last.dsc||dsc}else pcs.push(last={g:w[4],y,x0,x1,f:w[5],ws:[w],ti,dsc})}
+      const ys=[...new Set(pcs.map(p=>p.y))].sort((a,b)=>a-b),d=ti?.4/(fi>1?.868:.534):.22/(fi>1?.364:.224);pcs.forEach(p=>p.l=ys.findIndex(y=>Math.abs(y-p.y)<3));
+      for(let l=1;l<ys.length;l++)for(const p of pcs){if(p.l!==l)continue;for(const u of pcs)if(u.l===l-1&&u.x0<p.x1&&u.x1>p.x0)p.f=Math.max(p.f,u.f-d);for(const w of p.ws)w[1]=p.f}
+      // outline of each group: neighbours in one line meet halfway across the word space, so no stub of line is left between them
+      pcs.forEach((p,n)=>{const q=pcs[n+1],nx=q&&q.l===p.l?q:null,pv=n&&pcs[n-1].l===p.l?pcs[n-1]:null;p.gx0=pv?(pv.x1+p.x0)/2:p.x0+M.pad;p.gx1=nx?(p.x1+nx.x0)/2:p.x1-M.pad;p.top=p.y+M.base-M.asc;p.bot=p.y+M.base+(p.dsc?M.desc:0);all.push(p)})});PCS[fi]=all})};
+  lay();let rz=0,fc=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{lay();draw()},120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lay();draw()});
+  (function f(now){requestAnimationFrame(f);if(boot.classList.contains('done')||(began&&ph===tgt&&boot.classList.contains('load')))return;
+    const want=began?tgt:fStep;if(want!==tgt){tgt=want;phA=ph;phB=tgt;tA=now;tD=RMo?1:(tgt>phA&&phA<1?1500:1700)*Math.sqrt(Math.min(1.6,Math.abs(phB-phA)))}
+    if(ph!==phB&&tD>0){const u=cl((now-tA)/tD);ph=u>=1?phB:phA+(phB-phA)*u}
+    if(ph<=0)return;if(ph===phB&&(fc++&1))return;sec=RMo?0:now/1000;draw()})(performance.now());
+  window.__intro={get ph(){return ph},get lay(){return{NX,NY,cs,MT,MB}}};
+})();
+
 (function(){const c=$('fcv'),x=c.getContext('2d');let S=0,d=1,W=0,H=0;const fit=()=>{d=Math.min(2,devicePixelRatio||1);S=Math.round(innerWidth>760?Math.min(innerWidth*.46,innerHeight*.84,880):Math.min(innerWidth-24,innerHeight*.46));W=innerWidth>760?Math.round(innerWidth*.677):S;H=innerWidth>760?innerHeight-64:S;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px'};fit();addEventListener('resize',fit);
   const INK='#c6d0ee',VER='#fa4515',VIO='#6f62ff',ez=t=>{t=clamp(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2},ring=(cx,cy,r)=>{x.beginPath();x.arc(cx,cy,r,0,6.283)},dia=(cx,cy,z)=>{x.beginPath();x.moveTo(cx,cy-z);x.lineTo(cx+z,cy);x.lineTo(cx,cy+z);x.lineTo(cx-z,cy);x.closePath()};
   const you=(cx,cy,u)=>{x.fillStyle=INK;ring(cx,cy,9*u);x.fill();x.fillStyle='#0a0b0e';ring(cx,cy,3*u);x.fill()},lab=(t,px,py,al)=>{x.font='500 '+Math.max(9,Math.min(12.5,S*.017))+'px "JetBrains Mono",monospace';x.textAlign=al||'left';x.textBaseline='middle';x.fillText(t,px,py)};
@@ -1753,7 +1917,7 @@ x.strokeStyle=ca(IC.warm,.95);x.lineWidth=1.6;x.beginPath();x.arc(ux,uy,yr,-Math
         // a few long, almost straight lines cut across, as in a web
         for(let l=0;l<4;l++){const id=k*71+b*13+l,A=NODES[k][(l*2)%6].leaves[(l*5)%14],B=NODES[b][(l*3)%6].leaves[(l*7)%14];strand([A,[A[0]+(B[0]-A[0])*.5+(hash(id,151)-.5)*c*.4,A[1]+(B[1]-A[1])*.5+(hash(id,153)-.5)*c*.4],B],p,.1+.12*hash(id,155),.5,0)}}))}
   };
-  (function f(now){const inI=!$('boot').classList.contains('done')&&fStep>0&&!began;document.documentElement.classList.toggle('inI',inI);document.documentElement.classList.toggle('tY',!$('boot').classList.contains('done')&&fStep===0&&!began);if($('boot').classList.contains('done')){requestAnimationFrame(f);return}if(fStep>0&&!began){const t=RM?99:(now-fT0)/1000,u=S/480;refFrame(t,RM?0:now/1000);requestAnimationFrame(f);return;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,S,S);x.lineCap='round';
+  (function f(now){const inI=!$('boot').classList.contains('done')&&fStep>0&&!began;document.documentElement.classList.toggle('inI',inI);document.documentElement.classList.toggle('tY',!$('boot').classList.contains('done')&&fStep===0&&!began);if($('boot').classList.contains('done')){requestAnimationFrame(f);return}if(fStep>0&&!began){requestAnimationFrame(f);return;const t=0,u=1;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,S,S);x.lineCap='round';
     const sec=RM?0:now/1000;
     if(fStep===1||fStep===2){ // 1: one being in the centre, layers you can see through less and less. 2: white lines open out from it and make a room for each thing we measure
       const cx=S*.5,cy=S*.5,two=fStep===2,R=S*.4,WH='#e2e8ff',sh=two?ez(t/1.5):0,sc=1-.83*sh,d0=two?ez((t-.1)/1.7):0,r0=S*.4*.17+6*u;
@@ -1952,7 +2116,7 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
  const sv=document.createElementNS(NSV,'svg');sv.setAttribute('viewBox','0 0 230 390');sv.setAttribute('class','mnav');
  sv.innerHTML='<defs><filter id="mfL" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20"/></filter></defs>';nav.appendChild(sv);
  // laid out on the sheet left to right, turned here a quarter turn clockwise: (x,y) -> (230-y, x)
- const NV0=[{id:'Intro',k:0,b:[30,92,112,54],l:[14,104]},{id:'1',k:1,b:[34,30,44,64],l:[22,20],p:0},{id:'2',k:2,b:[98,48,44,46],l:[112,36],p:0},{id:'3',k:3,b:[34,144,44,52],l:[22,182],p:0},{id:'4',k:4,b:[98,144,44,40],l:[112,170],p:0},
+ const NV0=[{id:'Intro',k:0,b:[30,92,112,54],l:[14,104]},{id:'1',k:1,b:[34,30,44,64],l:[22,20],p:0},{id:'2',k:2,b:[98,48,44,46],l:[112,36],p:0},{id:'3',k:3,b:[34,144,44,52],l:[22,182],p:0},{k:3,b:[70,104,30,30],p:0},
   {k:5,b:[140,106,32,26],p:0},{id:'Map',k:5,b:[170,92,74,54],l:[186,72],p:0,m:5},{k:6,b:[242,106,30,26],p:6},{id:'Pattern',k:6,b:[270,84,96,70],l:[262,140],p:6,m:7},
   {id:'Yours',k:7,b:[300,22,66,64],l:[290,8],p:8},{id:'List',k:9,b:[278,152,62,52],l:[300,188],p:8}];
  const cv=document.createElement('canvas').getContext('2d'),tw=(t,fs,f)=>{cv.font=`500 ${fs}px ${f}`;return cv.measureText(t).width};
@@ -2004,8 +2168,7 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
    between forms the grid stays tight. Only inside the two areas she drew (ZN). No interaction. */
 (function(){const cv=document.getElementById('lcv'),x=cv.getContext('2d');let lt=0,MK=null;
   const hs=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
-  const ZN=[[[0,1],[0,.417],[0,.417],[.21,.445],[.31,.41],[.39,.33],[.445,.22],[.49,.165],[.555,.15],[.61,.167],[.645,.235],[.653,.3],[.64,.41],[.618,.52],[.583,.62],[.563,.71],[.556,.8],[.576,.878],[.625,.895],[.667,.912],[.667,.945],[.68,1],[.68,1]],
-    [[1,.142],[1,.142],[.9,.145],[.8,.215],[.757,.267],[.753,.367],[.785,.455],[.868,.533],[.94,.6],[1,.628],[1,.628]]];
+  const ZN=[[[0,0],[0,0],[.8125,0],[.8125,0],[.757,.1],[.694,.2],[.646,.242],[.417,.244],[.278,.261],[.1875,.294],[.149,.344],[.104,.5],[.069,.561],[0,.561],[0,.561]],[[0,1],[0,1],[0,.833],[0,.833],[.049,.822],[.118,.722],[.167,.667],[.278,.612],[.347,.572],[.486,.546],[.604,.556],[.708,.611],[.778,.63],[.833,.633],[.859,.6],[.84,.489],[.8125,.389],[.813,.311],[.84,.233],[.889,.167],[.951,.144],[1,.144],[1,.144],[1,1],[1,1]]];
   // forms in viewport units (x 0..1.6 of height, y 0..1 of height); a few large ones, many small
   const F=[];{let tries=0;while(F.length<26&&tries<9000){tries++;const u=-.05+hs(tries,401)*1.75,v=.05+hs(tries,402)*1.0,R=.045+Math.pow(hs(tries,403),1.3)*.15,asp=1+hs(tries,404)*.6,th=hs(tries,405)*3.14;
     if(F.every(q=>Math.hypot(q[0]-u,q[1]-v)>(q[2]*q[3]+R*asp)*.82))F.push([u,v,R,asp,th,F.length])}}
@@ -2206,6 +2369,22 @@ const sc=W/1.6,g=Math.max(5,W/170);
 /* intro text: each scene's words fade across instead of switching */
 #boot .fx .fr{transition:opacity .5s cubic-bezier(.3,.7,.2,1)!important}
 @media (prefers-reduced-motion:reduce){#veil{display:none}#boot .fx .fr{transition:none!important}}
+</style>
+<style id="in3css">
+/* intro rebuilt 2026-12-14: one full-screen grid, the words inside it */
+#boot .frs .half,#boot .frs .plain,#boot #fcv{display:none!important}
+#boot .frs{background:#101827}
+#igc{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#itx{position:absolute;inset:0;z-index:3;pointer-events:none}
+#itx .im{position:absolute;inset:0;opacity:0;visibility:hidden}
+#itx .im h2,#itx .im p{max-width:none!important;position:absolute;left:0;top:0;margin:0;color:#e8ecf4;text-align:left;hyphens:manual;-webkit-hyphens:manual;will-change:transform}
+#itx .im h2{font-family:var(--f);font-weight:500;letter-spacing:-.032em;text-wrap:balance}
+/* each line of words sits in its own plain rectangular gap, so lines may cross the space but never the letters */
+#itx .im .w{display:inline-block;position:relative;background:linear-gradient(#101827,#101827) no-repeat 0 var(--bt,0)/100% var(--bh,100%);padding:0 .08em;margin:0 -.08em}#itx .im p .w{line-height:1.25}#itx .im .w i{position:relative;z-index:1;font-style:normal}
+#itx .im p{font-family:var(--f);font-weight:400;letter-spacing:-.005em;color:#d5dbe8;text-wrap:pretty}
+/* landing: the title alone, in the middle, on the cloth */
+html.tY #boot .ttl h1{left:47%!important;top:40.5%!important;bottom:auto!important;transform:translate(-50%,-50%);text-align:center!important;max-width:none!important;white-space:nowrap;font-size:clamp(30px,4.5vw,74px)!important;line-height:1!important}
+@media (max-width:760px){html.tY #boot .ttl h1{left:43%!important;top:41%!important;font-size:clamp(20px,6vw,36px)!important}}
 </style>
 <div id="veil" aria-hidden="true"></div>
 <script>(()=>{const V=document.getElementById('veil');if(!V||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let T=0;
