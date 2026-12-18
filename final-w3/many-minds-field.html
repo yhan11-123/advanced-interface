@@ -1,4 +1,5 @@
-<!doctype html><html lang="en" class="tY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en" class="tY"><head>
+<script>/* portfolio only: the nav gets a "UI kit" block that opens the components page */window.__kitURL='../final-w3/components.html'</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>By Our Own Measure</title><meta name="claude:search" content="By Our Own Measure is an interactive web piece about how people measure other minds by human senses. A three-frame scrolling intro shows a strict grid that twists and then comes apart, followed by a map of measured senses and a generative pattern for each being. Dark navy ground with thin light grid lines.">
 <script>document.documentElement.classList.add('tY')</script><style>#nav:not(.mod){visibility:hidden!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -2214,17 +2215,17 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
  // laid out on the sheet left to right, turned here a quarter turn clockwise: (x,y) -> (230-y, x)
  const NV0=[{id:'Intro',k:0,b:[30,92,112,54],l:[14,104]},{id:'1',k:1,b:[34,30,44,64],l:[22,20],p:0},{id:'2',k:2,b:[98,48,44,46],l:[112,36],p:0},{id:'3',k:3,b:[34,144,44,52],l:[22,182],p:0},{k:3,b:[70,104,30,30],p:0},
   {k:5,b:[140,106,32,26],p:0},{id:'Map',k:5,b:[170,92,74,54],l:[186,72],p:0,m:5},{k:6,b:[242,106,30,26],p:6},{id:'Pattern',k:6,b:[270,84,96,70],l:[262,140],p:6,m:7},
-  {id:'List',k:9,b:[278,152,62,52],l:[300,188],p:8}];
+  {id:'List',k:9,b:[278,152,62,52],l:[300,188],p:8},...(window.__kitURL&&window.top===window?[{id:'UI kit',k:'kit',b:[350,152,34,52],l:[0,0]}]:[])];
  const cv=document.createElement('canvas').getContext('2d'),tw=(t,fs,f)=>{cv.font=`500 ${fs}px ${f}`;return cv.measureText(t).width};
  // names sit across an edge of their own block, placed by hand for the turned body
- const LP={Intro:[111,30],'1':[200,36],'2':[182,100],'3':[36,36],'4':[46,100],Map:[146,192],Pattern:[111,366],Yours:[188,300],List:[40,280]};
+ const LP={Intro:[111,30],'1':[200,36],'2':[182,100],'3':[36,36],'4':[46,100],Map:[146,192],Pattern:[111,366],Yours:[188,300],List:[40,280],'UI kit':[46,400]};
  const NV=NV0.map(n=>{const[x,y,w,h]=n.b,o={...n,b:[230-(y+h),x,h,w]};if(n.l){const sm=n.id.length<2,fs=sm?14:15,f=sm?'"DM Mono",monospace':'"Inter Tight",sans-serif',pad=sm?9:12,hh=sm?28:32,ww=tw(n.id,fs,f)+pad*2;
    o.L={fs,f,w:ww,h:hh,cx:LP[n.id][0],cy:LP[n.id][1]}}return o});
  // the order the places load in
- const ORD=[0,1,2,3,4,5,6,7,8,9];
+ const ORD=NV.map((n,i)=>i);
  const E=(t,a,p)=>{const e=document.createElementNS(NSV,t);for(const q in a)e.setAttribute(q,a[q]);p.appendChild(e);return e};
  const curI=()=>{const pr=idxOn?9:!began?fStep:!started?5:cur===1?5:cur===3?8:7;return pr<=4?pr:pr===5?6:pr===7?8:pr===8?8:9};
- const go=k=>nav.querySelector(`button[data-k="${k}"]`).click();
+ const go=k=>{if(k==='kit'){location.href=window.__kitURL;return}nav.querySelector(`button[data-k="${k}"]`).click()};
  let lastG='',first=true;
  // rest: one persistent body; a block that loads grows out of the block before it (downward), one that unloads draws back up
  const REST=E('g',{class:'rest',filter:'url(#mfL)'},sv),RB=NV.map(n=>{const r=E('rect',{x:n.b[0]-.4,y:n.b[1]-.4,width:n.b[2]+.8,height:0,fill:B},REST);return{r,v:0,t:0}});
@@ -2947,6 +2948,4 @@ const start=()=>{once();goCard();const wb=$('winB');if(wb)new MutationObserver(g
 })();
 
 </script>
-<style id="kitlink">#kitGo{position:fixed;right:132px;top:28px;z-index:9000;border:0;background:#e8ecf4;color:#101827;font:600 15px "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:normal;padding:14px 20px;border-radius:14px;cursor:pointer;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.2,.8,.2,1)}#kitGo{white-space:nowrap}@media (max-width:760px){#kitGo{right:auto;left:16px;top:24px;font-size:13px;padding:11px 14px}#kitGo .kl{display:none}}#kitGo:hover{transform:translateY(-2px)}#kitGo:focus-visible{outline:2px solid #e8ecf4;outline-offset:3px}</style>
-<script>/* portfolio only: one button from the website to its UI kit (hidden when the kit shows this page inside its own frame) */if(window.top===window)addEventListener('DOMContentLoaded',()=>{const a=document.createElement('a');a.id='kitGo';a.href='../final-w3/components.html';a.innerHTML='Show the components<span class="kl"> in the UI kit</span>';document.body.appendChild(a)});</script>
 </body></html>
