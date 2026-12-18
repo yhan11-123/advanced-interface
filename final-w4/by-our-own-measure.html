@@ -756,7 +756,7 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
 <div class="win" id="win" aria-live="polite"><i class="ln lt"></i><i class="ln lr"></i><i class="ln lb"></i><i class="ln ll"></i><div class="body" id="winB"></div></div>
 <div id="hud" aria-hidden="true"><span>Turn<b id="h1">0°</b></span><span>Tilt<b id="h2">0°</b></span><span>Zoom<b id="h3">1.0×</b></span><span>Senses<b id="h4">0/12</b></span></div>
 <section id="idx" hidden aria-label="Index of every being"><div class="ih"><h2>Index</h2><p>Choose one and its pattern opens.</p><div class="ir"><form class="ifl" onsubmit="event.preventDefault()"><input id="idxQ" type="search" placeholder="Find a being" autocomplete="off" aria-label="Find a being"><button type="submit" tabindex="-1" aria-hidden="true">→</button></form><button class="ix" id="idxX"><i aria-hidden="true">✕</i><span>Close</span></button></div><div class="ich" id="idxC" role="group" aria-label="Show kinds"></div></div><div id="idxL"></div><aside id="idxP" aria-hidden="true"><div class="pi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><canvas></canvas></div><b></b><em></em></aside></section>
-<nav id="nav" aria-label="Where you are"><canvas id="navc" aria-hidden="true"></canvas><button data-k="0">Intro</button><button data-k="9">Index</button><button data-k="1">Frame 1</button><button data-k="2">Frame 2</button><button data-k="3">Frame 3</button><button data-k="5">Map</button><button data-k="6">Pattern</button><button data-k="7">Yours</button><button data-k="8">You</button></nav>
+<nav id="nav" aria-label="Where you are"><canvas id="navc" aria-hidden="true"></canvas><button data-k="0">Intro</button><button data-k="9">Index</button><button data-k="1">Frame 1</button><button data-k="2">Frame 2</button><button data-k="3">Frame 3</button><button data-k="5">Map</button><button data-k="6">Pattern</button><button data-k="8">You</button></nav>
 <div id="boot" data-f="0"><canvas id="lcv" aria-hidden="true"></canvas><div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ttl"><h1>By Our Own <span class="tg">Measure</span></h1></div>
 <div class="frs" id="frs"><i class="half" aria-hidden="true"></i><i class="plain" aria-hidden="true"></i>
   <canvas id="igc" aria-hidden="true"></canvas><canvas id="fcv" aria-hidden="true" hidden></canvas>
@@ -2214,16 +2214,16 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
  // laid out on the sheet left to right, turned here a quarter turn clockwise: (x,y) -> (230-y, x)
  const NV0=[{id:'Intro',k:0,b:[30,92,112,54],l:[14,104]},{id:'1',k:1,b:[34,30,44,64],l:[22,20],p:0},{id:'2',k:2,b:[98,48,44,46],l:[112,36],p:0},{id:'3',k:3,b:[34,144,44,52],l:[22,182],p:0},{k:3,b:[70,104,30,30],p:0},
   {k:5,b:[140,106,32,26],p:0},{id:'Map',k:5,b:[170,92,74,54],l:[186,72],p:0,m:5},{k:6,b:[242,106,30,26],p:6},{id:'Pattern',k:6,b:[270,84,96,70],l:[262,140],p:6,m:7},
-  {id:'Yours',k:7,b:[300,22,66,64],l:[290,8],p:8},{id:'List',k:9,b:[278,152,62,52],l:[300,188],p:8}];
+  {id:'List',k:9,b:[278,152,62,52],l:[300,188],p:8}];
  const cv=document.createElement('canvas').getContext('2d'),tw=(t,fs,f)=>{cv.font=`500 ${fs}px ${f}`;return cv.measureText(t).width};
  // names sit across an edge of their own block, placed by hand for the turned body
  const LP={Intro:[111,30],'1':[200,36],'2':[182,100],'3':[36,36],'4':[46,100],Map:[146,192],Pattern:[111,366],Yours:[188,300],List:[40,280]};
  const NV=NV0.map(n=>{const[x,y,w,h]=n.b,o={...n,b:[230-(y+h),x,h,w]};if(n.l){const sm=n.id.length<2,fs=sm?14:15,f=sm?'"DM Mono",monospace':'"Inter Tight",sans-serif',pad=sm?9:12,hh=sm?28:32,ww=tw(n.id,fs,f)+pad*2;
    o.L={fs,f,w:ww,h:hh,cx:LP[n.id][0],cy:LP[n.id][1]}}return o});
  // the order the places load in
- const ORD=[0,1,2,3,4,5,6,7,8,9,10];
+ const ORD=[0,1,2,3,4,5,6,7,8,9];
  const E=(t,a,p)=>{const e=document.createElementNS(NSV,t);for(const q in a)e.setAttribute(q,a[q]);p.appendChild(e);return e};
- const curI=()=>{const pr=idxOn?9:!began?fStep:!started?5:cur===1?5:cur===3?8:7;return pr<=4?pr:pr===5?6:pr===7?9:pr===8?8:10};
+ const curI=()=>{const pr=idxOn?9:!began?fStep:!started?5:cur===1?5:cur===3?8:7;return pr<=4?pr:pr===5?6:pr===7?8:pr===8?8:9};
  const go=k=>nav.querySelector(`button[data-k="${k}"]`).click();
  let lastG='',first=true;
  // rest: one persistent body; a block that loads grows out of the block before it (downward), one that unloads draws back up
