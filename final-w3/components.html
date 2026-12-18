@@ -580,14 +580,26 @@ function cList(anim){const s=$('cList');s.innerHTML='';const W0=400,f=G(s,'fb'),
   if(anim&&OO.has(i)!==on){const was=on?B:P;tc.forEach(t=>{t.setAttribute('fill',was);t.style.transition='fill .45s var(--e) .12s'});K.push(()=>tc.forEach(t=>t.setAttribute('fill',ink)))}
   prev=on?{x:shape[shape.length-(lock?2:1)][0],w:shape[shape.length-(lock?2:1)][2]}:null;y+=H+gap});
  const H1=y-gap,H0=+(s.getAttribute('data-h')||H1);s.setAttribute('data-h',H1);if(!anim||RM){s.setAttribute('viewBox',`0 0 ${W0} ${H1}`);return}
- // tiles that leave shrink toward their own middle; new tiles open from their top edge
- for(const key in OG)if(!LG[key]){const r=OG[key];K.push([key,R(f,...r),r,[r[0]+r[2]*.1,r[1]+r[3]/2,r[2]*.8,0]])}
- const tw0=K.filter(k=>Array.isArray(k)).map(([key,el0,to,end])=>{const a=end?to:(OG[key]||[to[0],to[1],to[2],0]),b=end||to;return{el0,a,b,gone:!!end}});
- tw0.forEach(t=>{const[x,y0,w,h]=t.a;el0set(t.el0,x,y0,w,h)});s.setAttribute('viewBox',`0 0 ${W0} ${H0}`);
+ // organic motion: each tile moves on its own soft spring (a little overshoot, then it settles), and a block flows in order.
+ // Joining: the name bar spreads out from the left, the rows drip down one after another, then the tab rises up into the gap and melts into the block above.
+ // Leaving runs the other way: the tab sinks, the rows drain up, the name bar pulls back to the left.
+ for(const key in OG)if(!LG[key]){const r=OG[key];K.push([key,R(f,...r),r,null])}
+ const kind=key=>key.split(':')[1],idx=key=>+key.split(':')[0];
+ const rowsOf=i=>Math.ceil(SN[i][3].length/2);
+ const delay=(key,joining)=>{const k=kind(key),n=rowsOf(idx(key)),o=k==='h'?0:k==='t'?n+1:(+k.slice(1))+1;return (joining?o:(n+1-o))*110};
+ const tw0=K.filter(k=>Array.isArray(k)).map(([key,el0,to,gone])=>{const k=kind(key),had=!!OG[key],has=!!LG[key];let a,b;
+   if(had&&has){a=OG[key];b=to}
+   else if(has){b=to;a=k==='h'?[to[0],to[1],Math.min(36,to[2]),to[3]]:k==='t'?[to[0]+to[2]*.3,to[1]+to[3],to[2]*.4,0]:[to[0],to[1],Math.min(to[2],60),0]}
+   else{a=to;b=k==='h'?[to[0],to[1]+to[3]/2,0,0]:k==='t'?[to[0]+to[2]*.3,to[1]+to[3],to[2]*.4,0]:[to[0],to[1],Math.min(to[2],60),0]}
+   const joining=has&&!had,leaving=had&&!has;return{el0,a,b,gone:leaving,d:joining||leaving?delay(key,joining):0,p:0,v:0}});
+ tw0.forEach(t=>el0set(t.el0,...t.a));s.setAttribute('viewBox',`0 0 ${W0} ${H0}`);
  requestAnimationFrame(()=>K.forEach(k=>typeof k==='function'&&k()));
- const t0=performance.now(),D=600,ez=t=>1-Math.pow(1-t,4);
- const fr=now=>{const u=Math.min(1,(now-t0)/D),e=ez(u);tw0.forEach(t=>{const v=t.a.map((a,j)=>a+(t.b[j]-a)*e);el0set(t.el0,...v)});s.setAttribute('viewBox',`0 0 ${W0} ${H0+(H1-H0)*e}`);
-  if(u<1)requestAnimationFrame(fr);else{tw0.forEach(t=>t.gone&&t.el0.remove());s.setAttribute('viewBox',`0 0 ${W0} ${H1}`)}};requestAnimationFrame(fr)}
+ const t0=performance.now(),KS=120,CD=13;let last=t0;
+ const fr=now=>{const dt=Math.min(.033,(now-last)/1000);last=now;let busy=0;
+  tw0.forEach(t=>{if(now-t0<t.d){busy=1;return}const acc=KS*(1-t.p)-CD*t.v;t.v+=acc*dt;t.p+=t.v*dt;if(Math.abs(1-t.p)>.002||Math.abs(t.v)>.002)busy=1;else{t.p=1;t.v=0}
+   const v=t.a.map((a,j)=>a+(t.b[j]-a)*t.p);el0set(t.el0,v[0],v[1],Math.max(0,v[2]),Math.max(0,v[3]))});
+  const u=Math.min(1,(now-t0)/700),e=1-Math.pow(1-u,3);s.setAttribute('viewBox',`0 0 ${W0} ${H0+(H1-H0)*e}`);
+  if(busy||u<1)requestAnimationFrame(fr);else{tw0.forEach(t=>t.gone&&t.el0.remove());s.setAttribute('viewBox',`0 0 ${W0} ${H1}`)}};requestAnimationFrame(fr)}
 function el0set(r,x,y,w,h){r.setAttribute('x',x-.4);r.setAttribute('y',y-.4);r.setAttribute('width',Math.max(0,w+.8));r.setAttribute('height',Math.max(0,h+.8))}
 
 /* ---------- steps ---------- */
