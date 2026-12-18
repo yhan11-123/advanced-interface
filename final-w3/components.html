@@ -675,7 +675,7 @@ function stGo(to){if(to===stp||stBusy)return;const from=stp;stp=to;const rest=()
 // one free-form body: every place is a block, the path from Intro to where you are fills blue, names sit in labels across the edges
 const NV=[{id:'Intro',b:[30,92,112,54],l:[14,104]},{id:'1',b:[34,30,44,64],l:[22,20],p:0},{id:'2',b:[98,48,44,46],l:[112,36],p:0},{id:'3',b:[34,144,44,52],l:[22,182],p:0},{id:'4',b:[98,144,44,40],l:[112,170],p:0},
  {id:'Map',b:[140,106,32,26],nk:1,p:0},{id:'Map',b:[170,92,74,54],l:[186,72],p:0,m:5},{id:'Pattern',b:[242,106,30,26],nk:1,p:6},{id:'Pattern',b:[270,84,96,70],l:[262,140],p:6,m:7},
- {id:'Yours',b:[300,22,66,64],l:[290,8],p:8},{id:'List',b:[278,152,62,52],l:[300,188],p:8}];
+ {id:'List',b:[278,152,62,52],l:[300,188],p:8}];
 let cur=6;function nav(){const s=$('cNav');if(s.dataset.ok)return;s.dataset.ok=1;s.innerHTML='';
  // the body is drawn once. The lit path is a second body on top: each block on the path is lit by light flowing out of its parent, root first; blocks that leave the path drain back into their parent, leaves first. Nothing is redrawn, so nothing cross-fades
  const g0=G(s,'fbL'),g1=G(s,'fbL'),T=el('g',{},s),depth=i=>{let d=0,k=i;while(NV[k].p!=null){d++;k=NV[k].p}return d};
