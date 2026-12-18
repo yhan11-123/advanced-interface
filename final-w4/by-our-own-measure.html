@@ -2947,4 +2947,6 @@ const start=()=>{once();goCard();const wb=$('winB');if(wb)new MutationObserver(g
 })();
 
 </script>
+<style id="kitlink">#kitGo{position:fixed;right:132px;top:28px;z-index:9000;border:0;background:#e8ecf4;color:#101827;font:600 15px "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:normal;padding:14px 20px;border-radius:14px;cursor:pointer;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.2,.8,.2,1)}#kitGo{white-space:nowrap}@media (max-width:760px){#kitGo{right:auto;left:16px;top:24px;font-size:13px;padding:11px 14px}#kitGo .kl{display:none}}#kitGo:hover{transform:translateY(-2px)}#kitGo:focus-visible{outline:2px solid #e8ecf4;outline-offset:3px}</style>
+<script>/* portfolio only: one button from the website to its UI kit (hidden when the kit shows this page inside its own frame) */if(window.top===window)addEventListener('DOMContentLoaded',()=>{const a=document.createElement('a');a.id='kitGo';a.href='../final-w3/components.html';a.innerHTML='Show the components<span class="kl"> in the UI kit</span>';document.body.appendChild(a)});</script>
 </body></html>
