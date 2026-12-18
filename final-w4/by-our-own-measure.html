@@ -2099,21 +2099,21 @@ addEventListener('resize',()=>{place();frame()});place();rv(0);requestAnimationF
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches||first,T=[];F.innerHTML='';const CUR=L._cur||(L._cur={});cancelAnimationFrame(L._raf);
   const mk=()=>{const r=document.createElementNS(NSV,'rect');r.setAttribute('fill','#e8ecf4');F.appendChild(r);return r};
   const kind=k=>k.split(':')[1],gi=k=>+k.split(':')[0],isOn=(G,i)=>!!G[i+':h']&&G[i+':h'][2]>12,nR=(G,i)=>Object.keys(G).filter(k=>k.startsWith(i+':r')).length;
-  const dl=(k,join)=>{const i=gi(k),n=Math.max(nR(NG,i),nR(LG,i)),c=kind(k),o=c==='h'?0:c==='t'?n+1:(+c.slice(1))+1;return (join?o:(n+1-o))*110};
+  const dl=(k,join)=>{const i=gi(k),n=Math.max(nR(NG,i),nR(LG,i)),c=kind(k),o=c==='h'?0:c==='t'?n+1:(+c.slice(1))+1;return (join?o:(n+1-o))*55};
   const born=(k,v)=>{const c=kind(k);return c==='h'?[v[0],v[1],Math.min(36,v[2]),v[3]]:c==='t'?[v[0]+v[2]*.3,v[1]+v[3],v[2]*.4,0]:[v[0],v[1],Math.min(v[2],60),0]};
   const dead=(k,v)=>{const c=kind(k);return c==='h'?[v[0],v[1]+v[3]/2,0,0]:born(k,v)};
   for(const k in NG){const b=NG[k],i=gi(k),j=isOn(NG,i)&&!isOn(LG,i),lv=!isOn(NG,i)&&isOn(LG,i);const a=CUR[k]||(LG[k]?LG[k]:born(k,b));T.push({k,r:mk(),a:RM?b:a,b,d:j||lv?dl(k,j):0,p:0,v:0})}
   for(const k in LG)if(!NG[k]&&!RM){const a=CUR[k]||LG[k],i=gi(k),j=isOn(NG,i)&&!isOn(LG,i);T.push({k,r:mk(),a,b:dead(k,LG[k]),g:1,d:dl(k,j),p:0,v:0})}
   const set=(t,v)=>{const r=t.r;CUR[t.k]=v;r.setAttribute('x',v[0]-.4);r.setAttribute('y',v[1]-.4);r.setAttribute('width',Math.max(0,v[2]+.8));r.setAttribute('height',Math.max(0,v[3]+.8))};
   // words follow their tiles: joining, a row's words wait for the row to drip down; leaving, the words go first
-  lis.forEach((li,i)=>{const j=isOn(NG,i)&&!isOn(LG,i);li.querySelectorAll('button.sm').forEach((b,q)=>{b.style.setProperty('transition-delay',j&&!RM?(Math.floor(q/2)+1)*110+180+'ms':'0ms','important')})});
+  lis.forEach((li,i)=>{const j=isOn(NG,i)&&!isOn(LG,i);li.querySelectorAll('button.sm').forEach((b,q)=>{b.style.setProperty('transition-delay',j&&!RM?(Math.floor(q/2)+1)*55+110+'ms':'0ms','important')})});
   const h0=H0;LG=NG;H0=H1;first=false;
   if(RM){T.forEach(t=>set(t,t.b));for(const k in CUR)if(!NG[k])delete CUR[k];sv.setAttribute('viewBox',`0 0 ${W} ${H1}`);sv.style.height=H1+'px';return}
-  const t0=performance.now(),KS=120,CD=13;let last=t0;
+  const t0=performance.now(),KS=210,CD=26;let last=t0;
   const fr=now=>{const dt=Math.min(.033,(now-last)/1000);last=now;let busy=0;
    T.forEach(t=>{if(now-t0<t.d){busy=1;return}t.v+=(KS*(1-t.p)-CD*t.v)*dt;t.p+=t.v*dt;if(Math.abs(1-t.p)>.002||Math.abs(t.v)>.002)busy=1;else{t.p=1;t.v=0}
     set(t,t.a.map((a,j)=>a+(t.b[j]-a)*t.p).map((q,j)=>j>1?Math.max(0,q):q))});
-   const u=Math.min(1,(now-t0)/700),e=1-Math.pow(1-u,3),hv=h0+(H1-h0)*e;sv.setAttribute('viewBox',`0 0 ${W} ${hv}`);sv.style.height=hv+'px';
+   const u=Math.min(1,(now-t0)/420),e=1-Math.pow(1-u,3),hv=h0+(H1-h0)*e;sv.setAttribute('viewBox',`0 0 ${W} ${hv}`);sv.style.height=hv+'px';
    if(busy||u<1)L._raf=requestAnimationFrame(fr);else{T.forEach(t=>{if(t.g){t.r.remove();delete CUR[t.k]}});sv.setAttribute('viewBox',`0 0 ${W} ${H1}`)}};
   T.forEach(t=>set(t,t.a));L._raf=requestAnimationFrame(fr)}
  let q=0;const later=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(lay)};
