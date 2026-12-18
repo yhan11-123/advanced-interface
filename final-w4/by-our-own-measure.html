@@ -2215,10 +2215,10 @@ setInterval(()=>document.body.classList.toggle('inmap',!!(began&&started)),200);
  // laid out on the sheet left to right, turned here a quarter turn clockwise: (x,y) -> (230-y, x)
  const NV0=[{id:'Intro',k:0,b:[30,92,112,54],l:[14,104]},{id:'1',k:1,b:[34,30,44,64],l:[22,20],p:0},{id:'2',k:2,b:[98,48,44,46],l:[112,36],p:0},{id:'3',k:3,b:[34,144,44,52],l:[22,182],p:0},{k:3,b:[70,104,30,30],p:0},
   {k:5,b:[140,106,32,26],p:0},{id:'Map',k:5,b:[170,92,74,54],l:[186,72],p:0,m:5},{k:6,b:[242,106,30,26],p:6},{id:'Pattern',k:6,b:[270,84,96,70],l:[262,140],p:6,m:7},
-  {id:'List',k:9,b:[278,152,62,52],l:[300,188],p:8},...(window.__kitURL&&window.top===window?[{id:'UI kit',k:'kit',b:[350,152,34,52],l:[0,0]}]:[])];
+  {id:'List',k:9,b:[278,152,62,52],l:[300,188],p:8},...(window.__kitURL&&window.top===window?[{id:'UI kit',k:'kit',b:[280,28,46,40],l:[0,0]}]:[])];
  const cv=document.createElement('canvas').getContext('2d'),tw=(t,fs,f)=>{cv.font=`500 ${fs}px ${f}`;return cv.measureText(t).width};
  // names sit across an edge of their own block, placed by hand for the turned body
- const LP={Intro:[111,30],'1':[200,36],'2':[182,100],'3':[36,36],'4':[46,100],Map:[146,192],Pattern:[111,366],Yours:[188,300],List:[40,280],'UI kit':[46,400]};
+ const LP={Intro:[111,30],'1':[200,36],'2':[182,100],'3':[36,36],'4':[46,100],Map:[146,192],Pattern:[111,366],Yours:[188,300],List:[40,280],'UI kit':[186,326]};
  const NV=NV0.map(n=>{const[x,y,w,h]=n.b,o={...n,b:[230-(y+h),x,h,w]};if(n.l){const sm=n.id.length<2,fs=sm?14:15,f=sm?'"DM Mono",monospace':'"Inter Tight",sans-serif',pad=sm?9:12,hh=sm?28:32,ww=tw(n.id,fs,f)+pad*2;
    o.L={fs,f,w:ww,h:hh,cx:LP[n.id][0],cy:LP[n.id][1]}}return o});
  // the order the places load in
