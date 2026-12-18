@@ -253,7 +253,7 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
 .ix{position:relative}.ix>svg.gb{z-index:0}.ix button{background:none}
 /* kit + website: one button */
 #kvSw{position:fixed;right:24px;bottom:24px;z-index:60;border:0;background:var(--b);color:var(--p);font:600 15px "Inter Tight";padding:14px 20px;border-radius:var(--rb);cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s var(--e)}
-#kvSw:hover{transform:translateY(-2px)}#kvSw:focus-visible{outline:2px solid var(--b);outline-offset:3px}
+html.m-site #kvSw{display:none}#kvSw:hover{transform:translateY(-2px)}#kvSw:focus-visible{outline:2px solid var(--b);outline-offset:3px}
 #siteFr{position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:50;background:#101827;opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.3,.7,.2,1)}
 .m-site #siteFr{opacity:1;pointer-events:auto}.m-site body{overflow:hidden}
 .sgt{margin-top:18px;align-self:flex-start}
@@ -1370,7 +1370,9 @@ const ONSITE=()=>{if(document.getElementById('kvSw'))return;
  const fr=document.createElement('iframe');fr.id='siteFr';fr.title='By Our Own Measure website';document.body.appendChild(fr);
  const bt=document.createElement('button');bt.id='kvSw';bt.type='button';document.body.appendChild(bt);
  let on=0;const set=v=>{on=v;if(v&&!fr.src)fr.src='../final-w4/by-our-own-measure.html';document.documentElement.classList.toggle('m-site',!!v);bt.textContent=v?'Back to the kit':'Show the components on the website';if(v)setTimeout(()=>fr.focus(),500)};
- bt.addEventListener('click',()=>set(on?0:1));addEventListener('keydown',e=>{if(e.key==='Escape'&&on)set(0)});set(0)};
+ bt.addEventListener('click',()=>set(on?0:1));
+ /* inside the website the way back is the nav's own "UI kit" block, which calls this */
+ window.__kitBack=()=>set(0);addEventListener('keydown',e=>{if(e.key==='Escape'&&on)set(0)});set(0)};
 const go=()=>{MORE();ONSITE();BENTO();TR();SG2();FLT();org();pv();cam();TGL();OC();SRCH()};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);
 })();
 </script>
