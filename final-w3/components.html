@@ -164,7 +164,7 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
 .cd h4{margin:0;font:600 20px/1.2 "Inter Tight";letter-spacing:-.02em}
 .cd canvas{width:100%;flex:1;border-radius:var(--rt);min-height:0}
 .cd .nt{align-self:flex-start;background:var(--p);color:var(--b)}
-.cctl{justify-content:center;gap:14px}#carD{width:200px;height:24px;overflow:visible}
+.cctl{justify-content:center;gap:14px}#carD{width:270px;height:24px;overflow:visible;flex:none}
 .scr{position:relative;aspect-ratio:16/10;border-radius:var(--rp);background:var(--w);overflow:hidden}
 .sv{position:absolute;inset:0;padding:22px;opacity:0;visibility:hidden}.sv.on{opacity:1;visibility:visible}
 .sv h4{margin:0;font:700 28px/1.1 "Inter Tight";letter-spacing:-.03em}.sv p{margin:6px 0 0;font-size:14px;opacity:.8}
@@ -221,15 +221,42 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
 .fd svg{width:12px;height:12px;overflow:visible;transition:transform .44s var(--e)}.fd path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .fd[aria-expanded=true] svg{transform:rotate(180deg)}
 .fc.off button{color:var(--b)}.fc.off .fd{color:var(--p)}
-.fc button:focus-visible,.fdg button:focus-visible,.fclr:focus-visible{outline:2px solid var(--b);outline-offset:2px;border-radius:var(--rt)}
+.fc button:focus-visible,.fdg button:focus-visible,.fclr:focus-visible{outline:none;box-shadow:inset 0 0 0 2px currentColor;border-radius:var(--rt)}.fc button:focus:not(:focus-visible){outline:none}
 .fdd{color:var(--p);padding:14px 16px 16px;margin-top:6px}
 .fdh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:16px}
 .fdh b{font-weight:600}.fdh .nt{background:var(--p);color:var(--b)}
-.fdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;max-height:220px;overflow:auto;scrollbar-width:none}
+.fdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;max-height:320px;overflow:auto;scrollbar-width:none}
 .fdg button{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--p);font:500 13px "Inter Tight";padding:5px 2px;cursor:pointer;text-align:left}
 .fdg i{flex:none;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--p);transition:background .24s var(--e)}
 .fdg button[aria-pressed=true] i{background:var(--p)}
 .fdg button[aria-pressed=false]{opacity:.55}
+/* the drawn outline sits on the button's outer edge: no CSS border underneath (it shifted the svg by its width) */
+.btn.og{border-width:0!important;padding:12.5px 21.5px}.btn.o.og{padding:0}
+
+.fch>.fdd{flex:0 0 100%;margin:0;box-sizing:border-box;overflow:hidden;padding:0}.fch>.fdd>.fdl{padding:14px 16px 16px}
+
+.fld input::placeholder{transition:opacity .35s var(--e)}.fld input.snd::placeholder{opacity:0}
+/* drop-down list switches are drawn as one goo body (svg.fgo); the html tile only holds the place */
+.fdg{position:relative}.fdg>svg.fgo{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.fdg i{border-color:transparent!important;background:none!important}
+.fdg button{position:relative}.fdg button[aria-pressed=false]{opacity:1;color:color-mix(in srgb,var(--p) 55%,transparent)}
+.fdg{padding:6px 6px 8px 8px;margin:0 -8px 0 -8px}
+/* the list scrolls: its lower edge fades instead of cutting tiles and names in half; the fade goes once the end is reached */
+.fdg.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+#sl2:focus:not(:focus-visible),#sl3:focus:not(:focus-visible){outline:none}#sl2:focus-visible,#sl3:focus-visible{outline:2px solid var(--w);outline-offset:4px;border-radius:var(--rt)}
+/* dragging any drawn control never selects its words */ svg,svg *{-webkit-user-select:none;user-select:none}
+/* bento: every component sits in its own rounded panel; panels stack in fixed columns (no reflow jumps when one grows) */
+.comp.bn{display:flex;gap:16px;align-items:flex-start}
+.comp.bn>.bc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:16px}
+.comp.bn .bc>div{display:flex;flex-direction:column;gap:14px;background:#151d2d;border:1px solid rgba(232,236,244,.07);border-radius:var(--rp);padding:24px 24px 26px;min-width:0}
+.comp.bn .bc>div>.lab{margin-bottom:4px}
+.ix{position:relative}.ix>svg.gb{z-index:0}.ix button{background:none}
+/* kit + website: one button */
+#kvSw{position:fixed;right:24px;bottom:24px;z-index:60;border:0;background:var(--b);color:var(--p);font:600 15px "Inter Tight";padding:14px 20px;border-radius:var(--rb);cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s var(--e)}
+#kvSw:hover{transform:translateY(-2px)}#kvSw:focus-visible{outline:2px solid var(--b);outline-offset:3px}
+#siteFr{position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:50;background:#101827;opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.3,.7,.2,1)}
+.m-site #siteFr{opacity:1;pointer-events:auto}.m-site body{overflow:hidden}
+.sgt{margin-top:18px;align-self:flex-start}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
 <filter id="fb" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.4"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 40 -20"/></filter>
@@ -243,7 +270,7 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
 <filter id="gp" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.5"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9"/></filter>
 </defs></svg>
 
-<section class="band kh"><div class="in"><span class="kl">UI kit v2 · By Our Own Measure</span><h1>One tile, one join, one notch</h1><p class="lead">Every part of the site is a body of rounded blocks on one half grid. Hover tints it, pressing fills it, choosing joins it to its neighbour. Numbers sit in notches.</p></div></section>
+<section class="band kh"><div class="in"><h1>By Our Own Measure</h1></div></section>
 <section hidden class="band hero"><div class="in">
  <div class="top">
   <div><h1>Module system</h1>
@@ -263,7 +290,7 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
  </div>
 </div></section>
 
-<section class="band paper"><div class="in">
+<section hidden class="band paper"><div class="in">
  <h2>Tidied from the site</h2>
  <p>The site grew one screen at a time, so the same part was drawn many ways. This kit counts what the site uses now and keeps one of each.</p>
  <div class="aud">
@@ -277,7 +304,7 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
  <p class="rule" style="margin-top:14px">Ratios read one way everywhere: ×2.3, ×0.3, never 0.3×. Round is kept only for grains travelling on the map; everything you can press is a rounded square.</p>
 </div></section>
 
-<section class="band paper" style="padding-top:0"><div class="in">
+<section hidden class="band paper" style="padding-top:0"><div class="in">
  <h2>Type</h2>
  <p>Inter Tight for words, JetBrains Mono for numbers. Seven sizes, nothing in between.</p>
  <div class="ts">
@@ -291,7 +318,7 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
  </div>
 </div></section>
 
-<section class="band paper" style="padding-top:0"><div class="in">
+<section hidden class="band paper" style="padding-top:0"><div class="in">
  <h2>Shape and line</h2>
  <p>Four corners and two lines. Every round thing is a rounded square.</p>
  <div class="shp">
@@ -304,7 +331,7 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
  </div>
 </div></section>
 
-<section class="band paper" style="padding-top:0"><div class="in">
+<section hidden class="band paper" style="padding-top:0"><div class="in">
  <h2>Space</h2>
  <p>Everything sits on a half grid of 6. Gaps between joined tiles are always 6.</p>
  <div class="spc">
@@ -317,7 +344,7 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
  </div>
 </div></section>
 
-<section class="band paper" style="padding-top:0"><div class="in">
+<section hidden class="band paper" style="padding-top:0"><div class="in">
  <h2>Colour has one job each</h2>
  <div class="sw">
   <div><i style="background:var(--b)"></i><b>Light</b><code>#e8ecf4</code><span>The only body colour, and all ink. A tile turns light when it is chosen or measured.</span></div>
@@ -350,13 +377,13 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
  </div>
 </div></section>
 
-<section class="band paper" style="padding-top:0"><div class="in">
+<section hidden class="band paper" style="padding-top:0"><div class="in">
  <h2>States</h2>
  <p>Hover tints, press fills, choosing joins. Nothing leans, breathes or follows the pointer.</p>
  <div class="st" id="states"></div>
 </div></section>
 
-<section class="band paper" style="padding-top:0"><div class="in">
+<section hidden class="band paper" style="padding-top:0"><div class="in">
  <h2>Motion</h2>
  <div class="mo">
   <div class="cell"><div class="fig"><svg id="mOpen" viewBox="0 0 420 160"></svg></div><div class="row"><button class="btn" id="mOpenB">Replay</button><span class="rule">Opening: tiles step in one by one along the body and melt into the ones before.</span></div></div>
@@ -369,7 +396,7 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
  <h1>Components</h1>
  <p class="lead">Every part of By Our Own Measure, live. Each is built from one rounded tile, its join and its notch.</p>
  <h2 style="margin-top:40px">On the site</h2>
- <p>Everything the site uses today, drawn with the tokens above.</p>
+ <p>Everything the site uses today.</p>
  <div class="comp">
   <div><div class="lab"><b>Buttons</b><span>bar, filled bar, tile</span></div>
    <div class="row"><button class="btn f">Continue to Pattern</button><button class="btn">Whole view</button><button class="btn o" aria-label="Next">→</button><button class="btn" disabled>Off</button></div></div>
@@ -377,11 +404,15 @@ svg.gb{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:cal
   <div><div class="lab"><b>Toggles</b><span>two sockets, one tile</span></div>
    <div class="row" style="gap:28px"><label class="tg" data-on="1"><svg viewBox="0 0 70 34"></svg>Names</label><label class="tg" data-on="0"><svg viewBox="0 0 70 34"></svg>Camera</label></div></div>
   <div><div class="lab"><b>Slider</b><span id="slV">06 / 10</span></div><svg id="cSl" viewBox="0 0 360 200" style="touch-action:none;cursor:pointer" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="10" aria-label="Distance from you"></svg><span class="rule">From you: one start point fans out into as many strands as the value, one at 1 and ten at 10. Drag, click or use the arrow keys.</span></div>
+  <div><div class="lab"><b>Slider · Reach</b><span id="sl2V">04 / 10</span></div><svg id="sl2" viewBox="0 0 360 100" style="touch-action:none;cursor:pointer;overflow:visible" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="10" aria-valuenow="4" aria-label="How far it reaches"></svg><span class="rule">From you, a strand reaches out tile by tile. It flows longer or drains back as the value moves.</span></div>
+  <div><div class="lab"><b>Slider · Rise</b><span id="sl3V">06 / 10</span></div><svg id="sl3" viewBox="0 0 340 150" style="touch-action:none;cursor:pointer;overflow:visible" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="10" aria-valuenow="6" aria-label="How strong"></svg><span class="rule">Ten columns step up like the intro staircase. Light rises column after column up to the value.</span></div>
   <div><div class="lab"><b>Sense list</b><span>chosen neighbours join</span></div><svg id="cList" viewBox="0 0 400 470"></svg></div>
   <div><div class="lab"><b>Steps</b><span>the intro, as a staircase</span></div><svg id="cSteps" viewBox="0 0 420 300"></svg></div>
   <div><div class="lab"><b>Navigation</b><span>the path to where you are fills</span></div><svg id="cNav" viewBox="0 0 390 230"></svg></div>
-  <div><div class="lab"><b>Tooltip and tags</b><span>a stepped leader from its point</span></div><svg id="cTip" viewBox="0 0 380 160"></svg></div>
-  <div><div class="lab"><b>Loader</b><span>a stepped body that keeps re-forming</span></div><svg id="cLd" viewBox="0 0 180 130" style="max-width:240px"></svg></div>
+  <div><div class="lab"><b>Tooltip and tags</b><span>a leader grows from its point; tags melt when both are on</span></div><svg id="cTip" viewBox="0 0 380 160"></svg></div>
+  <div><div class="lab"><b>Loader · no end</b><span>keeps re-forming</span></div><svg id="cLd" viewBox="0 0 180 130" style="max-width:240px"></svg></div>
+  <div><div class="lab"><b>Loader · with an end</b><span>fills to a known end</span></div><svg id="ld2" viewBox="0 0 260 80" style="max-width:320px;overflow:visible" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Making the pattern"></svg></div>
+  <div><div class="lab"><b>Loader · gathered</b><span>fills a square, then closes</span></div><svg id="ld3" viewBox="0 0 130 106" style="max-width:170px;overflow:visible" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Gathering the pattern"></svg></div>
   <div><div class="lab"><b>Search field</b><span>bar with a tile to go</span></div><form class="fld" onsubmit="event.preventDefault()"><input id="q" placeholder="Name a being" aria-label="Name a being"><button aria-label="Search">→</button></form></div>
    <div><div class="lab"><b>Filter</b><span>what is on, how many, and what is inside</span></div><div class="flt" id="flt"></div><svg id="cChip" style="display:none"></svg><span id="chV" hidden></span></div>
   <div><div class="lab"><b>Dialog and toast</b><span>save the pattern</span></div><div class="row"><button class="btn f" id="dlgB">Download pattern</button></div></div>
@@ -565,18 +596,21 @@ let LG={},LY={},LO=new Set(ch);
 function cList(anim){const s=$('cList');s.innerHTML='';const W0=400,f=G(s,'fb'),bd=el('g',{},s),T0=el('g',{},s),hh=36,lh=26,gap=14;let y=0,prev=null;const OG=LG,OY=LY,OO=LO,K=[];LG={};LY={};LO=new Set(ch);
  SN.forEach(([n,c,col,ms],i)=>{const on=ch.has(i),rn=RN(i*131+7),rows=Math.ceil(ms.length/2),ink=on?P:B,H=hh+rows*lh+8,T=el('g',{},T0),tc=[];LY[i]=y;if(anim&&OY[i]!=null&&OY[i]!==y){T.style.transform=`translateY(${OY[i]-y}px)`;K.push(()=>{T.style.transition='transform .6s var(--e)';T.style.transform='none'})}
   const need=r=>{const a=ms[r*2],b=ms[r*2+1];return(b?236+tw(b,13):46+tw(a,13))+22},lock=on&&prev&&rn()<.6;
-  let shape=null;if(on){shape=[];const hx=rn()<.35?20:0,hw=Math.max(Math.ceil((tw(n,17,700)+tw(String(c),14,500,'"JetBrains Mono"')+80)/20)*20,Math.round((260+rn()*140)/20)*20);shape.push([hx,y,Math.min(W0,hw)-hx,hh]);
+  const hr=RN(i*977+3),HX=hr()<.35?20:0,HW=Math.max(Math.ceil((tw(n,17,700)+tw(String(c),14,500,'"JetBrains Mono"')+80)/20)*20,Math.round((260+hr()*140)/20)*20);let shape=null;if(on){shape=[];const hx=HX,hw=HW;shape.push([hx,y,Math.min(W0,hw)-hx,hh]);
    for(let r=0;r<rows;r++){const w=Math.min(W0,Math.ceil((need(r)+rn()*100)/20)*20),x0=rn()<.3?20:0;shape.push([x0,y+hh+r*lh,w-x0,lh+(r===rows-1?8:0)])}
    // lock: a wide tab of this block rises into the gap under the block above
    if(lock){const lo=Math.max(prev.x,shape[0][0]),hi=Math.min(prev.x+prev.w,shape[0][0]+shape[0][2]);if(hi-lo>80){const tw0=Math.round((80+rn()*Math.min(140,hi-lo-80))/20)*20,tx0=Math.round((lo+rn()*(hi-lo-tw0))/20)*20;shape.push([tx0,y-gap-1,tw0,gap+2])}}
    shape.forEach((r,k)=>{const key=i+':'+(k===0?'h':lock&&k===shape.length-1?'t':'r'+(k-1));LG[key]=r;K.push([key,R(f,...r),r])})}
-  const hw0=shape?shape[0][0]+shape[0][2]:W0,hx0=shape?shape[0][0]:0;
+  const hw0=Math.min(W0,HW),hx0=HX;
   tc.push(txt(T,hx0+14,y+hh/2+1,n,{'font-size':17,'font-weight':700,fill:ink}));const cw=tw(String(c),14,500,'"JetBrains Mono"'),ex=hw0-14;el('rect',{x:ex-cw-16.5,y:y+hh/2-3.5,width:9,height:9,rx:2.5,fill:col},T);tc.push(txt(T,ex,y+hh/2+1,String(c),{'text-anchor':'end','font-size':14,class:'mono',fill:ink}));
   el('rect',{x:0,y,width:W0,height:hh,class:'hit'},T).onclick=()=>{ch.has(i)?ch.delete(i):ch.add(i);cList(true)};
   ms.forEach((m,k)=>{const cx=k%2?236:46,ty=y+hh+Math.floor(k/2)*lh+lh/2,tt=el('g',{style:'cursor:default'},T),t=txt(tt,cx,ty,m,{'font-size':13,fill:ink});tc.push(t);el('rect',{x:cx-6,y:ty-lh/2,width:tw(m,13)+12,height:lh,fill:'transparent'},tt);
    // hover: the count slides out to the left of the measure, on the same line
-   const sx=cx-48,bx=el('g',{class:'sl',style:'pointer-events:none;transform:translateX(30px);opacity:0'},bd);el('rect',{x:sx,y:ty-10,width:40,height:20,rx:6,fill:on?P:B},bx);txt(bx,sx+20,ty,String(MC[m]),{'text-anchor':'middle','font-size':12,class:'mono',fill:on?B:P});
-   tt.onpointerenter=()=>{bx.style.transform='none';bx.style.opacity=1;t.setAttribute('text-decoration','underline')};tt.onpointerleave=()=>{bx.style.transform='translateX(30px)';bx.style.opacity=0;t.removeAttribute('text-decoration')}});
+   const mw=tw(m,13),nv=String(MC[m]),nw=Math.max(24,tw(nv,12,500,'"JetBrains Mono"')+12),bx=el('rect',{x:cx-9,y:ty-12,width:mw+18+nw+4,height:24,rx:8,fill:on?'rgba(27,38,56,.12)':'rgba(232,236,244,.13)',style:'pointer-events:none;transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform .42s cubic-bezier(.3,.7,.2,1)'},bd);
+   const ng=el('g',{style:'pointer-events:none;opacity:0;transform:translateX(-8px);transition:opacity .25s,transform .42s cubic-bezier(.3,.7,.2,1)'},bd);el('rect',{x:cx+mw+7,y:ty-9,width:nw,height:18,rx:5,fill:on?P:B},ng);txt(ng,cx+mw+7+nw/2,ty+.5,nv,{'text-anchor':'middle','font-size':12,class:'mono',fill:on?B:P});
+   /* hover: a soft tint flows in from the left behind the name and the count notch arrives at its right end, both inside the body */
+   tt.onpointerenter=()=>{bx.style.transform='scaleX(1)';ng.style.transitionDelay='.12s';ng.style.opacity=1;ng.style.transform='none'};
+   tt.onpointerleave=()=>{ng.style.transitionDelay='0s';ng.style.opacity=0;ng.style.transform='translateX(-8px)';bx.style.transition='transform .34s cubic-bezier(.5,0,.5,1) .08s';bx.style.transform='scaleX(0)';setTimeout(()=>bx.style.transition='transform .42s cubic-bezier(.3,.7,.2,1)',420)}});
   if(anim&&OO.has(i)!==on){const was=on?B:P;tc.forEach(t=>{t.setAttribute('fill',was);t.style.transition='fill .45s var(--e) .12s'});K.push(()=>tc.forEach(t=>t.setAttribute('fill',ink)))}
   prev=on?{x:shape[shape.length-(lock?2:1)][0],w:shape[shape.length-(lock?2:1)][2]}:null;y+=H+gap});
  const H1=y-gap,H0=+(s.getAttribute('data-h')||H1);s.setAttribute('data-h',H1);if(!anim||RM){s.setAttribute('viewBox',`0 0 ${W0} ${H1}`);return}
@@ -603,24 +637,40 @@ function cList(anim){const s=$('cList');s.innerHTML='';const W0=400,f=G(s,'fb'),
 function el0set(r,x,y,w,h){r.setAttribute('x',x-.4);r.setAttribute('y',y-.4);r.setAttribute('width',Math.max(0,w+.8));r.setAttribute('height',Math.max(0,h+.8))}
 
 /* ---------- steps ---------- */
-// moving between steps: small squares leave the old step one after another, travel the passages and gather in the new one
+// one body: the bars and the passages between them are drawn as one gooey shape with one even outline (light body minus a gooey night hole).
+// the current step is where the hole is gone, so the step is full of light ink that melts into the outline.
+// moving: the ink pulls in from both ends toward the passage, runs through it like liquid, and spreads out across the next bar; a jump of several steps runs through each passage in turn
 let stp=0,stBusy=false;const W0S=['Know the world','Study and assume','Habits, not thoughts','Want to reach them'],SH=46,SDY=70,SDX=54,SP=W0S.map((w,i)=>({x:2+i*SDX,y:4+i*SDY,w:Math.ceil((tw(w,18)+44)/12)*12}));
-function steps(hide){const s=$('cSteps');s.innerHTML='';const o=G(s,'fo'),f=G(s,'fb'),T=el('g',{},s);
- SP.forEach((p,i)=>{R(o,p.x,p.y,p.w,SH);if(i<SP.length-1){const q=SP[i+1];R(o,q.x+14,p.y+SH-2,26,SDY-SH+4)}
-  if(i===stp&&!hide)R(f,p.x,p.y,p.w,SH);txt(T,p.x+p.w/2,p.y+SH/2+1,W0S[i],{'text-anchor':'middle','font-size':18,fill:i===stp&&!hide?P:B,class:'tx'});el('rect',{x:p.x,y:p.y,width:p.w,height:SH,class:'hit'},T).onclick=()=>go(i)})}
-function go(to){if(to===stp||stBusy)return;if(RM){stp=to;steps();return}stBusy=true;const s=$('cSteps'),from=stp,d=to>from?1:-1,pts=[];
- // waypoints: through each bar's passage column, then into the next bar
- for(let i=from;i!==to;i+=d){const a=SP[i],b=SP[i+d],col=(d>0?b:a).x+27;pts.push([col,a.y+SH/2],[col,b.y+SH/2])}
- const start=[SP[from].x+SP[from].w/2,SP[from].y+SH/2],end=[SP[to].x+SP[to].w/2,SP[to].y+SH/2],path=[start,...pts,end],seg=[];let L=0;
- for(let k=1;k<path.length;k++){const l=Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]);seg.push(l);L+=l}
- const at=t=>{let d0=t*L;for(let k=0;k<seg.length;k++){if(d0<=seg[k]||k===seg.length-1){const u=seg[k]?Math.min(1,d0/seg[k]):1;return[path[k][0]+(path[k+1][0]-path[k][0])*u,path[k][1]+(path[k+1][1]-path[k][1])*u]}d0-=seg[k]}};
- stp=to;steps(true);const Tw=s.lastChild,tws=[...Tw.querySelectorAll('text')];tws.forEach(t=>t.style.transition='fill .45s cubic-bezier(.4,0,.2,1)');tws[from].setAttribute('fill',P);requestAnimationFrame(()=>tws[from].setAttribute('fill',B));const g=G(s,'fb');s.insertBefore(g,Tw);const N=5,Z=22,sq=[...Array(N)].map(()=>R(g,0,0,Z,Z)),fill=R(g,SP[to].x,SP[to].y,SP[to].w,SH,{style:'opacity:0;transition:opacity .4s cubic-bezier(.4,0,.2,1)'});
- const old=R(g,SP[from].x,SP[from].y,SP[from].w,SH,{style:'transition:opacity .35s cubic-bezier(.4,0,.2,1)'});requestAnimationFrame(()=>old.style.opacity=0);
- const dur=380+L*2.1,lag=110,t0=performance.now(),ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;let shown=false;
- const fr=now=>{let done=true;sq.forEach((r,k)=>{const t=Math.max(0,Math.min(1,(now-t0-k*lag)/dur));if(t<1)done=false;const[x,y]=at(ez(t));r.setAttribute('x',x-Z/2);r.setAttribute('y',y-Z/2);r.style.opacity=t>=1?0:1});
-  if(!shown&&now-t0>dur*.75){shown=true;fill.style.opacity=1;tws[to].setAttribute('fill',P)}
-  if(!done)requestAnimationFrame(fr);else{stBusy=false;steps()}};requestAnimationFrame(fr)}
-
+const SLN=1.5,NKX=i=>SP[i+1].x+14,NKW=26;let ST=null;
+function steps(){const s=$('cSteps');if(ST){ST.paint();return}s.innerHTML='';const NSs='http://www.w3.org/2000/svg';
+ const mk=(t,a,p)=>{const e=document.createElementNS(NSs,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+ const body=mk('g',{filter:'url(#g3)'},s),hole=mk('g',{filter:'url(#g3)'},s),T=mk('g',{},s);
+ SP.forEach((p,i)=>{mk('rect',{x:p.x,y:p.y,width:p.w,height:SH,rx:12,fill:'#e8ecf4'},body);if(i<SP.length-1)mk('rect',{x:NKX(i),y:p.y+SH-6,width:NKW,height:SDY-SH+12,rx:6,fill:'#e8ecf4'},body)});
+ // fill state: bar i is filled over [l,r] (0..1 of its width); passage i is filled over [a,b] (0..1 of its length)
+ const bar=SP.map((p,i)=>({l:0,r:i===stp?1:0,h:[mk('rect',{fill:'#101827',rx:10},hole),mk('rect',{fill:'#101827',rx:10},hole)]})),
+  nk=SP.slice(0,-1).map((p,i)=>({a:0,b:0,h:[mk('rect',{fill:'#101827',rx:5},hole),mk('rect',{fill:'#101827',rx:5},hole)]}));
+ const defs=mk('defs',{},s),clips=SP.map((p,i)=>{const c=mk('clipPath',{id:'stc'+i},defs);return mk('rect',{y:p.y,height:SH},c)});
+ SP.forEach((p,i)=>{txt(T,p.x+p.w/2,p.y+SH/2+1,W0S[i],{'text-anchor':'middle','font-size':18,fill:B,class:'tx'});const g=mk('g',{'clip-path':`url(#stc${i})`},T);txt(g,p.x+p.w/2,p.y+SH/2+1,W0S[i],{'text-anchor':'middle','font-size':18,fill:P,class:'tx'})});
+ SP.forEach((p,i)=>{const h=el('rect',{x:p.x,y:p.y,width:p.w,height:SH,class:'hit',tabindex:0,style:'outline:none',role:'button','aria-label':W0S[i]},T);h.onclick=()=>stGo(i);h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stGo(i)}}});
+ const set=(r,x,y,w,h)=>{r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',Math.max(0,w));r.setAttribute('height',Math.max(0,h))};
+ const paint=()=>{SP.forEach((p,i)=>{const b=bar[i],x0=p.x+SLN,x1=p.x+p.w-SLN,y0=p.y+SLN,hh=SH-2*SLN,L=x0+(x1-x0)*b.l,Rr=x0+(x1-x0)*b.r;
+   if(b.r-b.l<.002){set(b.h[0],x0,y0,x1-x0,hh);set(b.h[1],0,0,0,0)}else{set(b.h[0],x0,y0,L-x0,hh);set(b.h[1],Rr,y0,x1-Rr,hh)}
+   clips[i].setAttribute('x',L);clips[i].setAttribute('width',Math.max(0,Rr-L))});
+  nk.forEach((n,i)=>{const p=SP[i],x=NKX(i)+SLN,w=NKW-2*SLN,inkAt=j=>{const q=SP[j],b=bar[j],c=(NKX(i)+NKW/2-q.x)/q.w;return b.r-b.l>.002&&c>b.l-.04&&c<b.r+.04},y0=p.y+SH-SLN+(inkAt(i)?3:-3),y1=SP[i+1].y+SLN-(inkAt(i+1)?3:-3),A=y0+(y1-y0)*n.a,Bb=y0+(y1-y0)*n.b;
+   if(n.b-n.a<.002){set(n.h[0],x,y0,w,y1-y0);set(n.h[1],0,0,0,0)}else{set(n.h[0],x,y0,w,A-y0);set(n.h[1],x,Bb,w,y1-Bb)}})};
+ ST={bar,nk,paint};paint()}
+function stGo(to){if(to===stp||stBusy)return;const from=stp;stp=to;const rest=()=>{ST.bar.forEach((b,i)=>{b.l=0;b.r=i===to?1:0});ST.nk.forEach(n=>{n.a=n.b=0});ST.paint()};if(RM){rest();return}
+ // one continuous pour: the whole move runs on a single eased clock, and inside each hop the parts overlap,
+ // so the ink is always moving: the bar gathers toward the passage while the front is already running down it, and the next bar starts spreading before the tail has left
+ stBusy=true;const d=to>from?1:-1,hops=Math.abs(to-from),D=820*Math.pow(hops,.7),sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},ez=t=>-(Math.cos(Math.PI*t)-1)/2,lerp=(a,b,t)=>a+(b-a)*t;
+ const H=[];for(let i=from;i!==to;i+=d){const j=i+d,ni=Math.min(i,j),cx=NKX(ni)+NKW/2;H.push({i,j,n:ST.nk[ni],down:d>0,ci:(cx-SP[i].x)/SP[i].w,cj:(cx-SP[j].x)/SP[j].w})}
+ const t0=performance.now();const fr=now=>{const T=ez(Math.min(1,(now-t0)/D))*hops;
+  H.forEach((h,k)=>{const u=Math.max(0,Math.min(1,T-k)),bi=ST.bar[h.i],bj=ST.bar[h.j];
+   const fi=1-sm(u/.55),head=sm((u-.04)/.42),tail=sm((u-.5)/.4),fj=sm((u-.34)/.6);
+   if(k===0||u>0){bi.l=lerp(h.ci,0,fi);bi.r=lerp(h.ci,1,fi)}
+   if(h.down){h.n.a=tail;h.n.b=head}else{h.n.a=1-head;h.n.b=1-tail}if(h.n.b-h.n.a<.01)h.n.a=h.n.b=0;
+   if(u>0){bj.l=lerp(h.cj,0,fj);bj.r=lerp(h.cj,1,fj)}});
+  ST.paint();if(now-t0<D)requestAnimationFrame(fr);else{rest();stBusy=false}};requestAnimationFrame(fr)}
 /* ---------- navigation ---------- */
 // one free-form body: every place is a block, the path from Intro to where you are fills blue, names sit in labels across the edges
 const NV=[{id:'Intro',b:[30,92,112,54],l:[14,104]},{id:'1',b:[34,30,44,64],l:[22,20],p:0},{id:'2',b:[98,48,44,46],l:[112,36],p:0},{id:'3',b:[34,144,44,52],l:[22,182],p:0},{id:'4',b:[98,144,44,40],l:[112,170],p:0},
@@ -633,23 +683,53 @@ let cur=6;function nav(){const s=$('cNav');if(s.dataset.ok)return;s.dataset.ok=1
  const seed=i=>{const n=NV[i],[x,y,w,h]=n.b;if(n.p==null)return [x+w/2-8,y+h/2-8,16,16];const [px,py,pw,ph]=NV[n.p].b,cx=px+pw/2,cy=py+ph/2,dx=(x+w/2)-cx,dy=(y+h/2)-cy;
   if(Math.abs(dx)/w>Math.abs(dy)/h)return dx>0?[x,y+h*.3,10,h*.4]:[x+w-10,y+h*.3,10,h*.4];return dy>0?[x+w*.3,y,w*.4,10]:[x+w*.3,y+h-10,w*.4,10]};
  const LT=NV.map((n,i)=>({e:R(g1,...seed(i)),v:0,t:0,from:0,t0:0,dl:0}));
- const ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ const ez=t=>1-Math.pow(1-t,3);
  const put=i=>{const o=LT[i],a=seed(i),b=NV[i].b,v=ez(o.v);const [x,y,w,h]=a.map((q,k)=>q+(b[k]-q)*v);o.e.setAttribute('x',x-.4);o.e.setAttribute('y',y-.4);o.e.setAttribute('width',w+.8);o.e.setAttribute('height',h+.8);o.e.style.opacity=o.v>.01?1:0};
- const DUR=420,STEP=110;let raf=0;
+ const DUR=300,STEP=55;let raf=0;
  const run=()=>{const now=performance.now();let live=0;LT.forEach((o,i)=>{const t=(now-o.t0-o.dl)/DUR;if(o.v!==o.t){if(t<=0){live=1;return}const k=Math.min(1,t);o.v=o.from+(o.t-o.from)*k;if(k<1)live=1;else o.v=o.t;put(i)}});raf=live?requestAnimationFrame(run):0};
  const labs=[];
  const update=(first)=>{const on=new Set();let k=cur;while(k!=null){on.add(k);if(NV[k].m!=null)on.add(NV[k].m);k=NV[k].p}
+  // intro frames are steps in order: being on frame n means frames 1..n are filled, and they fill (and drain) in number order
+  const FR=i=>i>=1&&i<=4;if(FR(cur))for(let j=1;j<=cur;j++)on.add(j);else if(cur!==0)for(let j=1;j<=4;j++)on.add(j); // past the intro (Map onward) all four frames are done
   const now=performance.now(),off=LT.map((o,i)=>o.t===1&&!on.has(i)).filter(Boolean).length,maxD=Math.max(...NV.map((n,i)=>depth(i)));
-  LT.forEach((o,i)=>{const want=on.has(i)?1:0;if(o.t===want)return;o.from=o.v;o.t=want;o.t0=now;
-   o.dl=RM||first?0:want?(off?STEP*2:0)+depth(i)*STEP:(maxD-depth(i))*STEP*.6;if(RM||first){o.v=want;put(i)}});
+  const fillF=[1,2,3,4].some(j=>on.has(j)&&LT[j].t===0);LT.forEach((o,i)=>{const want=on.has(i)?1:0;if(o.t===want)return;o.from=o.v;o.t=want;o.t0=now;
+   o.dl=RM||first?0:want?(off?STEP:0)+depth(i)*STEP+(FR(i)?(i-1)*STEP*1.4:i>4&&fillF?4*STEP*1.4:0):(maxD-depth(i))*STEP*.5+(FR(i)?(4-i)*STEP*.9:0);if(RM||first){o.v=want;put(i)}});
   labs.forEach(([t,i])=>t.setAttribute('font-weight',i===cur?700:500));if(!raf)raf=requestAnimationFrame(run)};
  NV.forEach((n,i)=>{if(!n.l)return;const small=n.id.length<2,lg=el('g',{style:'cursor:pointer'},T);lab(lg,n.l[0],n.l[1],n.id,{fs:small?14:15,mono:small,h:small?28:32,pad:small?9:12,ring:Y});labs.push([lg.lastChild,i]);
   const go=()=>{if(cur===i)return;cur=i;update()};lg.onclick=go;const hb=el('rect',{x:n.b[0],y:n.b[1],width:n.b[2],height:n.b[3],class:'hit'},T);hb.onclick=go});
  update(true)}
 /* ---------- tooltip and tags ---------- */
-{const s=$('cTip'),g=G(s,'fb'),t='hears up to 40 kHz',w=Math.ceil((tw(t,15)+32)/10)*10;R(g,14,98,18,18);R(g,18,40,10,62);R(g,18,40,30,10);R(g,44,22,w,40);txt(s,44+w/2,43,t,{'text-anchor':'middle','font-size':15,fill:P});
- const g2=G(s,'fb');let x=14;['Land','Water'].forEach((wd,i)=>{const ww=Math.ceil((tw(wd,14)+28)/10)*10;R(g2,x,124,ww,32);if(!i)R(g2,x+ww-2,132,14,16);txt(s,x+ww/2,141,wd,{'text-anchor':'middle','font-size':14,fill:P});x+=ww+10});
- txt(s,x+6,141,'two places, two marks',{'font-size':13,opacity:.8})}
+{const s=$('cTip');s.innerHTML='';s.setAttribute('viewBox','0 0 380 160');
+ const gB=G(s,'fb'),gH=G(s,'fb'),T=el('g',{},s),cl=v=>v<0?0:v>1?1:v,sm=v=>{v=cl(v);return v*v*(3-2*v)},ez=v=>{v=cl(v);return 1-Math.pow(1-v,3)};
+ const RR=(p,f)=>el('rect',{x:0,y:0,width:0,height:0,fill:f||B},p);
+ /* tooltip */
+ const tx='hears up to 40 kHz',TW=Math.ceil((tw(tx,15)+36)/10)*10,PX=14,PY=70,PW=92,PH=32,SX=26,SW=10,TOP=19,BX=60,BY=4,BH=40;
+ const pt=RR(gB),stem=RR(gB),arm=RR(gB),bub=RR(gB);pt.setAttribute('x',PX);pt.setAttribute('y',PY);pt.setAttribute('width',PW);pt.setAttribute('height',PH);
+ const pl=txt(T,PX+PW/2,PY+PH/2+1,'Hearing',{'text-anchor':'middle','font-size':14,fill:P}),tt=txt(T,BX+TW/2,BY+BH/2+1,tx,{'text-anchor':'middle','font-size':15,fill:P,opacity:0});
+ const drawT=p=>{const a=ez(p/.34),b=ez((p-.26)/.24),c=ez((p-.44)/.36),k=sm((p-.8)/.2);
+  const sh=(PY-TOP)*a;stem.setAttribute('x',SX);stem.setAttribute('y',PY-sh);stem.setAttribute('width',a>0?SW:0);stem.setAttribute('height',sh+4);
+  arm.setAttribute('x',SX);arm.setAttribute('y',TOP);arm.setAttribute('width',(BX-SX+6)*b);arm.setAttribute('height',b>0?SW:0);
+  const bw=TW*c,bh=BH*Math.min(1,.35+c*.65);bub.setAttribute('x',BX);bub.setAttribute('y',TOP+SW/2-bh/2-(BY+BH/2-(TOP+SW/2))*c);bub.setAttribute('width',c>0?bw:0);bub.setAttribute('height',c>0?bh:0);
+  tt.setAttribute('opacity',k);tt.setAttribute('transform',`translate(${(1-k)*-4} 0)`)};
+ let P0=0,raf=0;const run=to=>{cancelAnimationFrame(raf);if(RM){P0=to;drawT(P0);return}const from=P0,D=900*Math.abs(to-from)+1;let t0=null;
+  const st=t=>{if(t0===null)t0=t;const k=cl((t-t0)/D);P0=from+(to-from)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);drawT(P0);if(k<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)};
+ const hit=el('rect',{x:PX,y:PY,width:PW,height:PH,class:'hit',tabindex:0,role:'button','aria-label':'Hearing: '+tx,style:'outline:none'},T);
+ hit.addEventListener('pointerenter',()=>run(1));hit.addEventListener('pointerleave',()=>{if(document.activeElement!==hit)run(0)});hit.addEventListener('focus',()=>run(1));hit.addEventListener('blur',()=>run(0));
+ drawT(0);
+ /* tags */
+ const tags=['Land','Water'].map((wd,i)=>({wd,w:Math.ceil((tw(wd,14)+40)/10)*10,on:1,v:1,vv:0}));let x=14;tags.forEach(t=>{t.x=x;x+=t.w+18});const TY=124,TH=32;
+ tags.forEach(t=>{t.b=RR(gB);t.h=RR(gH,Y);t.t=txt(T,t.x+t.w/2,TY+TH/2+1,t.wd,{'text-anchor':'middle','font-size':14,fill:P});
+  t.hit=el('rect',{x:t.x,y:TY,width:t.w,height:TH,class:'hit',tabindex:0,role:'switch','aria-checked':'true','aria-label':t.wd,style:'outline:none'},T)});
+ const neck=RR(gB);const note=txt(T,x+6,TY+TH/2+1,'two places, two marks',{'font-size':13,opacity:.8});
+ const drawG=()=>{tags.forEach(t=>{t.b.setAttribute('x',t.x);t.b.setAttribute('y',TY);t.b.setAttribute('width',t.w);t.b.setAttribute('height',TH);
+   const k=cl(1-t.v),hw=(t.w-3.2)*k,hh=(TH-3.2)*Math.min(1,k*2.2);t.h.setAttribute('x',t.x+t.w/2-hw/2);t.h.setAttribute('y',TY+TH/2-hh/2);t.h.setAttribute('width',Math.max(0,hw));t.h.setAttribute('height',Math.max(0,hh));
+   t.t.setAttribute('fill',t.v>.5?P:B)});
+  const n=sm(Math.min(tags[0].v,tags[1].v)),nx=tags[0].x+tags[0].w-6,nw=tags[1].x-nx+6,nh=16*n;neck.setAttribute('x',nx);neck.setAttribute('width',n>.01?nw:0);neck.setAttribute('y',TY+TH/2-nh/2);neck.setAttribute('height',nh);
+  const txt2=tags[0].on&&tags[1].on?'two places, one body':tags[0].on||tags[1].on?'one place':'no place yet';if(note.textContent!==txt2)note.textContent=txt2};
+ let rg=0,lt=0;const tick=t=>{const dt=Math.min(.033,(t-(lt||t))/1000)||.016;lt=t;let live=0;tags.forEach(g=>{const a=150*(g.on-g.v)-15*g.vv;g.vv+=a*dt;g.v+=g.vv*dt;if(Math.abs(g.on-g.v)>.002||Math.abs(g.vv)>.002)live=1;else{g.v=g.on;g.vv=0}});drawG();rg=live?requestAnimationFrame(tick):0;if(!live)lt=0};
+ tags.forEach(t=>{const tog=()=>{t.on=t.on?0:1;t.hit.setAttribute('aria-checked',!!t.on);if(RM){t.v=t.on;drawG()}else if(!rg)rg=requestAnimationFrame(tick)};
+  t.hit.addEventListener('click',tog);t.hit.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}})});
+ drawG()}
 
 /* ---------- loader ---------- */
 // four columns, each tile up or down; the pattern steps on like a wave, the body re-forms at every step
@@ -720,9 +800,9 @@ let seg=0,SG=null;function segm(){const s=$('cSeg');s.innerHTML='';const words=[
 const BE=['Bat','Bee','Cat','Dog','Dolphin','Elephant','Mantis shrimp','Owl','Pit viper','Shark','Snake','Spider'];let cbOpen=false,cbHi=-1,cbMk=null,cbT=0;const rh=38;
 function cbx(open){const s=$('cCbx'),q=$('cbQ'),v=q.value.trim().toLowerCase(),L0=BE.filter(n=>n.toLowerCase().includes(v)).slice(0,6);clearTimeout(cbT);
  if(!open||!L0.length){q.setAttribute('aria-expanded','false');const tl=[...s.querySelectorAll('.tl')];if(!tl.length||RM){s.innerHTML='';s.style.height='0';cbOpen=false;return}
-  tl.reverse().forEach((t,i)=>{t.style.transition=`transform .36s ${ease} ${i*35}ms,opacity .3s ${ease} ${i*35}ms`;t.style.transform='scale(1,0)';t.style.opacity=0});
-  s.querySelectorAll('text').forEach(t=>{t.style.transition='opacity .16s';t.style.opacity=0});if(cbMk)cbMk.style.opacity=0;
-  cbOpen=false;cbT=setTimeout(()=>{s.innerHTML='';s.style.height='0'},360+tl.length*35);return}
+  const rows=[...s.querySelectorAll('rect.tl')].reverse(),words=[...s.querySelectorAll('text')],TW=180,ST=70,RD=380;words.forEach(t=>{t.style.transition=`opacity ${TW}ms ease-out,transform ${TW}ms ease-out`;t.style.transitionDelay='0ms';t.style.transform='translateY(-3px)';t.style.opacity=0});if(cbMk){cbMk.style.transition=`opacity ${TW}ms ease-out`;cbMk.style.opacity=0}const bd=rows.length?rows[0].parentNode:null;if(bd){bd.style.transformBox='fill-box';bd.style.transformOrigin='center top';bd.animate([{transform:'scale(1,1)',opacity:1},{transform:'scale(.97,.3)',opacity:1,offset:.62},{transform:'scale(.9,.1)',opacity:0}],{duration:RD+60,delay:TW,easing:'cubic-bezier(.45,0,.35,1)',fill:'forwards'})}
+  
+  cbOpen=false;cbT=setTimeout(()=>{s.innerHTML='';s.style.height='0'},TW+RD+80);return}
  cbOpen=true;cbHi=Math.min(cbHi,L0.length-1);q.setAttribute('aria-expanded','true');s.innerHTML='';s.style.height='';const f=G(s,'fb'),T=el('g',{},s);
  L0.forEach((n,i)=>{const w=Math.min(360,snap(tw(n,15)+120,20)),r=TR(R(f,0,i*rh,w,rh+(i<L0.length-1?1:0),{class:'tl',style:`transition-delay:${i*45}ms`}),'center top');
   txt(T,36,i*rh+rh/2+1,n,{'font-size':15,fill:P,class:'tl',style:`transition-delay:${i*45+120}ms`});const hit=el('rect',{x:0,y:i*rh,width:w,height:rh,class:'hit',role:'option','aria-label':n},T);
@@ -814,10 +894,23 @@ dlg.addEventListener('keydown',e=>{if(e.key==='Escape')dClose();if(e.key==='Tab'
 /* ---------- empty state: the missing tile grows into its gap when another way in is chosen, and shrinks out again ---------- */
 let emp=false,EM=null;function empty(){const s=$('cEmp'),u=40,gx=40+3*u,gy=10+u;
  if(!EM){s.innerHTML='';const g=G(s,'fb'),T=el('g',{},s);[[0,1],[1,1],[2,1],[2,2],[3,2],[4,2],[4,1],[5,1],[6,1]].forEach(([x,y])=>R(g,40+x*u,10+y*u,u,u));
-  EM={tile:TR(R(g,gx,gy,u,u)),dash:el('rect',{x:gx+4,y:gy+4,width:u-8,height:u-8,rx:10,fill:'none',stroke:B,'stroke-width':1.4,'stroke-dasharray':'4 4',style:'transition:opacity .3s'},T),
-   a:el('g',{style:'transition:opacity .3s'},T),b:el('g',{style:'transition:opacity .3s'},T)};lab(EM.a,gx-26,gy-30,'Camera blocked',{fs:13,mono:false,h:26,pad:10});lab(EM.b,gx-8,gy-30,'Pointer on',{fs:13,mono:false,h:26,pad:10});s.setAttribute('viewBox','0 0 380 150')}
- EM.tile.style.transition=`transform .64s ${ease} ${emp?120:0}ms,opacity .5s ${ease} ${emp?120:0}ms`;EM.tile.style.transform=emp?'none':'scale(.2)';EM.tile.style.opacity=emp?1:0;
- EM.dash.style.transitionDelay=emp?'0s':'.4s';EM.dash.style.opacity=emp?0:1;EM.a.style.transitionDelay=emp?'0s':'.3s';EM.a.style.opacity=emp?0:1;EM.b.style.transitionDelay=emp?'.5s':'0s';EM.b.style.opacity=emp?1:0;
+  EM={tile:R(g,gx,gy,u,0),dash:el('rect',{x:gx+4,y:gy+4,width:u-8,height:u-8,rx:10,fill:'none',stroke:B,'stroke-width':1.4,'stroke-dasharray':'4 4'},T),
+   a:el('g',{},T),b:el('g',{},T),p:0,t0:0,from:0,raf:0};lab(EM.a,gx-26,gy-30,'Camera blocked',{fs:13,mono:false,h:26,pad:10});lab(EM.b,gx-8,gy-30,'Pointer on',{fs:13,mono:false,h:26,pad:10});s.setAttribute('viewBox','0 0 380 150')}
+ const E0=EM,sm=v=>v<=0?0:v>=1?1:v*v*(3-2*v),cl=v=>Math.max(0,Math.min(1,v));
+ // p: 0 = tile missing, 1 = tile in place. Drawn from p each frame.
+ const draw=p=>{const f=sm(p);
+   // body height grows from the bottom edge of the gap upward; width is narrow while short (a drop), full when home
+   const h=u*f,w=u*(.5+.5*sm(cl(p*1.25))),x=gx+(u-w)/2,y=gy+u-h+(1-f)*6;
+   E0.tile.setAttribute('x',x-.4);E0.tile.setAttribute('y',y-.4);E0.tile.setAttribute('width',w+.8);E0.tile.setAttribute('height',Math.max(0,h+.8));
+   E0.tile.style.display=h<.6?'none':'';
+   const out=sm(cl((.35-p)/.35)),inn=sm(cl((p-.7)/.3));      // dashed square and "Camera blocked" only when the gap is nearly empty, "Pointer on" when nearly full
+   E0.dash.style.opacity=out;E0.a.style.opacity=out;E0.b.style.opacity=inn;
+   E0.a.style.transform=`translateY(${(1-out)*4}px)`;E0.b.style.transform=`translateY(${(1-inn)*4}px)`};
+ const to=emp?1:0;
+ if(RM){E0.p=to;draw(to)}else{cancelAnimationFrame(E0.raf);const from=E0.p,D=1300*Math.abs(to-from)+1;let t0=null;
+  const step=t=>{if(t0===null)t0=t;const k=cl((t-t0)/D),e=.5-.5*Math.cos(Math.PI*k);E0.p=from+(to-from)*e;draw(E0.p);if(k<1)E0.raf=requestAnimationFrame(step)};
+  E0.raf=requestAnimationFrame(step)}
+ if(!E0.drawn){E0.drawn=1;draw(E0.p)}
  $('empB').textContent=emp?'Try the camera again':'Use the pointer instead'}
 $('empB').onclick=()=>{emp=!emp;empty()};
 
@@ -871,15 +964,28 @@ const org=()=>{
   b.addEventListener('pointerenter',enter);b.addEventListener('pointerleave',leave);b.addEventListener('focus',enter);b.addEventListener('blur',leave);
   b.addEventListener('pointerdown',()=>SP.set(1));
   b.addEventListener('click',()=>{if(gone)return;gone=1;SB.set(1);SP.set(0);rm?SD.now(1):SD.set(1)});});
- // index rows: the count tile is a drop; on hover it runs left under the name as liquid (a fast lead drop and the body behind it), and drains back on leave. Picking fills the row light
- const rows=[...document.querySelectorAll('.ix button')];rows.forEach(b=>{if(b.dataset.ok)return;b.dataset.ok=1;const g=host(b),W=b.offsetWidth,H=36,cx=W-7-22,sel=()=>b.getAttribute('aria-selected')==='true';
-  const fl=E('g',{filter:'url(#g3)'},g),lead=R(fl,cx,7,22,22,6,SL),main=R(fl,cx,7,22,22,6,SL),cnt=R(g,cx,7,22,22,6,CL);
-  let mode=0;const s=spring(v=>{const lv=ez(Math.min(1,v*1.35)),mv=ez(Math.max(0,(v-.12)/.88));lead.setAttribute('x',lerp(cx,0,lv));lead.setAttribute('width',lerp(22,26,lv));lead.setAttribute('y',lerp(7,9,lv));lead.setAttribute('height',lerp(22,18,lv));
-   main.setAttribute('x',lerp(cx,0,mv));main.setAttribute('width',lerp(22,W,mv));main.setAttribute('y',lerp(7,0,mv));main.setAttribute('height',lerp(22,H,mv));main.setAttribute('rx',lerp(6,12,mv));
-   const f=mode?CL:SL;lead.setAttribute('fill',f);main.setAttribute('fill',f);cnt.setAttribute('fill',mode&&v>.6?DP:CL)},.11);
-  const upd=()=>{mode=sel()?1:0;s.set(mode||b.matches(':hover')||b===document.activeElement?1:0)};s.now(0);
-  b.addEventListener('pointerenter',upd);b.addEventListener('pointerleave',()=>{mode=sel()?1:0;s.set(mode?1:0)});b.addEventListener('focus',upd);b.addEventListener('blur',upd);
-  b.addEventListener('click',()=>{rows.forEach(o=>o.setAttribute('aria-selected',o===b));rows.forEach(o=>o.dispatchEvent(new Event('ixsync')))});b.addEventListener('ixsync',upd);if(sel()){mode=1;s.now(1)}});
+ // index rows, calmer: ONE hover body for the whole list glides from row to row (its leading edge moves first, the trailing edge follows,
+ // so it stretches a little and settles), instead of every row running its own liquid. Entering the list it flows out of the count tile
+ // to the left; leaving, it drains back into it. The chosen row has its own light body that travels the same way when the choice changes
+ document.querySelectorAll('.ix').forEach(ix=>{if(ix.dataset.ok)return;ix.dataset.ok=1;const rows=[...ix.querySelectorAll('button')];if(!rows.length)return;
+  const g=host(ix),gh=E('g',{filter:'url(#g3)'},g),gs=E('g',{filter:'url(#g3)'},g),gc=E('g',{},g),hov=R(gh,0,0,0,0,12,SL),chs=R(gs,0,0,0,0,12,CL);
+  const W=()=>rows[0].offsetWidth,cxOf=()=>W()-7-22,top=r=>r.offsetTop,hgt=r=>r.offsetHeight;
+  const cnt=rows.map(r=>R(gc,0,0,22,22,6,CL));
+  const mk=(i)=>({a:top(rows[i]),b:top(rows[i])+hgt(rows[i]),va:0,vb:0,ta:top(rows[i]),tb:top(rows[i])+hgt(rows[i]),w:0,vw:0,tw:0});
+  const H=mk(0),C=mk(0);let raf=0,last=0;const sel=()=>rows.findIndex(r=>r.getAttribute('aria-selected')==='true');
+  const goTo=(S,i,show)=>{const r=rows[i];if(!r)return;const na=top(r),nb=na+hgt(r);if(S.w<.02){S.a=na;S.b=nb}S.ta=na;S.tb=nb;S.dn=nb>S.b;S.tw=show?1:0;kick()};
+  const step=(S,dt)=>{const kl=90,kt=42,c1=2*Math.sqrt(kl)*.95,c2=2*Math.sqrt(kt)*.95,ka=S.dn?kt:kl,kb=S.dn?kl:kt,ca=S.dn?c2:c1,cb=S.dn?c1:c2;   // leading edge stiffer
+   S.va+=(ka*(S.ta-S.a)-ca*S.va)*dt;S.a+=S.va*dt;S.vb+=(kb*(S.tb-S.b)-cb*S.vb)*dt;S.b+=S.vb*dt;S.vw+=(38*(S.tw-S.w)-2*Math.sqrt(38)*S.vw)*dt;S.w+=S.vw*dt;
+   return Math.abs(S.ta-S.a)+Math.abs(S.tb-S.b)+Math.abs(S.tw-S.w)+Math.abs(S.va)+Math.abs(S.vb)+Math.abs(S.vw)>.01};
+  const put=(e,S)=>{const w0=W(),cx=cxOf(),k=Math.max(0,Math.min(1,S.w)),x=cx+(0-cx)*k,wd=22+(w0-22)*k,mid=(S.a+S.b)/2,h=Math.max(0,(S.b-S.a)*(.62+.38*k));
+   e.setAttribute('x',x);e.setAttribute('width',k>.01?wd:0);e.setAttribute('y',mid-h/2);e.setAttribute('height',h)};
+  const draw=()=>{put(hov,H);put(chs,C);const si=sel(),cx=cxOf();rows.forEach((r,i)=>{const c=cnt[i];c.setAttribute('x',cx);c.setAttribute('y',top(r)+(hgt(r)-22)/2);c.setAttribute('fill',i===si&&C.w>.6?DP:CL)})};
+  const tick=now=>{const dt=Math.min(.033,(now-(last||now))/1000)||.016;last=now;const l1=step(H,dt),l2=step(C,dt);draw();raf=(l1||l2)?requestAnimationFrame(tick):0;if(!raf)last=0};
+  const kick=()=>{if(rm){[H,C].forEach(S=>{S.a=S.ta;S.b=S.tb;S.w=S.tw});draw();return}if(!raf)raf=requestAnimationFrame(tick)};
+  rows.forEach((r,i)=>{r.addEventListener('pointerenter',()=>goTo(H,i,i!==sel()));r.addEventListener('focus',()=>goTo(H,i,i!==sel()));
+   r.addEventListener('click',()=>{rows.forEach(o=>o.setAttribute('aria-selected',o===r));goTo(C,i,1);H.tw=0;kick()})});
+  ix.addEventListener('pointerleave',()=>{H.tw=0;kick()});ix.addEventListener('focusout',e=>{if(!ix.contains(e.relatedTarget)){H.tw=0;kick()}});
+  const s0=sel();if(s0>=0){const r=rows[s0];C.a=C.ta=top(r);C.b=C.tb=top(r)+hgt(r);C.w=C.tw=1}draw()});
  // sense group: every tile of the group is one body; necks join tab to row, name to ratio, row to row. They grow in on first sight; pointing at a row thickens its necks
  const sgD=()=>{const gr=document.getElementById('sgA');if(!gr)return;gr.querySelector('svg.gb')?.remove();const g=host(gr),box=gr.getBoundingClientRect(),rc=e=>{const r=e.getBoundingClientRect();return{x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height}};
   const body=E('g',{filter:'url(#g3)'},g),tb=rc(gr.querySelector('.tb')),ct=rc(gr.querySelector('.ct')),rows=[...gr.querySelectorAll('.sgr')];
@@ -924,21 +1030,28 @@ const cam=()=>{const t=$('camT'),c=$('cam');if(!t)return;const g=$('camC').getCo
 $('pvB')&&$('pvB').addEventListener('click',()=>{bi=(bi+1)%B.length;pv()});
 const TR=()=>{
  const ezio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v;
- const BE=[['Dog',8],['Cat',8],['Honeybee',5],['Octopus',1],['Mantis shrimp',2],['Bottlenose dolphin',6],['Pigeon',6]];
+ const BE=[['Dog',8],['Cat',8],['Honeybee',5],['Octopus',1],['Mantis shrimp',2],['Bottlenose dolphin',6],['Pigeon',6],['Chicken',8],['Owl',4],['Goldfish',5],['Pig',6],['Chimpanzee',5],['Shark',2],['Beluga',3],['Mouse',5],['Starling',3],['Bullfrog',3],['Ant',1]];
  const tex=(c,nm)=>{const g=c.getContext('2d'),W=c.width=180,H=c.height=150,sd=seedOf(nm);g.fillStyle=DP;g.fillRect(0,0,W,H);for(let y=0;y<H;y+=5)for(let x=0;x<W;x+=5){const v=.5+.35*Math.sin(x*.05+sd)*Math.cos(y*.07+sd*.7)+.2*(hs(x+sd,y)-.5);if(v<.45)continue;const z=v>.72?4:v>.58?2.6:1.4;g.fillStyle=v>.72?CL:'#8691b0';g.fillRect(x+2.5-z/2,y+2.5-z/2,z,z)}};
  /* carousel: every card is a light body; while you pass from one to the next, a neck swells between the two and thins out as the next one settles */
  const car=$('car'),trk=$('trk');if(car&&!trk.children.length){trk.innerHTML=BE.map(([n,k])=>`<article class="cd" aria-label="${n}"><h4>${n}</h4><canvas aria-hidden="true"></canvas><span class="nt">${k} sense${k>1?'s':''}</span></article>`).join('');
   const cds=[...trk.querySelectorAll('.cd')];cds.forEach((c,i)=>tex(c.querySelector('canvas'),BE[i][0]));
   const sv=E('svg',{class:'cg','aria-hidden':'true'});trk.prepend(sv);const gb=E('g',{filter:'url(#g3)'},sv),RS=cds.map(()=>R(gb,0,0,0,0,22,CL)),NK=cds.slice(1).map(()=>R(gb,0,0,0,0,6,CL));
-  const D=$('carD'),dg=E('g',{filter:'url(#g3)'},D),DS=cds.map((c,i)=>R(dg,i*24+30,7,10,10,3,SL)),DA=R(dg,30,7,10,10,3,CL);
+  const D=$('carD'),dg=E('g',{filter:'url(#g3)'},D),DSP=cds.length>9?15:24,DZ=cds.length>9?9:10,DO=(270-(cds.length-1)*DSP-DZ)/2,DS=cds.map((c,i)=>R(dg,i*DSP+DO,12-DZ/2,DZ,DZ,DZ*.3,SL)),DA=R(dg,DO,12-DZ/2,DZ,DZ,DZ*.3,CL);
   const pad=()=>{const p=Math.max(16,(car.clientWidth-220)/2)+'px';trk.style.paddingLeft=trk.style.paddingRight=p};pad();addEventListener('resize',pad);const step=()=>cds[1].offsetLeft-cds[0].offsetLeft;
   const draw=()=>{const s=car.scrollLeft/step(),i=Math.floor(s),f=s-i;
    cds.forEach((c,k)=>{RS[k].setAttribute('x',c.offsetLeft);RS[k].setAttribute('y',c.offsetTop);RS[k].setAttribute('width',c.offsetWidth);RS[k].setAttribute('height',c.offsetHeight)});
    NK.forEach((n,k)=>{const a=cds[k],w=k===i?Math.sin(Math.PI*f):0,h=a.offsetHeight*.62*w;n.setAttribute('x',a.offsetLeft+a.offsetWidth-14);n.setAttribute('width',(cds[k+1].offsetLeft-a.offsetLeft-a.offsetWidth)+28);n.setAttribute('y',a.offsetTop+a.offsetHeight/2-h/2);n.setAttribute('height',h)});
-   const x0=i*24+30,x1=Math.min(cds.length-1,i+1)*24+30,l=x0+(x1-x0)*ezio(cl(f*2-1)),r=x0+10+(x1-x0)*ezio(cl(f*2));DA.setAttribute('x',l);DA.setAttribute('width',r-l)};
+   const x0=i*DSP+DO,x1=Math.min(cds.length-1,i+1)*DSP+DO,l=x0+(x1-x0)*ezio(cl(f*2-1)),r=x0+DZ+(x1-x0)*ezio(cl(f*2));DA.setAttribute('x',l);DA.setAttribute('width',r-l)};
   let q=0;car.addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(()=>{q=0;draw()})},{passive:true});addEventListener('resize',draw);draw();
   const go=d=>{const n=Math.round(car.scrollLeft/step())+d;car.scrollTo({left:cl(n,0,cds.length-1)*step(),behavior:rm?'auto':'smooth'})};
-  $('carP').onclick=()=>go(-1);$('carN').onclick=()=>go(1);car.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+  $('carP').onclick=()=>go(-1);$('carN').onclick=()=>go(1);
+  // sideways scroll (trackpad swipe, shift + wheel, tilt wheel): the row follows your fingers directly; when the gesture (and its glide) stops, it settles on the nearest card
+  let quiet=0;car.addEventListener('wheel',e=>{const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.shiftKey?e.deltaY:0;if(!dx)return;e.preventDefault();
+   car.style.scrollSnapType='none';car.scrollLeft+=dx*(e.deltaMode===1?16:1);clearTimeout(quiet);
+   quiet=setTimeout(()=>{const n=cl(Math.round(car.scrollLeft/step()),0,cds.length-1);car.scrollTo({left:n*step(),behavior:rm?'auto':'smooth'});setTimeout(()=>car.style.scrollSnapType='',450)},110)},{passive:false});
+  // drag with the mouse: past a short pull it moves one card the way you pulled
+  let px=null;car.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;px=e.clientX});addEventListener('pointerup',e=>{if(px==null)return;const d=e.clientX-px;px=null;if(Math.abs(d)>40)go(d<0?1:-1)});
+  car.style.cursor='grab';car.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
   DS.forEach((d,k)=>{d.style.pointerEvents='auto';d.style.cursor='pointer'});D.style.overflow='visible'}
  /* screen change: from the corner of the button you pressed, cells of our grid swell one after another and melt into one body; the screens swap under it; then the body drains away toward the far corner */
  const scr=$('scr');if(scr){const ov=scr.querySelector('.sov'),g=E('g',{filter:'url(#g3)'},ov),NX=10,NY=6;let cells=[],cur=0,busy=0;
@@ -949,18 +1062,83 @@ const TR=()=>{
     if(!swapped&&t>GROW+SP){swapped=1;views.forEach(v=>v.classList.toggle('on',+v.dataset.s===n));cur=n}
     if(done){busy=0;return}requestAnimationFrame(fr)};requestAnimationFrame(fr)};
   document.querySelectorAll('#scrB button').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.s)))}
- /* open a card: the tile grows across the grid first, then down, as one body; its neighbours sink back into their cells. Close runs it backwards */
+ /* open a card: neighbours sink, the tile grows across then down as one body, then the words come in. Close is the exact reverse (words first) */
  const op=$('opn');if(op&&!op.children.length){const L=BE.slice(0,6);op.innerHTML=L.map(([n,k],i)=>`<button class="ot" data-i="${i}">${n}<em>${k}</em></button>`).join('')+`<div class="pc" role="dialog" aria-label="Being"><h4></h4><p></p><button class="bk cl" data-i="x"><span>Close</span></button><canvas class="ptx" aria-hidden="true"></canvas></div>`;
   const sv=E('svg',{'aria-hidden':'true'});op.prepend(sv);const g=E('g',{filter:'url(#g3)'},sv),bt=[...op.querySelectorAll('.ot')],TL=bt.map(()=>R(g,0,0,0,0,12,CL)),BD=R(g,0,0,0,0,14,CL);let at=-1,ex=0;
   const geo=()=>{const W=op.clientWidth,H=op.clientHeight,p=14,gp=8,cw=(W-p*2-gp*2)/3,ch=(H-p*2-gp)/2;return {W,H,p,cells:bt.map((b,i)=>({x:p+(i%3)*(cw+gp),y:p+Math.floor(i/3)*(ch+gp),w:cw,h:ch}))}};
-  const draw=v=>{const G=geo();bt.forEach((b,i)=>{const c=G.cells[i];Object.assign(b.style,{left:c.x+'px',top:c.y+'px',width:c.w+'px',height:c.h+'px'});const s=i===at?0:1-ezio(cl(v*1.6));const w=c.w*s,h=c.h*s;TL[i].setAttribute('x',c.x+(c.w-w)/2);TL[i].setAttribute('y',c.y+(c.h-h)/2);TL[i].setAttribute('width',w);TL[i].setAttribute('height',h);b.style.opacity=i===at||v<.05?(v<.05?1:0):0});
-   if(at<0){BD.setAttribute('width',0);return}const c=G.cells[at],a=ezio(cl(v*1.8)),b=ezio(cl(v*1.8-.8)),x=lerp(c.x,G.p,a),w=lerp(c.w,G.W-G.p*2,a),y=lerp(c.y,G.p,b),h=lerp(c.h,G.H-G.p*2,b);BD.setAttribute('x',x);BD.setAttribute('y',y);BD.setAttribute('width',w);BD.setAttribute('height',h)};
-  const s=spring(draw,.075);s.now(0);addEventListener('resize',()=>draw(ex));
-  bt.forEach((b,i)=>b.addEventListener('click',()=>{at=i;ex=1;op.querySelector('.pc h4').textContent=BE[i][0];op.querySelector('.pc p').textContent=`${BE[i][1]} sense${BE[i][1]>1?'s':''} measured against yours. Its pattern opens from here.`;tex(op.querySelector('.ptx'),BE[i][0]);op.classList.add('open');rm?s.now(1):s.set(1);setTimeout(()=>op.querySelector('.cl').focus({preventScroll:true}),500)}));
-  op.querySelector('.cl').addEventListener('click',()=>{ex=0;op.classList.remove('open');const k=at;rm?s.now(0):s.set(0);setTimeout(()=>{if(!ex){at=-1;draw(0);bt[k]&&bt[k].focus({preventScroll:true})}},rm?0:900)});
+  /* one clock p (0 closed, 1 open) on a fixed timeline, played forward to open and backward to close, so closing is the exact reverse:
+     open  = labels fade, neighbours sink (nearest first), chosen body grows across, then down, then the words come in
+     close = words leave first, body pulls up, then narrows back into its cell, neighbours rise, labels return */
+  const pc=op.querySelector('.pc');pc.style.transition='none';
+  const sm=v=>v*v*(3-2*v),draw=p=>{const G=geo(),C=at>=0?G.cells[at]:null,lb=1-sm(cl(p/.14));
+   bt.forEach((b,i)=>{const c=G.cells[i];Object.assign(b.style,{left:c.x+'px',top:c.y+'px',width:c.w+'px',height:c.h+'px',opacity:lb,transition:'none'});
+    let s=1;if(i===at)s=0;else if(C){const d=Math.hypot(c.x-C.x,c.y-C.y)/Math.hypot(G.W,G.H);s=1-ezio(cl((p-.04-d*.16)/.34))}
+    const w=c.w*s,h=c.h*s;TL[i].setAttribute('x',c.x+(c.w-w)/2);TL[i].setAttribute('y',c.y+(c.h-h)/2);TL[i].setAttribute('width',w);TL[i].setAttribute('height',h)});
+   const k=sm(cl((p-.8)/.2));pc.style.opacity=k;pc.style.transform=`translateY(${(1-k)*6}px)`;
+   if(!C){BD.setAttribute('width',0);return}const a=ezio(cl((p-.12)/.38)),b=ezio(cl((p-.42)/.38)),x=lerp(C.x,G.p,a),w=lerp(C.w,G.W-G.p*2,a),y=lerp(C.y,G.p,b),h=lerp(C.h,G.H-G.p*2,b);
+   BD.setAttribute('x',x);BD.setAttribute('y',y);BD.setAttribute('width',w);BD.setAttribute('height',h)};
+  let P=0,raf=0;const DUR=1300,run=(to,done)=>{cancelAnimationFrame(raf);if(rm){P=to;draw(P);done&&done();return}const from=P,D=DUR*Math.abs(to-from)+1;let t0=null;
+   const st=t=>{if(t0===null)t0=t;const k=cl((t-t0)/D);P=from+(to-from)*k;draw(P);if(k<1)raf=requestAnimationFrame(st);else done&&done()};raf=requestAnimationFrame(st)};
+  draw(0);addEventListener('resize',()=>draw(P));
+  bt.forEach((b,i)=>b.addEventListener('click',()=>{if(ex)return;at=i;ex=1;op.querySelector('.pc h4').textContent=BE[i][0];op.querySelector('.pc p').textContent=`${BE[i][1]} sense${BE[i][1]>1?'s':''} measured against yours. Its pattern opens from here.`;tex(op.querySelector('.ptx'),BE[i][0]);op.classList.add('open');
+   run(1,()=>{if(ex)op.querySelector('.cl').focus({preventScroll:true})})}));
+  op.querySelector('.cl').addEventListener('click',()=>{if(!ex)return;ex=0;op.classList.remove('open');const k=at;run(0,()=>{if(!ex){at=-1;draw(0);bt[k]&&bt[k].focus({preventScroll:true})}})});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&op.classList.contains('open'))op.querySelector('.cl').click()})}
 };
 
+/* sense group "Up and down", drawn on ONE reversible clock so it can open and close (kit v44).
+   Opening, group by group: the name strip spreads out from its first tile, then each measure's ground slides out of the one before it
+   and steps up or down to its place, then the being's square buds out of its ground (rising above it when it senses more than you,
+   hanging below when less) with your dashed square, and the words come in last.
+   Closing is the exact reverse: the words go first, the squares sink back into their ground, the grounds slide back into the name strip,
+   the strip draws in. Interrupting turns the clock around from where it is, so nothing jumps. */
+const SGK=(K,G,H)=>{const {E,R,spring,rm,CL,NI,host}=H;
+ const draw=(G)=>{K.innerHTML='';const t=host(K),B=E('g',{filter:`url(#${H.flt||'kg3'})`},t),Tx=E('g',{},t),Hh=E('g',{},t),SW=88,ST=40,YOU=48,GAP=14,HV=.08,MG='#7f8aa3';
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),size=r=>cl(YOU*Math.sqrt(r),18,80),c01=v=>cl(v,0,1),sm=x=>{x=c01(x);return x*x*(3-2*x)};
+  const at=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+  const T=(p,x,yy,s,o={})=>{const e=E('text',Object.assign({x,y:yy,'font-family':'Inter Tight','font-size':13,'font-weight':500,fill:NI},o),p);e.textContent=s;return e};
+  const plan=g=>{const nw=g.n.length*8.6+16,NA=Math.max(104,nw+54),bx=[[0,0,NA+8,ST]],ms=g.m.map((m,k)=>{const x=NA+k*SW,off=cl(Math.log2(m[1])*10,-22,22),by=-off,q=size(m[1]),u=m[1]>=1,cx=x+SW/2+8,Q=Math.max(q*(1+HV),YOU);
+    bx.push([x,by,SW+16,ST]);bx.push(u?[cx-Q/2,by-Q-6,Q,Q+6]:[cx-Q/2,by+ST,Q,Q+6]);return {m,x,by,q,u,cx}});
+   return {g,nw,NA,ms,bx,W:Math.max(...bx.map(b=>b[0]+b[2]))}};
+  const P=G.map(plan),maxW=Math.max(K.parentElement.clientWidth||400,200)-8;
+  const placed=[];let Hh0=0;
+  P.forEach(p=>{let best=null;for(let dx=0;dx<=72&&dx+p.W<=maxW||dx===0;dx+=6){let oy=-Math.min(...p.bx.map(b=>b[1]));
+    placed.forEach(b=>p.bx.forEach(c=>{const cx0=c[0]+dx;if(cx0<b[0]+b[2]+GAP&&b[0]<cx0+c[2]+GAP)oy=Math.max(oy,b[1]+b[3]+GAP-c[1])}));
+    const bot=oy+Math.max(...p.bx.map(b=>b[1]+b[3]));if(!best||bot<best.bot-0.5)best={dx,oy,bot}}
+   p.dx=best.dx;p.oy=best.oy;p.bx.forEach(c=>placed.push([c[0]+best.dx,c[1]+best.oy,c[2],c[3]]));Hh0=Math.max(Hh0,best.bot)});
+  const D=[],NG=P.length;
+  P.forEach((p,gi)=>{const g=p.g,ox=p.dx,Y=p.oy,tg=E('g',{transform:`translate(${ox} ${Y})`},Tx),bg=E('g',{transform:`translate(${ox} ${Y})`},B),hg=E('g',{transform:`translate(${ox} ${Y})`},Hh);
+   const n=p.ms.length,strip=R(bg,0,0,0,ST,14,CL),words=[];
+   words.push(T(tg,14,26,g.n,{'font-size':16,'font-weight':600}),R(tg,14+p.nw,16,9,9,3,g.c),T(tg,28+p.nw,26,String(n),{'font-family':'JetBrains Mono','font-size':12}));
+   // the group's own clock: strip 0-.22, grounds one after another, squares bud after their ground, words last
+   const span=.22+n*.13+.3,seg=(a,b)=>c=>sm((c-a)/(b-a));
+   const ST0=seg(0,.22),WD=seg(span-.12,span);
+   const parts=p.ms.map(({m,x,by,q,u,cx},k)=>{const gr=R(bg,0,0,0,ST,14,CL),e=R(bg,0,0,0,0,12,CL),inn=R(tg,0,0,0,0,8,g.t);
+    const you=E('rect',{x:cx-YOU/2,y:u?by-YOU-6:by+ST+6,width:YOU,height:YOU,rx:11,fill:'none',stroke:MG,'stroke-width':1.2,'stroke-dasharray':'3.5 3'},tg);const lb=T(tg,x+12,by+25,m[0]);words.push(lb);
+    let hv=0;const sh=spring(v=>{hv=v;D.go&&D.go()},.09);sh.now(0);
+    const h=E('rect',{x,y:by-(u?YOU+10:0),width:SW,height:ST+YOU+10,fill:'transparent',tabindex:0,style:'pointer-events:all;outline:none','aria-label':`${g.n}, ${m[0]}, ${u?'more':'less'} than you`},hg);
+    if(!rm){h.addEventListener('pointerenter',()=>sh.set(1));h.addEventListener('pointerleave',()=>sh.set(0));h.addEventListener('focus',()=>sh.set(1));h.addEventListener('blur',()=>sh.set(0))}
+    const GRD=seg(.12+k*.13,.12+k*.13+.3),BUD=seg(.22+k*.13+.12,.22+k*.13+.42);
+    return c=>{const a=GRD(c),px=k?p.ms[k-1].x:0,py=k?p.ms[k-1].by:0;   // the ground slides out of the piece before it and steps to its own height
+     at(gr,{x:px+(x-px)*a,y:py+(by-py)*a,width:a>.001?SW+16:0});
+     const b=BUD(c),qq=q*(1+HV*hv)*b,i=Math.max(0,qq-12);
+     at(e,{x:cx-qq/2,y:u?by-qq-6:by+ST-14,width:b>.01?qq:0,height:b>.01?qq+20:0});at(inn,{x:cx-i/2,y:u?by-qq:by+ST+6+(qq-i)/2,width:i,height:i,rx:Math.min(8,i*.25)});
+     you.style.opacity=b;h.style.pointerEvents=c>.98?'all':'none'}});
+   D.push({span,f:c=>{const a=ST0(c);at(strip,{width:40+(p.NA+8-40)*a});strip.style.opacity=c>0.001?1:0;parts.forEach(f=>f(c));const w=WD(c);words.forEach(e=>e.style.opacity=w)}})});
+  // groups start one after another; the whole clock runs 0..1
+  const LAG=.18,TOT=Math.max(...D.map((d,i)=>i*LAG+d.span));let cur=0;
+  D.go=()=>D.forEach((d,i)=>d.f((cur*TOT-i*LAG)));
+  const NW=Math.max(...P.map(p=>p.dx+p.W)),AV=Math.max(200,(K.parentElement.clientWidth||400)-28),k=Math.min(1,AV/NW);
+  t.setAttribute('transform',`translate(16 16) scale(${k.toFixed(4)})`);K.style.height=Hh0*k+'px';K.style.width=NW*k+'px';
+  return {set:v=>{cur=v;D.go()},TOT}};
+ // the clock: opening and closing are the same timeline played forward and back; interrupting turns it around from where it is
+ let C=K._sg;if(!C){C=K._sg={p:0,raf:0,d:null}}
+ const MS=1500,run=(to,done)=>{cancelAnimationFrame(C.raf);if(rm){C.p=to;C.d.set(to);done&&done();return}const from=C.p,dur=MS*Math.abs(to-from)+1;let t0=null;
+  const st=now=>{if(t0===null)t0=now;const k=Math.min(1,(now-t0)/dur);C.p=from+(to-from)*k;C.d.set(C.p);if(k<1)C.raf=requestAnimationFrame(st);else done&&done()};C.raf=requestAnimationFrame(st)};
+ const open=()=>{C.d=draw(G);C.G=G;C.d.set(C.p);if(!H.hold)run(1)};
+ C.open=()=>run(1);C.close=done=>run(0,done);
+ if(C.d&&C.p>0.001&&C.G!==G){run(0,()=>{C.p=0;open()})}else if(C.d&&C.G===G){C.d=draw(G);C.d.set(C.p)}else open();
+ return C};
 const SG2=()=>{
  const G=[{n:'Hearing',c:'#6a5cf0',t:'#a9abe6',m:[['High sound',2.3,'up to 45 kHz'],['Low sound',.3,'down to 67 Hz']]},{n:'Sight',c:'#e09a00',t:'#d3a974',m:[['Colour',.7,'two cone types'],['Sharpness',.2,'blurrier than you'],['Field of view',1.2,'wider around']]}];
  const fx=r=>'×'+(r>=1?r.toFixed(1):r.toFixed(1)).replace(/\.0$/,'');
@@ -978,33 +1156,16 @@ const SG2=()=>{
  /* cards: each group is ONE light box; its measures sit side by side inside it, split by hairlines. Pointing at a measure grows the being's square 10% */
  /* up and down: the group name is the first piece of ground; each measure's ground climbs or drops with the sense (log2 of the ratio); a sense beyond yours rises above its ground, one short of yours hangs below it. Dashed square = your size. No figures.
     Groups interlock: each group is read as a set of boxes (ground, squares at their hover size, dashed squares), and the next group slides up and sideways into the first spot where every box keeps a clear gap, so the bodies never touch or merge */
- const K=$('sgK');if(K&&!K.children.length){const t=host(K),B=E('g',{filter:'url(#g3)'},t),Tx=E('g',{},t),Hh=E('g',{},t),SW=88,ST=40,YOU=48,GAP=14,HV=.08,MG='#7f8aa3';
-  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),size=r=>cl(YOU*Math.sqrt(r),18,80);
-  const at=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
-  const T=(p,x,yy,s,o={})=>{const e=E('text',Object.assign({x,y:yy,'font-family':'Inter Tight','font-size':13,'font-weight':500,fill:NI},o),p);e.textContent=s;return e};
-  /* plan one group in its own coordinates: strip top at y=0 */
-  const plan=g=>{const nw=g.n.length*8.6+16,NA=Math.max(104,nw+54),bx=[[0,0,NA+8,ST]],ms=g.m.map((m,k)=>{const x=NA+k*SW,off=cl(Math.log2(m[1])*10,-22,22),by=-off,q=size(m[1]),u=m[1]>=1,cx=x+SW/2+8,Q=Math.max(q*(1+HV),YOU);
-    bx.push([x,by,SW+16,ST]);bx.push(u?[cx-Q/2,by-Q-6,Q,Q+6]:[cx-Q/2,by+ST,Q,Q+6]);return {m,x,by,q,u,cx}});
-   return {g,nw,NA,ms,bx,W:Math.max(...bx.map(b=>b[0]+b[2]))}};
-  const P=G.map(plan),maxW=Math.max(K.parentElement.clientWidth||400,400)-8;
-  /* place: first group at the top; each next one at the lowest-cost spot (dx on a 6px grid) that keeps GAP from every box already placed */
-  const placed=[];let H=0;
-  P.forEach((p,i)=>{let best=null;for(let dx=0;dx<=72&&dx+p.W<=maxW||dx===0;dx+=6){let oy=-Math.min(...p.bx.map(b=>b[1]));
-    placed.forEach(b=>p.bx.forEach(c=>{const cx0=c[0]+dx;if(cx0<b[0]+b[2]+GAP&&b[0]<cx0+c[2]+GAP)oy=Math.max(oy,b[1]+b[3]+GAP-c[1])}));
-    const bot=oy+Math.max(...p.bx.map(b=>b[1]+b[3]));if(!best||bot<best.bot-0.5)best={dx,oy,bot}}
-   p.dx=best.dx;p.oy=best.oy;p.bx.forEach(c=>placed.push([c[0]+best.dx,c[1]+best.oy,c[2],c[3]]));H=Math.max(H,best.bot)});
-  P.forEach(p=>{const g=p.g,ox=p.dx,Y=p.oy,tg=E('g',{transform:`translate(${ox} ${Y})`},Tx),bg=E('g',{transform:`translate(${ox} ${Y})`},B),hg=E('g',{transform:`translate(${ox} ${Y})`},Hh);
-   R(bg,0,0,p.NA+8,ST,14,CL);T(tg,14,26,g.n,{'font-size':16,'font-weight':600});R(tg,14+p.nw,16,9,9,3,g.c);T(tg,28+p.nw,26,String(g.m.length),{'font-family':'JetBrains Mono','font-size':12});
-   p.ms.forEach(({m,x,by,q,u,cx})=>{const e=R(bg,0,0,0,0,12,CL),inn=R(tg,0,0,0,0,8,g.t);R(bg,x,by,SW+16,ST,14,CL);
-    E('rect',{x:cx-YOU/2,y:u?by-YOU-6:by+ST+6,width:YOU,height:YOU,rx:11,fill:'none',stroke:MG,'stroke-width':1.2,'stroke-dasharray':'3.5 3'},tg);T(tg,x+12,by+25,m[0]);
-    const s=spring(v=>{const qq=q*(1+HV*v),i=Math.max(0,qq-12);at(e,{x:cx-qq/2,y:u?by-qq-6:by+ST-14,width:qq,height:qq+20});at(inn,{x:cx-i/2,y:u?by-qq:by+ST+6+(qq-i)/2-0,width:i,height:i,rx:Math.min(8,i*.25)})},.09);s.now(0);
-    const h=E('rect',{x,y:by-(u?YOU+10:0),width:SW,height:ST+YOU+10,fill:'transparent',tabindex:0,style:'pointer-events:all;outline:none','aria-label':`${g.n}, ${m[0]}, ${u?'more':'less'} than you`},hg);
-    if(!rm){h.addEventListener('pointerenter',()=>s.set(1));h.addEventListener('pointerleave',()=>s.set(0));h.addEventListener('focus',()=>s.set(1));h.addEventListener('blur',()=>s.set(0))}})});
-  K.style.height=H+'px';K.style.width=Math.max(...P.map(p=>p.dx+p.W))+'px'}
+ const K=$('sgK');if(K&&!K.dataset.ok){K.dataset.ok=1;const HH={E,R,spring,rm,CL,NI,host,flt:'g3'};
+  // open on first sight; the button closes it and opens it again (the same clock played back and forward)
+  const bt=document.createElement('button');bt.className='btn sgt';bt.type='button';bt.textContent='Close';K.after(bt);let on=false;const C=SGK(K,G,Object.assign({hold:true},HH));
+  const go=v=>{on=v;bt.textContent=v?'Close':'Open';v?C.open():C.close()};
+  if(rm){go(true)}else new IntersectionObserver((es,ob)=>{if(!es[0].isIntersecting)return;ob.disconnect();setTimeout(()=>go(true),250)}).observe(K);
+  bt.addEventListener('click',()=>go(!on))}
 };
 
 const FK=[["Animals", ["Ant", "Beluga", "Big brown bat", "Blowfly", "Bluebottle butterfly", "Bottlenose dolphin", "Bullfrog", "Canary", "Cane toad", "Cat", "Catfish", "Chicken", "Chimpanzee", "Chinchilla", "Clark's nutcracker", "Clawed frog", "Cockroach", "Coconut crab", "Cow", "Dog", "Dragonfly", "Duck", "Dung beetle", "Earthworm", "Echidna", "Elephant", "European eel", "Falcon", "Ferret", "Fire beetle", "Fruit fly", "Gerbil", "Giraffe", "Goat", "Goldfish", "Gorilla", "Green iguana", "Ground squirrel", "Guiana dolphin", "Guinea pig", "Hamster", "Hedgehog", "Honeybee", "Horse", "Jellyfish", "Jumping spider", "Killer whale", "Lamprey", "Leafcutter ant", "Leatherback turtle", "Little brown bat", "Macaque", "Mantis shrimp", "Marmoset", "Mite", "Mosquito", "Mouse", "Nematode", "Octopus", "Opossum", "Orangutan", "Ostrich", "Owl", "Owl monkey", "Ox", "Parakeet", "Parrot", "Pied flycatcher", "Pig", "Pigeon", "Pit viper", "Platypus", "Porpoise", "Python", "Rabbit", "Raccoon", "Rat", "Ray", "Rhinoceros beetle", "Salmon", "Sea lion", "Seal", "Shark", "Sheep", "Shrimp", "Silk moth", "Squid", "Starling", "Swallowtail butterfly", "Swordfish", "Tiger", "Tiger salamander", "Tree frog", "Tsetse fly", "Tuatara", "Tuna", "Vampire bat", "Wax moth", "Wedge-tailed eagle", "Woodcock", "Zebrafish"]], ["Plants", ["Evening primrose", "Mimosa", "Thale cress", "Venus flytrap"]], ["Fungi & bacteria", ["E. coli", "Fungal mycelium", "Mould"]], ["Machines", ["AI camera", "AI data centre", "AI speech model", "AI watching video", "Bat detector", "Data archive tape", "Delivery drone", "Earth-watching satellite", "Electronic nose", "Forklift", "Industrial robot arm", "Self-driving car", "Smartphone", "Space telescope", "Sports camera", "Thermal camera", "Warehouse robot"]]];const FLT=()=>{const F=$('flt');if(!F||F.children.length)return;
- /* filter: a summary says how many beings are showing; each kind is a chip that is filled when on and only outlined when off, with its count in a notch (3/4 when part of it is off). The small tile at a chip's end opens a drop-down body that flows out of the chip and lists every being inside, each one its own switch */
+ /* filter: a summary says how many beings are showing; each kind is a chip that is filled when on and only outlined when off, with its count in a notch (3/4 when part of it is off). The small tile at a chip's end opens a drop-down body that flows straight out of that chip: it opens right under the chip's own row and pushes the rows below down and lists every being inside, each one its own switch */
  const ON=new Set(FK.flatMap(k=>k[1])),TOT=ON.size;let open=-1;
  F.innerHTML=`<div class="fsum"><span>Showing</span><b class="nt" id="fN"></b><button class="fclr" id="fC">Show all</button></div><div class="fch">${FK.map((k,i)=>`<div class="fc" data-k="${i}"><button class="fn" aria-pressed="true">${k[0]}<em></em></button><button class="fd" aria-expanded="false" aria-label="What is inside ${k[0]}"><svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-3.5-1.5 0 2 3.5-1.5"/></svg></button></div>`).join('')}</div><div class="fdd" role="group" hidden><div class="fdl"></div></div>`;
  const chips=[...F.querySelectorAll('.fc')],dd=F.querySelector('.fdd'),dl=F.querySelector('.fdl');
@@ -1013,7 +1174,9 @@ const FK=[["Animals", ["Ant", "Beluga", "Big brown bat", "Blowfly", "Bluebottle 
  const C=chips.map(()=>({b:R(gB,0,0,0,0,12,CL),h:R(gH,0,0,0,0,10.5,NI),n:R(gN,0,0,0,0,6,DP),cap:R(gB,0,0,0,0,9,CL),v:1,o:0}));
  const P={b:R(gB,0,0,0,0,16,CL),neck:R(gB,0,0,0,0,6,CL),v:0};
  const cnt=i=>FK[i][1].filter(n=>ON.has(n)).length;
- const draw=()=>{const fr=F.getBoundingClientRect(),rc=e=>{const r=e.getBoundingClientRect();return{x:r.left-fr.left,y:r.top-fr.top,w:r.width,h:r.height}};
+ const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+ const draw=()=>{if(open>=0||P.v>0){const g=sm(P.v/.22);dd.style.height=(dl.offsetHeight*sm((P.v-.18)/.64)).toFixed(2)+'px';dd.style.marginTop=(6*g).toFixed(2)+'px'}  // layout first, then measure, so chips below never lag a frame behind
+  const fr=F.getBoundingClientRect(),rc=e=>{const r=e.getBoundingClientRect();return{x:r.left-fr.left,y:r.top-fr.top,w:r.width,h:r.height}};
   chips.forEach((c,i)=>{const o=C[i],a=rc(c),nb=rc(c.querySelector('em')),cp=rc(c.querySelector('.fd'));
    o.b.setAttribute('x',a.x);o.b.setAttribute('y',a.y);o.b.setAttribute('width',a.w);o.b.setAttribute('height',a.h);
    // off = outline: the hole opens from the right edge inward as the chip turns off
@@ -1021,18 +1184,44 @@ const FK=[["Animals", ["Ant", "Beluga", "Big brown bat", "Blowfly", "Bluebottle 
    o.n.setAttribute('x',nb.x);o.n.setAttribute('y',nb.y);o.n.setAttribute('width',nb.w);o.n.setAttribute('height',nb.h);o.n.setAttribute('fill',o.v>.5?DP:SL);
    o.cap.setAttribute('x',cp.x+3);o.cap.setAttribute('y',cp.y+3);o.cap.setAttribute('width',(cp.w-6)*(o.v>.5?0:1));o.cap.setAttribute('height',cp.h-6)});
   if(open<0&&P.v<.01){[P.b,P.neck].forEach(e=>e.setAttribute('width',0));return}
-  const k=open<0?P.last:open,a=rc(chips[k]),cp=rc(chips[k].querySelector('.fd')),full=rc(dd),v=ez(P.v),h=full.h*v;
+  const k=open<0?P.last:open,v=sm((P.v-.18)/.64),nv=sm(P.v/.22);dl.style.opacity=sm((P.v-.8)/.2);dl.style.transform=`translateY(${(1-sm((P.v-.8)/.2))*-4}px)`;const a=rc(chips[k]),cp=rc(chips[k].querySelector('.fd')),full=rc(dd),h=full.h;
   P.b.setAttribute('x',full.x);P.b.setAttribute('y',full.y);P.b.setAttribute('width',full.w);P.b.setAttribute('height',Math.max(0,h));
-  const nx=cp.x+cp.w/2-14;P.neck.setAttribute('x',nx);P.neck.setAttribute('width',28*Math.min(1,v*3));P.neck.setAttribute('y',a.y+a.h-8);P.neck.setAttribute('height',Math.max(0,full.y-(a.y+a.h)+16)*Math.min(1,v*4));
-  dd.style.clipPath=`inset(0 0 ${(100-100*v).toFixed(1)}% 0 round 16px)`};
- const SPC=chips.map((c,i)=>spring(v=>{C[i].v=v;draw()},.14)),SPP=spring(v=>{P.v=v;draw()},.12);
+  const nx=cp.x+cp.w/2-14;P.neck.setAttribute('x',nx);P.neck.setAttribute('width',28*nv);P.neck.setAttribute('y',a.y+a.h-8);P.neck.setAttribute('height',Math.max(0,full.y-(a.y+a.h)+16)*nv);
+  };
+ const SPC=chips.map((c,i)=>spring(v=>{C[i].v=v;draw()},.14)),SPP=(()=>{let raf=0;const DUR=1000,run=(to,done)=>{cancelAnimationFrame(raf);if(rm){P.v=to;draw();done&&done();return}const from=P.v,D=DUR*Math.abs(to-from)+1;let t0=null;
+  const st=t=>{if(t0===null)t0=t;const k=Math.min(1,(t-t0)/D);P.v=from+(to-from)*k;draw();if(k<1)raf=requestAnimationFrame(st);else done&&done()};raf=requestAnimationFrame(st)};
+  return {set:(to,done)=>run(to,done),now:v=>{cancelAnimationFrame(raf);P.v=v;draw()}}})();
+ /* drop-down on one clock (0 shut, 1 open), closing is the exact reverse: open = neck grows out of the caret, body pours down, then the names come in; close = names leave first, body drains up, neck pulls back */
  const upd=()=>{const n=ON.size;$('fN').textContent=`${n} / ${TOT}`;$('fC').hidden=n===TOT;
-  chips.forEach((c,i)=>{const k=cnt(i),all=FK[i][1].length,on=k>0;c.querySelector('em').textContent=k===all?all:`${k}/${all}`;c.querySelector('.fn').setAttribute('aria-pressed',on);c.classList.toggle('off',!on);SPC[i].set(on?1:0)});
+  chips.forEach((c,i)=>{const k=cnt(i),all=FK[i][1].length,on=k>0;c.querySelector('em').textContent=k===all?all:`${k}/${all}`;{const em=c.querySelector('em');em.style.minWidth=`calc(${String(all).length*2+1}ch + 14px)`;em.style.textAlign='center'}c.querySelector('.fn').setAttribute('aria-pressed',on);c.classList.toggle('off',!on);SPC[i].set(on?1:0)});
   dl.querySelectorAll('button').forEach(b=>{const on=ON.has(b.dataset.n);b.setAttribute('aria-pressed',on)});requestAnimationFrame(draw)};
+  /* list switches inside the drop-down: one goo body per column. A switch that is on is a filled tile; two switches on, one above the other, melt together through a neck, so runs of chosen beings read as one living strip. Turning one off opens a hole in its tile and the necks either side drain away; hover swells the tile a little. Everything sits on damped springs */
+ const ORG=gd=>{const bs=[...gd.querySelectorAll('button')];if(!bs.length)return;gd.querySelector('svg.fgo')?.remove();
+  const sv=E('svg',{class:'fgo','aria-hidden':'true'});gd.prepend(sv);
+  // its own softer goo: the kit's #g3 thresholds hard (36 -17), which steps the edges of shapes this small; a gentler ramp keeps the edge anti-aliased
+  if(!document.getElementById('gL')){const d=E('defs',{},sv),f=E('filter',{id:'gL',x:'-20%',y:'-20%',width:'140%',height:'140%','color-interpolation-filters':'sRGB'},d);E('feGaussianBlur',{stdDeviation:2.6},f);E('feColorMatrix',{values:'1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 9 -4'},f)}
+  const gB=E('g',{filter:'url(#gL)'},sv),gH=E('g',{filter:'url(#gL)'},sv);
+  const S=bs.map(b=>{const on=b.getAttribute('aria-pressed')==='true';return{b,t:{r:R(gB,0,0,0,0,5,DP),h:R(gH,0,0,0,0,3,CL),n:R(gB,0,0,0,0,4,DP)},v:on?1:0,vv:0,g:on?1:0,hv:0,hg:0,hh:0}});
+  let raf=0,last=0;const KS=150,CD=15;
+  const geo=()=>{const fr=gd.getBoundingClientRect();sv.setAttribute('width',0);sv.setAttribute('height',0);sv.setAttribute('width',gd.scrollWidth);sv.setAttribute('height',gd.scrollHeight);
+   return S.map(s=>{const r=s.b.querySelector('i').getBoundingClientRect();return{x:r.left-fr.left+gd.scrollLeft,y:r.top-fr.top+gd.scrollTop,w:r.width,h:r.height}})};
+  const draw=()=>{const G=geo();S.forEach((s,i)=>{const c=G[i],sw=4+2.4*s.hv,x=c.x-sw/2,y=c.y-sw/2,w=c.w+sw,h=c.h+sw;
+    s.t.r.setAttribute('x',x);s.t.r.setAttribute('y',y);s.t.r.setAttribute('width',w);s.t.r.setAttribute('height',h);
+    const k=Math.max(0,1-s.v),iw=(w-4.4)*k,ih=(h-4.4)*k;s.t.h.setAttribute('x',x+w/2-iw/2);s.t.h.setAttribute('y',y+h/2-ih/2);s.t.h.setAttribute('width',Math.max(0,iw));s.t.h.setAttribute('height',Math.max(0,ih));
+    const j=i+2,d=G[j];let nw=0;if(d&&S[j]){nw=Math.max(0,Math.min(s.v,S[j].v));nw=nw*nw*(3-2*nw)}   // neck to the switch below in the same column
+    if(d&&nw>.01){const ww=7*nw;s.t.n.setAttribute('x',c.x+c.w/2-ww/2);s.t.n.setAttribute('y',c.y+c.h/2);s.t.n.setAttribute('width',ww);s.t.n.setAttribute('height',d.y+d.h/2-(c.y+c.h/2))}else s.t.n.setAttribute('width',0)})};
+  const tick=t=>{const dt=Math.min(.033,(t-(last||t))/1000)||.016;last=t;let live=0;
+   S.forEach(s=>{const a=KS*(s.g-s.v)-CD*s.vv;s.vv+=a*dt;s.v+=s.vv*dt;if(Math.abs(s.g-s.v)>.002||Math.abs(s.vv)>.002)live=1;else{s.v=s.g;s.vv=0}
+    const a2=KS*(s.hg-s.hv)-CD*s.hh;s.hh+=a2*dt;s.hv+=s.hh*dt;if(Math.abs(s.hg-s.hv)>.002||Math.abs(s.hh)>.002)live=1;else{s.hv=s.hg;s.hh=0}});
+   draw();raf=live?requestAnimationFrame(tick):0;if(!live)last=0};
+  const kick=()=>{if(rm){S.forEach(s=>{s.v=s.g;s.hv=s.hg});draw();return}if(!raf)raf=requestAnimationFrame(tick)};
+  S.forEach((s,i)=>{s.b.addEventListener('pointerenter',()=>{s.hg=1;kick()});s.b.addEventListener('pointerleave',()=>{s.hg=0;kick()});
+   new MutationObserver(()=>{s.g=s.b.getAttribute('aria-pressed')==='true'?1:0;kick()}).observe(s.b,{attributes:true,attributeFilter:['aria-pressed']})});
+  const ed=()=>{if(!gd.clientHeight)return;gd.classList.toggle('more',gd.scrollHeight>gd.clientHeight+2&&gd.scrollTop+gd.clientHeight<gd.scrollHeight-2)};gd.addEventListener('scroll',ed,{passive:true});requestAnimationFrame(ed);if(window.ResizeObserver)new ResizeObserver(ed).observe(gd);gd._org=draw;requestAnimationFrame(draw)};
  const fill=i=>{dl.innerHTML=`<div class="fdh"><b>${FK[i][0]}</b><span class="nt">${cnt(i)} on</span></div><div class="fdg">${FK[i][1].map(n=>`<button data-n="${n}" aria-pressed="${ON.has(n)}"><i></i>${n}</button>`).join('')}</div>`;
-  dl.querySelectorAll('.fdg button').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.n;ON.has(n)?ON.delete(n):ON.add(n);dl.querySelector('.fdh .nt').textContent=cnt(i)+' on';upd()}))};
- const setOpen=i=>{chips.forEach((c,k)=>c.querySelector('.fd').setAttribute('aria-expanded',k===i));if(i<0){P.last=open;open=-1;SPP.set(0);setTimeout(()=>{if(open<0)dd.hidden=true},rm?0:500);return}
-  const was=open;open=i;fill(i);dd.hidden=false;dd.style.setProperty('--ax',(chips[i].offsetLeft)+'px');if(was>=0&&was!==i){SPP.now(.35);SPP.set(1)}else{rm?SPP.now(1):SPP.set(1)}};
+  dl.querySelectorAll('.fdg button').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.n;ON.has(n)?ON.delete(n):ON.add(n);dl.querySelector('.fdh .nt').textContent=cnt(i)+' on';upd()}));ORG(dl.querySelector('.fdg'))};
+ const setOpen=i=>{chips.forEach((c,k)=>c.querySelector('.fd').setAttribute('aria-expanded',k===i));if(i<0){P.last=open;open=-1;SPP.set(0,()=>{if(open<0){dd.hidden=true;draw()}});return}
+  const was=open;open=i;fill(i);dd.hidden=true;{const top=chips[i].offsetTop;chips.filter(c=>c.offsetTop===top).pop().after(dd)}dd.style.height='0px';dd.hidden=false;dd.style.setProperty('--ax',(chips[i].offsetLeft)+'px');if(was>=0&&was!==i){SPP.now(.2);SPP.set(1)}else{rm?SPP.now(1):SPP.set(1)}};
  chips.forEach((c,i)=>{c.querySelector('.fn').addEventListener('click',()=>{const all=FK[i][1],on=cnt(i)>0;all.forEach(n=>on?ON.delete(n):ON.add(n));if(open===i)fill(i);upd()});
   c.querySelector('.fd').addEventListener('click',()=>setOpen(open===i?-1:i))});
  $('fC').addEventListener('click',()=>{FK.forEach(k=>k[1].forEach(n=>ON.add(n)));if(open>=0)fill(open);upd()});
@@ -1049,6 +1238,139 @@ const TGL=()=>document.querySelectorAll('.tg').forEach(l=>{const s=l.querySelect
   if(Math.abs(tL-L)+Math.abs(tR-Rr)<.05){L=tL;Rr=tR;paint();raf=0;return}paint();raf=requestAnimationFrame(step)};
  const go=jump=>{[tL,tR]=l.dataset.on==='1'?ON:OFF;if(jump||rm){L=tL;Rr=tR;paint();return}if(!raf)raf=requestAnimationFrame(step)};
  go(1);new MutationObserver(()=>go()).observe(l,{attributes:true,attributeFilter:['data-on']})});
-const go=()=>{TR();SG2();FLT();org();pv();cam();TGL()};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);
+/* optical centring: a label is centred by its ink, not by its text box. Words are centred on their capital height (descenders hang below, as in type); a lone symbol such as an arrow is centred on its own drawn shape */
+const OC=()=>{const cv=document.createElement('canvas').getContext('2d');
+ document.querySelectorAll('.btn').forEach(b=>{if(b.dataset.oc||!b.offsetWidth)return;b.dataset.oc=1;
+  [...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const s=document.createElement('span');n.replaceWith(s);s.append(n)}});
+  b.querySelectorAll(':scope>span').forEach(sp=>{const t=sp.textContent;if(!t.trim())return;const cs=getComputedStyle(sp);sp.style.display='inline-block';
+   cv.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;if('letterSpacing' in cv)cv.letterSpacing=cs.letterSpacing;
+   const m=cv.measureText(t),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent;
+   const dx=m.width/2-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2-(-m.actualBoundingBoxLeft)*0;
+   const inkL=-m.actualBoundingBoxLeft,inkR=m.actualBoundingBoxRight,shiftX=m.width/2-(inkL+inkR)/2;
+   const word=/[A-Za-z0-9]/.test(t),cap=cv.measureText('H').actualBoundingBoxAscent;
+   let inkTop=-cap,inkBot=0;if(!word){const fs=parseFloat(cs.fontSize),S=4,W=Math.ceil(m.width*S+20),Hh=Math.ceil(fs*3*S),c2=document.createElement('canvas');c2.width=W;c2.height=Hh;const x2=c2.getContext('2d');x2.font=`${cs.fontStyle} ${cs.fontWeight} ${fs*S}px ${cs.fontFamily}`;x2.fillText(t,10,fs*2*S);
+     const dt=x2.getImageData(0,0,W,Hh).data;let y0=1e9,y1=-1;for(let y=0;y<Hh;y++)for(let x=0;x<W;x++)if(dt[(y*W+x)*4+3]>110){if(y<y0)y0=y;if(y>y1)y1=y}if(y1>=0){inkTop=(y0-fs*2*S)/S;inkBot=(y1+1-fs*2*S)/S}}
+   const lh=parseFloat(cs.lineHeight)||sp.offsetHeight,boxMid=(fd-fa)/2,shiftY=boxMid-(inkTop+inkBot)/2;
+   sp.style.transform=`translate(${shiftX.toFixed(2)}px,${shiftY.toFixed(2)}px)`})})};
+/* search field: the tile is slate while the bar is empty and fills with light as soon as there is something to send.
+   Sending (Enter or the tile): the words are wrapped in a light drop, the drop runs along the bar into the tile and melts into it,
+   the tile swells once as it takes them in, the arrow leaves to the right and comes back from the left, and the bar is empty again */
+const SRCH=()=>{const f=document.querySelector('.fld');if(!f||f.dataset.v2)return;f.dataset.v2=1;const q=f.querySelector('input'),bt=f.querySelector('button');
+ const ar=document.createElement('span');ar.textContent=bt.textContent;bt.textContent='';bt.append(ar);ar.style.display='inline-block';
+ bt.style.background='transparent';bt.style.display='grid';bt.style.placeItems='center';f.style.position='relative';
+ [q,bt].forEach(e=>{e.style.position='relative';e.style.zIndex=1});
+ const sv=E('svg',{class:'gb','aria-hidden':'true'});f.prepend(sv);sv.style.zIndex=0;const g=E('g',{filter:'url(#g3)'},sv);
+ const tile=R(g,0,0,0,0,10,SL),drop=R(g,0,0,0,0,10,CL);
+ const fly=document.createElement('span');fly.setAttribute('aria-hidden','true');Object.assign(fly.style,{position:'absolute',zIndex:2,pointerEvents:'none',whiteSpace:'pre',font:getComputedStyle(q).font,color:NI,opacity:0});f.append(fly);
+ const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>{const A=hx(a),B=hx(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
+ const box=e=>{const s=sv.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height}};
+ let rd=0,sw=0;const tileDraw=()=>{const b=box(bt),d=4*sw;tile.setAttribute('x',b.x-d);tile.setAttribute('y',b.y-d);tile.setAttribute('width',b.w+2*d);tile.setAttribute('height',b.h+2*d);tile.setAttribute('fill',mix(SL,CL,rd));ar.style.color=rd>.5?NI:CL};
+ const sR=spring(v=>{rd=v;tileDraw()},.16),sS=spring(v=>{sw=v;tileDraw()},.22);sR.now(0);sS.now(0);
+ q.addEventListener('input',()=>sR.set(q.value.trim()?1:0));addEventListener('resize',tileDraw);
+ const cv=document.createElement('canvas').getContext('2d');let busy=0;
+ const send=()=>{const t=q.value.trim();if(busy)return;if(!t){if(!rm){sS.set(.6);setTimeout(()=>sS.set(0),140)}q.focus();return}busy=1;
+  cv.font=getComputedStyle(q).font;const w=cv.measureText(q.value).width,ib=box(q),b=box(bt),x0=ib.x-10,w0=Math.min(w,ib.w)+20,cy=ib.y+ib.h/2;
+  fly.textContent=q.value;Object.assign(fly.style,{left:q.offsetLeft+'px',top:q.offsetTop+'px',lineHeight:q.offsetHeight+'px',opacity:1,transform:'none',color:CL,transition:'color .18s'});
+  q.value='';q.classList.add('snd');requestAnimationFrame(()=>fly.style.color=NI);
+  if(rm){fly.style.opacity=0;sR.set(0);q.classList.remove('snd');busy=0;return}
+  const ez=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eo=x=>1-Math.pow(1-x,3),cl=x=>Math.max(0,Math.min(1,x)),t0=performance.now(),A=200,B=380,C=330;let pulsed=0;
+  const fr=now=>{const e=now-t0;
+   if(e<A){const p=eo(e/A),h=34*p;drop.setAttribute('x',x0);drop.setAttribute('width',w0);drop.setAttribute('y',cy-h/2);drop.setAttribute('height',h)}
+   else if(e<A+B){const p=ez((e-A)/B),x=x0+(b.x-x0)*p,ww=w0+(b.w-w0)*p,h=34+(b.h*.8-34)*p;drop.setAttribute('x',x);drop.setAttribute('width',ww);drop.setAttribute('y',cy-h/2);drop.setAttribute('height',h);
+    fly.style.transform=`translateX(${(x-x0)}px)`;fly.style.opacity=1-cl(p*1.6)}
+   else{drop.setAttribute('width',0);fly.style.opacity=0;if(!pulsed){pulsed=1;sS.set(1);setTimeout(()=>sS.set(0),150);sR.set(0)}
+    const p=cl((e-A-B)/C),out=cl(p/.45),back=cl((p-.45)/.55);ar.style.transform=p<.45?`translateX(${18*eo(out)}px)`:`translateX(${-18*(1-eo(back))}px)`;ar.style.opacity=p<.45?1-out:back}
+   if(e<A+B+C)requestAnimationFrame(fr);else{ar.style.transform='';ar.style.opacity=1;busy=0}};requestAnimationFrame(fr);setTimeout(()=>q.classList.remove('snd'),A+B)};
+ f.addEventListener('submit',e=>{e.preventDefault();send()});bt.type='submit';tileDraw()};
+/* ---------- two more sliders and a loader with an end (kit version 27) ---------- */
+const MORE=()=>{const G0=p=>E('g',{filter:'url(#fb)'},p);const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=v=>{v=cl(v);return v*v*(3-2*v)};
+ const notch=(p,txt)=>{const g=E('g',{},p),r=R(g,0,0,0,24,6,DP),t=E('text',{y:12.5,'text-anchor':'middle','dominant-baseline':'central','font-size':12,'font-family':'"JetBrains Mono",monospace','font-weight':500,fill:CL},g);
+  const set=(x,y,s)=>{t.textContent=s;const w=Math.max(30,s.length*7.6+16);r.setAttribute('x',x-w/2);r.setAttribute('y',y);r.setAttribute('width',w);t.setAttribute('x',x);t.setAttribute('y',y+12.5)};return set};
+ // shared input: drag, click and arrow keys move a 1-10 value; the drawing follows on a spring
+ const input=(sv,read,val,setv)=>{const pick=e=>{const r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,x=(e.clientX-r.left)/r.width*vb.width;setv(read(x))};
+  sv.addEventListener('pointerdown',e=>{e.preventDefault();sv.setPointerCapture(e.pointerId);pick(e);sv.onpointermove=pick});sv.addEventListener('pointerup',()=>sv.onpointermove=null);
+  sv.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowRight'||k==='ArrowUp'){setv(val()+1);e.preventDefault()}if(k==='ArrowLeft'||k==='ArrowDown'){setv(val()-1);e.preventDefault()}})};
+
+ /* Slider · Reach: from you, a strand reaches out tile by tile. Every tile has its own spring:
+    reaching further, each new tile buds out of the one before it (slides out of it, swells, overshoots a little and settles), one after another;
+    drawing back, the far tiles are pulled back into their neighbours first. The end tile is the handle: it is a little larger, and the size passes
+    to the new end as it moves. A soft swell runs along the strand from you to the end each time the value changes */
+ {const sv=$('sl2');if(sv&&!sv.children.length){const g=E('g',{filter:'url(#g3)'},sv),T=E('g',{},sv),N=10,X0=58,ST=29,CY=60,U=22,HB=8;
+  const you=R(g,8,CY-18,36,36,10,CL),nk=[...Array(N)].map(()=>R(g,0,0,0,0,6,CL)),cells=[...Array(N)].map(()=>R(g,0,0,0,0,7,CL)),dots=[...Array(N)].map((_,i)=>R(T,X0+i*ST-3,CY-3,6,6,2,SL));
+  const yl=E('text',{x:26,y:CY+1,'text-anchor':'middle','dominant-baseline':'central','font-size':11,'font-weight':600,fill:DP},T);yl.textContent='You';
+  let val=4;const S=[...Array(N)].map((_,i)=>({f:i<val?1:0,v:0,t:i<val?1:0,at:0,h:i===val-1?1:0,hv:0,ht:i===val-1?1:0}));let wave=-1e9,raf=0,last=0;
+  const K=170,C=13,KH=120,CH=14;  // tile spring (slight overshoot) and handle spring
+  const draw=now=>{const age=now-wave;let px=26;for(let i=0;i<N;i++){const s=S[i],f=Math.max(0,s.f),x0=X0+i*ST,x=px+(x0-px)*Math.min(1,f),sw=age<900?3.2*Math.exp(-Math.pow((age-i*55)/110,2)):0,
+     z=f>.01?(U*(.45+.55*Math.min(1.08,f))+HB*s.h+sw):0;
+    const c=cells[i];c.setAttribute('x',x-z/2);c.setAttribute('y',CY-z/2);c.setAttribute('width',z);c.setAttribute('height',z);
+    const nh=(9+sw*.6)*Math.min(1,f*1.4),n=nk[i];n.setAttribute('x',px);n.setAttribute('y',CY-nh/2);n.setAttribute('width',f>.01?Math.max(0,x-px):0);n.setAttribute('height',nh);
+    dots[i].style.opacity=1-Math.min(1,f*1.6);if(f>.01)px=x}};
+  const tick=now=>{const dt=Math.min(.033,(now-(last||now))/1000)||.016;last=now;let live=now-wave<900;
+   S.forEach(s=>{if(now>=s.at){const a=K*(s.t-s.f)-C*s.v;s.v+=a*dt;s.f+=s.v*dt}if(Math.abs(s.t-s.f)>.002||Math.abs(s.v)>.002||now<s.at)live=1;else{s.f=s.t;s.v=0}
+    const ah=KH*(s.ht-s.h)-CH*s.hv;s.hv+=ah*dt;s.h+=s.hv*dt;if(Math.abs(s.ht-s.h)>.002||Math.abs(s.hv)>.002)live=1;else{s.h=s.ht;s.hv=0}});
+   draw(now);raf=live?requestAnimationFrame(tick):0;if(!live)last=0};
+  const setv=n=>{n=cl(Math.round(n),1,N);if(n===val)return;const old=val;val=n;sv.setAttribute('aria-valuenow',n);$('sl2V').textContent=String(n).padStart(2,'0')+' / 10';
+   const now=performance.now();S.forEach((s,i)=>{const on=i<n?1:0;if(on!==s.t){s.t=on;s.at=now+(on?(i-old)*75:(old-1-i)*55)}s.ht=i===n-1?1:0});wave=now;
+   if(rm){S.forEach(s=>{s.f=s.t;s.h=s.ht});draw(now)}else if(!raf)raf=requestAnimationFrame(tick)};
+  draw(performance.now());input(sv,x=>(x-X0)/ST+1,()=>val,setv)}}
+
+ /* Slider · Rise: ten columns step up like the intro staircase. Light ink rises in each column up to the value, column after column; moving down, it drains from the top column first */
+ {const sv=$('sl3');if(sv&&!sv.children.length){const g=E('g',{},sv),gF=E('g',{filter:'url(#g3)'},sv),T=E('g',{},sv),N=10,X0=10,CW=27,GP=7,BT=146;
+  gF.setAttribute('filter','url(#fb)');const H=i=>26+i*9.5,col=[...Array(N)].map((_,i)=>R(g,X0+i*(CW+GP),BT-H(i),CW,H(i),8,SL)),ink=[...Array(N)].map(()=>R(gF,0,0,0,0,0,CL)),br=[...Array(N)].map(()=>R(gF,0,0,0,0,0,CL)),nt=notch(T,'');
+  let val=6;
+  // lit columns are not separate bars: they fuse into one stepped body, like the sense list, each step joined to the next with a soft concave corner
+  const F=i=>i<N?sm((v_-i)*1.15-.08):0;let v_=0;
+  const draw=v=>{v_=v;ink.forEach((r,i)=>{const f=F(i),h=H(i)*f,x=X0+i*(CW+GP);r.setAttribute('x',x);r.setAttribute('y',BT-h);r.setAttribute('width',CW);r.setAttribute('height',h);
+    const j=Math.min(f,F(i+1)),bh=H(i)*j;br[i].setAttribute('x',x+CW-1);br[i].setAttribute('y',BT-bh);br[i].setAttribute('width',i<N-1&&j>.01?GP+2:0);br[i].setAttribute('height',bh)});
+   const k=cl(v-1,0,N-1),i0=Math.floor(k),fr=k-i0,x=X0+(i0+fr)*(CW+GP)+CW/2,top=BT-(H(i0)+(H(Math.min(N-1,i0+1))-H(i0))*fr)};
+  const sp=spring(draw,.09);sp.now(val);
+  const setv=n=>{n=cl(Math.round(n),1,N);if(n===val)return;val=n;sv.setAttribute('aria-valuenow',n);$('sl3V').textContent=String(n).padStart(2,'0')+' / 10';rm?sp.now(n):sp.set(n)};
+  input(sv,x=>(x-X0)/(CW+GP)+.5,()=>val,setv)}}
+
+ /* Loader · with an end: the same stepped tiles as the endless loader, laid out as a path of eight. Each new tile slides out of
+    the one before it (stepping up or down) and melts into the body, so the body grows tile by tile toward a known end.
+    At the end the steps settle into one straight body; after a pause it draws back into the first tile and runs again */
+ {const sv=$('ld2');if(sv&&!sv.children.length){const u=30,N=8,ox=10,oy=16,gS=E('g',{},sv),g=G0(sv),pos=i=>[ox+i*u,oy+(((i+1)%4)<2?0:u)];
+  const slot=[...Array(N)].map((_,i)=>{const[x,y]=pos(i);return R(gS,x+11,y+11,8,8,2.5,SL)}),tl=[...Array(N)].map(()=>E('rect',{x:0,y:0,width:0,height:0,fill:CL},g));
+  const prog=t=>{const k=[[0,0],[.18,.24],[.55,.5],[.75,.64],[1,1]];for(let i=1;i<k.length;i++)if(t<=k[i][0]){const a=k[i-1],b=k[i],q=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*sm(q)}return 1};
+  const RUN=5600,SET=700,HOLD=1100,BACK=800;let t0=null;
+  const put=(i,x,y,z)=>{const r=tl[i];r.setAttribute('x',x+(u-z)/2-.4);r.setAttribute('y',y+(u-z)/2-.4);r.setAttribute('width',z>0?z+.8:0);r.setAttribute('height',z>0?z+.8:0)};
+  const draw=(p,flat,back)=>{for(let i=0;i<N;i++){const[x,y]=pos(i),[px,py]=i?pos(i-1):pos(0),f=i===0?sm(p*N*3):sm(p*N-i+.15);
+    let X=px+(x-px)*f,Y=py+(y-py)*f;const fy=oy+u/2;Y=Y+(fy-Y)*flat*(f>0?1:0);   // flat: every step settles onto one line
+    if(back>0){const k=sm(back/.75-(N-1-i)/N*.35);X=X+(ox-X)*k;Y=Y+(fy-Y)*k}   // draws back into the first tile, far end first
+    put(i,X,Y,f>0.001?u*(1-sm((back-.72)/.28)):0);slot[i].style.opacity=Math.max((1-f)*(1-flat),sm((back-.6)/.4))}};
+  const frame=now=>{if(t0===null)t0=now;const t=now-t0;let p,flat=0,back=0;
+   if(t<RUN)p=prog(t/RUN);else if(t<RUN+SET){p=1;flat=sm((t-RUN)/SET)}else if(t<RUN+SET+HOLD){p=1;flat=1}else if(t<RUN+SET+HOLD+BACK){p=1;flat=1;back=(t-RUN-SET-HOLD)/BACK}else{t0=now;p=0}
+   draw(p,flat,back);sv.setAttribute('aria-valuenow',Math.round(p*100));if(!rm)requestAnimationFrame(frame)};
+  if(rm)draw(.62,0,0);else requestAnimationFrame(frame)}}
+
+ /* Loader · with an end, gathered: nine tiles fill a 3x3 square in a spiral from the outer corner inward, each budding out of the one
+    before it. The last tile closes the centre and the square settles into one block; then it draws back into the corner and runs again */
+ {const sv=$('ld3');if(sv&&!sv.children.length){const u=30,ox=20,oy=8,gS=E('g',{},sv),g=G0(sv),ORD=[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,1],[1,1]],N=9,pos=i=>[ox+ORD[i][0]*u,oy+ORD[i][1]*u];
+  const slot=ORD.map((_,i)=>{const[x,y]=pos(i);return R(gS,x+11,y+11,8,8,2.5,SL)}),tl=ORD.map(()=>E('rect',{x:0,y:0,width:0,height:0,fill:CL},g));
+  const prog=t=>{const k=[[0,0],[.2,.2],[.5,.42],[.8,.7],[1,1]];for(let i=1;i<k.length;i++)if(t<=k[i][0]){const a=k[i-1],b=k[i],q=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*sm(q)}return 1};
+  const RUN=5400,SET=600,HOLD=1000,BACK=900;let t0=null;
+  const draw=(p,set,back)=>{for(let i=0;i<N;i++){const[x,y]=pos(i),[px,py]=i?pos(i-1):pos(0),f=i===0?sm(p*N*3):sm(p*N-i+.15);
+    let X=px+(x-px)*f,Y=py+(y-py)*f,z=u+4*set;            // set: tiles swell a little so the square reads as one block
+    if(back>0){const k=sm(back/.75-(N-1-i)/N*.35);X+=(ox-X)*k;Y+=(oy-Y)*k;z=z*(1-sm((back-.72)/.28))}
+    const r=tl[i];if(f>.001&&z>0){r.setAttribute('x',X+(u-z)/2-.4);r.setAttribute('y',Y+(u-z)/2-.4);r.setAttribute('width',z+.8);r.setAttribute('height',z+.8)}else r.setAttribute('width',0);
+    slot[i].style.opacity=Math.max(1-f,sm((back-.6)/.4))}};
+  const frame=now=>{if(t0===null)t0=now;const t=now-t0;let p=1,set=0,back=0;
+   if(t<RUN)p=prog(t/RUN);else if(t<RUN+SET)set=sm((t-RUN)/SET);else if(t<RUN+SET+HOLD)set=1;else if(t<RUN+SET+HOLD+BACK){set=1;back=(t-RUN-SET-HOLD)/BACK}else{t0=now;p=0}
+   draw(p,set,back);sv.setAttribute('aria-valuenow',Math.round(p*100));if(!rm)requestAnimationFrame(frame)};
+  if(rm)draw(.6,0,0);else requestAnimationFrame(frame)}}
+};
+/* bento layout for the component grids: panels are dealt into columns once (shortest column first, in page order) and only re-dealt when the number of columns changes */
+const BENTO=()=>{document.querySelectorAll('.comp').forEach(c=>{const items=[...c.children].filter(e=>e.tagName==='DIV'&&!e.classList.contains('bc'));if(!items.length)return;c.classList.add('bn');let n0=0;
+ const deal=force=>{const W=c.clientWidth,n=Math.max(1,Math.min(4,Math.floor((W+16)/316)));if(n===n0&&!force)return;const hs=items.map(it=>it.offsetHeight||300);n0=n;const cols=[...Array(n)].map(()=>{const d=document.createElement('div');d.className='bc';return d}),h=Array(n).fill(0);
+  items.forEach((it,i)=>{const k=h.indexOf(Math.min(...h));cols[k].appendChild(it);h[k]+=hs[i]+16});c.replaceChildren(...cols)};
+ deal();deal(true);setTimeout(()=>deal(true),400);addEventListener('resize',()=>deal())/* second pass: heights measured at the panel's real width */})};
+/* one button takes you from the kit to the real website (site.html, same artifact) and back */
+const ONSITE=()=>{if(document.getElementById('kvSw'))return;
+ const fr=document.createElement('iframe');fr.id='siteFr';fr.title='By Our Own Measure website';document.body.appendChild(fr);
+ const bt=document.createElement('button');bt.id='kvSw';bt.type='button';document.body.appendChild(bt);
+ let on=0;const set=v=>{on=v;if(v&&!fr.src)fr.src='../final-w4/by-our-own-measure.html';document.documentElement.classList.toggle('m-site',!!v);bt.textContent=v?'Back to the kit':'Show the components on the website';if(v)setTimeout(()=>fr.focus(),500)};
+ bt.addEventListener('click',()=>set(on?0:1));addEventListener('keydown',e=>{if(e.key==='Escape'&&on)set(0)});set(0)};
+const go=()=>{MORE();ONSITE();BENTO();TR();SG2();FLT();org();pv();cam();TGL();OC();SRCH()};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);
 })();
 </script>
