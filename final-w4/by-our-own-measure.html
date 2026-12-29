@@ -1,6 +1,6 @@
 <!doctype html><html lang="en" class="tY"><head>
 <script>/* portfolio only: the nav gets a "UI kit" block that opens the components page */window.__kitURL='../final-w3/components.html'</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>By Our Own Measure</title><meta name="claude:search" content="By Our Own Measure is an interactive web piece about how people measure other minds by human senses. A three-frame scrolling intro shows a strict grid that twists and then comes apart, followed by a map of measured senses and a generative pattern for each being. Dark navy ground with thin light grid lines.">
+<title>By Our Own Measure</title><meta name="claude:search" content="By Our Own Measure is an interactive web piece about how people measure other minds by human senses. A three-frame scrolling intro starts from the visitor's own hearing, uses it to measure five animals to scale, then lets the measured boxes come loose, followed by a map of measured senses and a generative pattern for each being. Dark navy ground with thin light grid lines.">
 <script>document.documentElement.classList.add('tY')</script><style>#nav:not(.mod){visibility:hidden!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -762,9 +762,9 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
 <div class="frs" id="frs"><i class="half" aria-hidden="true"></i><i class="plain" aria-hidden="true"></i>
   <canvas id="igc" aria-hidden="true"></canvas><canvas id="fcv" aria-hidden="true" hidden></canvas>
   <div id="itx">
-    <section class="im"><h2><span>We want to understand other&nbsp;minds.</span></h2><p><span>What does another being feel? What does it notice? To find out, we watch it closely and measure what we&nbsp;see.</span></p></section>
-    <section class="im"><h2><span>But the only measure we have is our&nbsp;own.</span></h2><p><span>Everything we record comes through our own senses. So we learn what a being does: the habits it keeps and the rules it follows. These we can learn&nbsp;well.</span></p></section>
-    <section class="im"><h2><span>Their thoughts remain out of&nbsp;reach.</span></h2><p><span>Knowing every habit is not the same as knowing a thought. What we believed we understood may not hold. Still, we keep trying, because we want to&nbsp;connect.</span></p></section>
+    <section class="im"><h2><span><i>This is everything you&nbsp;can&nbsp;hear.</i></span></h2><p><span><i>From the lowest hum to the highest whistle. Past the right edge a sound can be loud, and you will not notice&nbsp;it.</i></span></p></section>
+    <section class="im"><h2><span><i>A wax moth can hear fifteen times&nbsp;higher.</i></span></h2><p><span><i>Each box is everything you hear, drawn to scale. We measure every other being with it, because our own measure is the only one we&nbsp;have.</i></span></p></section>
+    <section class="im"><h2><span><i>We can’t know what the moth&nbsp;hears.</i></span></h2><p><span><i>We can count how high its hearing goes, but not what it is like to hear that way. We keep reaching, because we want to&nbsp;connect.</i></span></p></section>
   </div>
 </div>
 <button class="skp" id="skp" tabindex="-1" aria-hidden="true">By Our Own Measure</button>
@@ -1493,175 +1493,94 @@ const setF=n=>{fStep=n;fT0=performance.now();$('boot').dataset.f=n},adv=d=>{if(b
   gA+=dy;if(Math.abs(gA)>=18){gL=true;gM=a;if(now-gS<480)return;gS=now;fLock=0;adv(gA>0?1:-1)}},{passive:true})}let ty0=null;$('boot').addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});$('boot').addEventListener('touchmove',e=>{if(ty0==null)return;const dy=ty0-e.touches[0].clientY;if(Math.abs(dy)>40){ty0=null;fLock=0;adv(dy>0?1:-1)}},{passive:true});
 $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('keydown',e=>{if(began)return;if(['ArrowDown','PageDown',' ','Enter','ArrowRight'].includes(e.key)){if(e.target.closest&&e.target.closest('button'))return;e.preventDefault();fLock=0;adv(1)}else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){fLock=0;adv(-1)}});
 
-/* ---- intro, rebuilt 2026-12-14: ONE grid carried through three frames.
-   1 the strict grid we believe in  2 the same grid twists, texture comes into its cells  3 it comes apart into pieces.
-   The words sit in spaces cut out of the grid along its own lines; the letters stay straight, the spaces move with the grid. ---- */
+/* ---- intro, rebuilt 2026-12-28: the visitor's own hearing is the ruler, and one grid carries it through three frames.
+   1 the whole screen is what you can hear, 0 to 20 kHz  2 that screen shrinks to one box, and the box measures five other beings to scale
+   3 the boxes past yours come loose: the number is known, the hearing is not, and your lines stop short of them.
+   Every figure is read from SENSES, the same rows the map draws. ---- */
 (function(){
   const boot=$('boot'),cvs=$('igc'),x=cvs.getContext('2d'),IM=[...document.querySelectorAll('#itx .im')];
-  const RMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const INK=[232,236,244],AMB=[255,181,71],BG='#101827';
-  const rgba=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')',cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=v=>{v=cl(v);return v*v*(3-2*v)},io=v=>{v=cl(v);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2};
-  let W=0,H=0,d=1,NX=0,NY=0,cs=0,X0=0,Y0=0,MT=null,MB=null,HR=[],HA=[],CB=[],HRS=[],SEGS=[],SEG=[],TC=[],PX=null,PY=null,EX=0,EY=0,SW=1,XS=[],PCS=[[],[],[]];
-  let ph=0,phA=0,phB=0,tA=0,tD=1,tgt=0,WP=0,PN=0,BR=0,SQ=0,CL=0,SP=0,sec=0,KN=[0,0],CE=[0,0];
-  // creases of the cloth, from the first intro: centre, angle, half-length, width, strength
-  const FOLDS=[[.24,.53,.12,.26,.09,1.35],[.43,.61,-.65,.2,.08,1.25],[.62,.46,.18,.3,.1,1.1],[.14,.3,1.25,.24,.1,.9],[.78,.62,.04,.22,.09,.9],[.36,.2,1.7,.22,.08,.8],[.55,.84,-.3,.26,.09,.95],[.82,.25,2.2,.2,.08,.8]];
-  // how calm the grid stays here: 1 inside a text space, falling to 0 seven cells away
-  const calm=(i,j)=>{let m=0;for(const r of CB){const dx=Math.max(r.a-i,0,i-(r.a+r.w)),dy=Math.max(r.r-j,0,j-(r.r+r.h)),g=1-sm(Math.hypot(dx,dy)/4.5);if(g>m)m=g}return m};
-  // the pointer: where it rests, the sheet swells a little, as if something under it pushed up (the same swelling as on the measure card).
-  // the swelling follows the pointer on a soft spring and leans the way the pointer moves; it never reaches into the words
-  let HX=0,HY=0,HVX=0,HVY=0,HS=0,HT=0,MXp=0,MYp=0,HON=1,HR2=1,HAM=0,HDX=0,HDY=0,hT=0;
-  const hov=(q,i,j)=>{if(!HON||HS<.004)return q;const dx=q[0]-HX,dy=q[1]-HY,g=Math.exp(-(dx*dx+dy*dy)/HR2);if(g<.004)return q;const k=g*HS*(1-calm(i,j));q[0]+=(dx*HAM+HDX)*k;q[1]+=(dy*HAM+HDY)*k;return q};
-  // where grid point (i,j), in cells, lands on screen
-  const P=(i,j)=>{const sx=X0+i*cs,sy=Y0+j*cs;if(WP<=.0005&&CL<=.0005)return hov([sx,sy],i,j);
-    const ar=NX/NY,U=i/NY,V=j/NY;let X=U,Y=V;
-    for(const f of FOLDS){const dx=U-f[0]*ar,dy=V-f[1],c=Math.cos(f[2]),s=Math.sin(f[2]),al=dx*c+dy*s,dn=-dx*s+dy*c,a=WP*f[5]*1.2*(1+.08*Math.sin(sec*.5+f[0]*9))*Math.exp(-dn*dn/(f[4]*f[4]))*Math.exp(-al*al/(f[3]*f[3])),sh=-dn*a;X+=-s*sh;Y+=c*sh}
-    X+=WP*(.012*Math.sin(V*9+U*3)+.007*Math.sin(V*17-U*5+sec*.2));Y+=WP*(.012*Math.sin(U*8+V*4)+.007*Math.sin(U*15+V*7-sec*.17));
-    // the twist: toward the right the sheet turns over on its long axis and is seen in perspective
-    const s=sm((U/ar*.8+V*.2-.34)/.66),th=WP*.95*s,pv=.56,yr=Y-pv,z=yr*Math.sin(th),pf=1/(1+z*.62),xc=ar*.42;
-    X=xc+(X-xc)*pf+WP*s*s*.05;Y=pv+yr*Math.cos(th)*pf-WP*s*s*.07;
-    // the knot: the level lines on one side are drawn together into one point and fan out again
-    if(PN>.001){const ku=KN[0]/NY,kv=KN[1]/NY,k=PN*1.05*Math.exp(-Math.pow((U-ku)/.26,2))*Math.exp(-Math.pow((V-kv)/.24,2));Y+=(kv-Y)*k;X+=(ku-X)*k*.15}
-    // where the structure gives way: everything nearby is pulled toward one centre and wrung around it
-    if(CL>.001){const cu=CE[0]/NY,cv=CE[1]/NY,dx=cu-X,dy=cv-Y,dd=Math.hypot(dx,dy),k=CL*.34*Math.exp(-dd*dd/.07);X+=dx*k;Y+=dy*k;const a=Math.atan2(dy,dx),w=Math.exp(-dd*dd/.3);X+=CL*.04*w*Math.sin(a*5+dd*20);Y+=CL*.04*w*Math.cos(a*4+dd*18)}
-    const k=1-.74*calm(i,j),A=NY*cs;return hov([sx+(X0+X*A-sx)*k,sy+(Y0+Y*A-sy)*k],i,j)};
-  const P0=(i,j)=>{HON=0;const q=P(i,j);HON=1;return q}; // the same place with the pointer left out: the words, the knot and the centre hold still
-  // how far a piece at (i,j) has come apart: order holds at the top left, gives way toward the bottom right
-  const cdist=(i,j)=>Math.hypot(i-CE[0],j-CE[1])/NY; // how far from the centre of the collapse, in screen heights
-  let HB=[];const inHole=(px,py)=>{for(const b of HB)if(px>b[0]&&px<b[1]&&py>b[2]&&py<b[3])return true;return false}; // HB: this frame's gaps on screen, worked out once per drawing
+  const INK='232,236,244',HUE='142,130,255',BG='#101827',TAU=6.283;
+  const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,io=v=>{v=cl(v);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2},mix=(a,b,k)=>a+(b-a)*k;
+  const HI=SENSES.find(s=>s.id==='hi'),MAX=HI.h,khz=n=>HI.rows.find(r=>r[0]===n)[1];
+  const ROWS=[['You',MAX],...['Dog','Cat','Little brown bat','Bottlenose dolphin','Wax moth'].map(n=>[n,khz(n)])].map(([n,v])=>({n,v,r:v/MAX}));
+  const FAR=ROWS[ROWS.length-1].r; // how many of you the furthest one takes: this sets the scale of frame 2
+  // where each one drifts to in frame 3, as parts of the screen
+  const WIDE=[[.15,.78],[.45,.84],[.57,.6],[.74,.81],[.61,.25],[.86,.5]],TALL=[[.13,.9],[.52,.92],[.5,.77],[.83,.87],[.21,.62],[.75,.61]];
+  let W=0,H=0,d=1,wide=true,X0=0,Y0=0,GW=0,GH=0,cs=0,U=0,RH=0,PI=0,RY=0,BX=[];
+  let ph=0,phA=0,phB=0,tA=0,tD=1,tgt=0,sec=0,px=0,py=0,pin=false,SX=.3,SW=0;
 
-  const lay=()=>{d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cvs.width=Math.round(W*d);cvs.height=Math.round(H*d);
-    const wide=W>760,bar=wide?86:64,m=Math.max(16,Math.round(W*.022)),c0=Math.max(17,Math.min(31,W/48));
-    NX=Math.floor((W-2*m)/c0);NX-=NX%3;cs=(W-2*m)/NX;NY=Math.floor((H-bar-m)/cs);NY-=NY%3;X0=m;Y0=bar+((H-bar-m)-NY*cs)/2;
-    // type is set on the grid: one title line is two cells tall, one body line is one cell (a cell and a half when cells are small)
-    const tf=cs*1.8,tl=cs*2,bf=cl(cs*.62,15,20),bl=cs>=25?cs:cs*1.5;
-    const tw=Math.min(wide?24:NX-3,NX-3),bw=Math.min(wide?18:NX-3,NX-3);let tLines=1,bLines=1;
-    IM.forEach(e=>{const h=e.querySelector('h2'),p=e.querySelector('p');h.style.cssText=`font-size:${tf}px;line-height:${tl}px;width:${(tw-2)*cs}px`;p.style.cssText=`font-size:${bf}px;line-height:${bl}px;width:${(bw-2)*cs}px`;
-      tLines=Math.max(tLines,Math.round(h.offsetHeight/tl));bLines=Math.max(bLines,Math.round(p.offsetHeight/bl))});
-    slipFit();
-    const r3=v=>Math.ceil(v/3)*3,th=r3(tLines*2+2),bh=r3(Math.ceil(bLines*bl/cs)+2),step=NX>=36?Math.min(15,NX-3-bw):0,cw=Math.max(tw,step+bw);
-    // the title and the body are two separate spaces: three rows of grid run between them, and the body starts well to the right
-    const gap=NY-th-bh>=6?3:0,a=Math.max(0,Math.round((NX-cw)/2/3)*3),r=Math.max(0,Math.floor((NY-th-bh-gap)/2/3)*3);
-    MT={a,r,w:tw,h:th};MB={a:a+step,r:r+th+gap,w:bw,h:bh};
-    // the two open quarters beside the stepped words: the knot ties in the lower left, the structure gives way in the upper right
-    if(step){KN=[MB.a*.5,MB.r+MB.h*.6];CE=[MT.a+MT.w+(NX-MT.a-MT.w)*.42,(MT.r+MT.h)*.52]}else{KN=[NX*.3,(MB.r+MB.h+NY)/2];CE=[NX*.62,MT.r*.5]}
-    // every cell edge is one piece of line
-    // the gaps follow the words line by line (no box). For each frame, HRS holds, in cells, the rectangle of every line of its own text
-    // TAMP/BAMP: how far a group has slipped when its frame has settled (cells for the title, lines for the body)
-    HRS=PCS.map((pcs,fi)=>pcs.map(p=>{const m=p.ti?MT:MB,sl=p.f*(p.ti?cs*TAMP[fi]:bl*BAMP[fi]);return{a:m.a+1+p.gx0/cs,r:m.r+1+(p.top+sl)/cs,w:(p.gx1-p.gx0)/cs,h:(p.bot-p.top)/cs}}));HA=[].concat(...HRS);HR=HRS[0];
-    CB=[MT,MB].map(m=>{const q=HA.filter(h=>h.r>=m.r-1&&h.r<m.r+m.h),a=Math.min(...q.map(h=>h.a)),r=Math.min(...q.map(h=>h.r));return{a,r,w:Math.max(...q.map(h=>h.a+h.w))-a,h:Math.max(...q.map(h=>h.r+h.h))-r}}); // the grid stays calmer around the two blocks of words
-    // every cell edge is one piece of line. Where a line meets the words it simply stops, each line at its own distance, so the edge of the gap is uneven
-    SEGS=HRS.map(hr=>{const S=[],cut=(v,n,lo)=>{const h=hash(n,v?71:73),mg=.12+.9*h*h+(n%3===0?.1:0),iv=[];for(const q of hr){if(v){if(n>q.a-.3&&n<q.a+q.w+.3)iv.push([q.r-mg-lo,q.r+q.h+mg-lo])}else if(n>q.r-.4&&n<q.r+q.h+.4)iv.push([q.a-mg-lo,q.a+q.w+mg-lo])}
-        let out=[[0,1]];for(const b of iv){const nx=[];for(const o of out){if(b[1]<=o[0]||b[0]>=o[1]){nx.push(o);continue}if(b[0]>o[0])nx.push([o[0],b[0]]);if(b[1]<o[1])nx.push([b[1],o[1]])}out=nx}return out};
-      for(let i=0;i<=NX;i++)for(let j=0;j<NY;j++)cut(1,i,j).forEach((o,k)=>{if(o[1]-o[0]>.04)S.push([1,i,j,i%3===0?1:0,100000+i*300+j*2+k,o[0],o[1]])});
-      for(let j=0;j<=NY;j++)for(let i=0;i<NX;i++)cut(0,j,i).forEach((o,k)=>{if(o[1]-o[0]>.04)S.push([0,i,j,j%3===0?1:0,i*300+j*2+k,o[0],o[1]])});return S});SEG=SEGS[0];
-    // texture cells: real cells of this grid, one to three cells wide, clear of the words and of each other
-    TC=[];const hit=(a,b,n)=>{for(const q of HA)if(a<q.a+q.w+2&&a+n>q.a-2&&b<q.r+q.h+1.5&&b+n>q.r-1.5)return true;for(const t of TC)if(a<t[0]+t[2]+1&&a+n>t[0]-1&&b<t[1]+t[2]+1&&b+n>t[1]-1)return true;return false};
-    const want=Math.round(NX*NY/70);for(let k=0;k<400&&TC.length<want;k++){const n=[2,3,2,1,3,2][k%6],a=1+Math.floor(hash(k,201)*(NX-n-1)),b=1+Math.floor(hash(k,203)*(NY-n-1));if(a/NX*.7+b/NY*.3<.16+hash(k,205)*.2)continue;if(!hit(a,b,n))TC.push([a,b,n,TC.length])}
-    TC.sort((p,q)=>(p[0]/NX+p[1]/NY)-(q[0]/NX+q[1]/NY)).forEach((t,k)=>t[3]=k);
-    // the sheet runs on past its edge, out of sight while it lies flat: when it twists and shrinks back, these rows and columns come in and keep the field full.
-    // each one carries on from the edge in the edge's own direction and cell size, and eases back to the plain grid further out
-    EX=5;EY=14;SW=NX+2*EX+1;XS=[];
-    for(let j=-EY;j<=NY+EY;j++)for(let i=-EX;i<=NX+EX;i++){if(j<NY+EY&&!(i>=0&&i<=NX&&j>=0&&j<NY))XS.push([1,i,j,i%3===0?1:0,300000+(i+EX)*400+(j+EY)*2,0,1]);if(i<NX+EX&&!(j>=0&&j<=NY&&i>=0&&i<NX))XS.push([0,i,j,j%3===0?1:0,600000+(i+EX)*400+(j+EY)*2,0,1])}
-    PX=new Float32Array(SW*(NY+2*EY+1));PY=new Float32Array(SW*(NY+2*EY+1))};
+  const lay=()=>{d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cvs.width=Math.round(W*d);cvs.height=Math.round(H*d);wide=W>760;
+    const m=Math.max(16,Math.round(W*.022)),bar=wide?86:72;X0=m;Y0=bar;GW=W-2*m;GH=H-bar-m-24;cs=GW/(wide?48:16);
+    U=GW/FAR;const lab=wide?28:22;PI=Math.min(wide?82:46,(H-bar-m)*(wide?.66:.46)/ROWS.length);RH=PI-lab;RY=H-m-ROWS.length*PI+lab;
+    // every box past your own: which being it belongs to, its place in the row, and its loose place in frame 3
+    BX=[];const PL=wide?WIDE:TALL,s=wide?U:U*1.5,h=wide?Math.max(RH,U*.55):U*1.1;
+    ROWS.forEach((q,n)=>{if(!n)return;q.c=[PL[n][0]*W,PL[n][1]*H];const N=Math.ceil(q.r-.001);q.R=Math.sqrt(N)*s*.5+s*.3;
+      for(let k=0;k<N;k++){const f=Math.min(1,q.r-k),a=k*2.4+n,r=Math.sqrt(k+.3)*s*.5;BX.push({n,k,f,x:X0+k*U,y:RY+n*PI,cx:q.c[0]+Math.cos(a)*r,cy:q.c[1]+Math.sin(a)*r*.72,s,h,a:(hash(n*31+k,7)-.5)*1.7,id:n*40+k})}
+      q.ly=Math.min(H-10,Math.max(...BX.filter(t=>t.n===n).map(t=>t.cy))+s*.5+(wide?16:8))})};
 
-  const B=[[],[],[],[],[],[],[],[]]; // line pieces sorted by weight and strength, drawn in eight strokes
-  const mark=(qx,qy,pw,f,vt,col,al)=>{x.fillStyle=rgba(col,al);
-    if(vt===0){const z=pw*(.22+.62*f);x.fillRect(qx-z/2,qy-z/2,z,z);if(f>.55){const z2=z*.38;x.fillStyle=BG;x.fillRect(qx-z2/2,qy-z2/2,z2,z2)}}
-    else if(vt===1){const w=pw*(.12+.72*f),h=pw*(.12+.72*(1-f));x.fillRect(qx-w/2,qy-h/2,w,h)}
-    else{const z=pw*.72,lw=pw*(.08+.22*f);x.strokeStyle=rgba(col,al);x.lineWidth=lw;x.strokeRect(qx-z/2+lw/2,qy-z/2+lw/2,z-lw,z-lw);const z2=pw*.24*f;x.fillRect(qx-z2/2,qy-z2/2,z2,z2)}};
-  // one textured cell: n grid cells wide, bent with the lines around it, filled with a small grid of marks
-  const tcell=(a,b,n,col,al,k,v)=>{if(inHole(...P(a+n/2,b+n/2)))return;const m=n*2,p0=P(a,b),p1=P(a+n,b+n),pw=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])/1.414/m,vt=k%3;
-    for(let ii=0;ii<m;ii++)for(let jj=0;jj<m;jj++){if(v<1&&hash(k*97+ii*13+jj,23)>v*1.15)continue;const uu=(ii+.5)/m,vv=(jj+.5)/m,q=P(a+n*uu,b+n*vv),f=.5+.5*Math.sin(uu*3.3+vv*2.4+k*1.7+sec*.35);mark(q[0],q[1],pw,f,vt,col,al)}};
-  const crosses=(sx,sy,mx,my,ex,ey)=>{for(let k=0;k<=14;k++){const f=k/14;if(inHole((1-f)*(1-f)*sx+2*(1-f)*f*mx+f*f*ex,(1-f)*(1-f)*sy+2*(1-f)*f*my+f*f*ey))return true}return false};
+  // one box: a small mesh that can be turned and pulled out of true. k = how far it has come loose, 0..1
+  const mesh=(cx,cy,w,h,rot,k,id,f,nc,nr,col,al,lw)=>{const c=Math.cos(rot),s=Math.sin(rot);
+    const p=(u,v)=>{let lx=(u-.5)*w,ly=(v-.5)*h;if(k>.001){const t=sec*.35+id*1.7;lx+=k*w*.2*(Math.sin(v*5+t)+.5*Math.sin(v*11-u*4+t*1.6));ly+=k*h*.26*(Math.sin(u*5.5-t)+.5*Math.sin(u*10+v*5+t*1.3))}return[cx+lx*c-ly*s,cy+lx*s+ly*c]};
+    const st=k>.001?10:1;x.strokeStyle=`rgba(${col},${al})`;x.lineWidth=lw;x.beginPath();
+    for(let i=0;i<=nc;i++){const u=i/nc;if(u>f+.001)break;for(let q=0;q<=st;q++){const z=p(u,q/st);q?x.lineTo(...z):x.moveTo(...z)}}
+    for(let j=0;j<=nr;j++)for(let q=0;q<=st;q++){const z=p(f*q/st,j/nr);q?x.lineTo(...z):x.moveTo(...z)}
+    if(f<1)for(let q=0;q<=st;q++){const z=p(f,q/st);q?x.lineTo(...z):x.moveTo(...z)}
+    x.stroke()};
+  const text=(t,tx,ty,a,al,b)=>{x.font=`${b?600:500} ${wide?14:12}px "Inter Tight",system-ui,sans-serif`;x.textAlign=al||'left';x.textBaseline='alphabetic';x.fillStyle=`rgba(${INK},${a})`;x.fillText(t,tx,ty);return x.measureText(t).width};
 
   const draw=()=>{x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.lineCap='butt';x.lineJoin='round';
-    const grow=cl(ph),hl=Math.max(.5,1/d),a1=cl(ph-1),b1=cl(ph-2),A=NY*cs;
-    // 1 to 2: first the cloth leans and creases, then the knot ties, lines begin to break, texture comes in. 2 to 3: the structure gives way around one centre
-    WP=io(a1/.62)*(1-.2*io(b1));PN=.7*io((a1-.3)/.7)*(1-.25*io(b1));BR=.3*io((a1-.5)/.5)+.3*io(b1);SQ=io((a1-.3)/.7);CL=io(b1);SP=.35*io((a1-.6)/.4)+.65*io(b1);
-    HR2=Math.pow(cs*(3.3+.7*CL),2);HAM=(.28+.13*WP+.13*CL)*(1+.1*Math.sin(sec*1.6));{const m=cs*.6,v=Math.hypot(HVX,HVY)*.021,f=v>m?m/v:1;HDX=HVX*.021*f;HDY=HVY*.021*f}
-    const ext=WP>.004;for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const q=P(i,j),n=(j+EY)*SW+i+EX;PX[n]=q[0];PY[n]=q[1]}
-    if(ext){const on=(n,n1,n2,ux,uy)=>{let dx=PX[n1]-PX[n2],dy=PY[n1]-PY[n2];const L=Math.hypot(dx,dy)||1;dx=dx/L+(ux-dx/L)*.28;dy=dy/L+(uy-dy/L)*.28;const L2=Math.hypot(dx,dy)||1,len=L+(cs-L)*.3;PX[n]=PX[n1]+dx/L2*len;PY[n]=PY[n1]+dy/L2*len},N=(i,j)=>(j+EY)*SW+i+EX;
-      for(let i=0;i<=NX;i++)for(let k=1;k<=EY;k++){on(N(i,NY+k),N(i,NY+k-1),N(i,NY+k-2),0,1);on(N(i,-k),N(i,1-k),N(i,2-k),0,-1)}
-      for(let j=-EY;j<=NY+EY;j++)for(let k=1;k<=EX;k++){on(N(NX+k,j),N(NX+k-1,j),N(NX+k-2,j),1,0);on(N(-k,j),N(1-k,j),N(2-k,j),-1,0)}}
-    {const k=Math.max(0,Math.min(2,Math.round(ph)-1));SEG=SEGS[k];HR=HRS[k];HB=HR.map(r=>{const a=P0(r.a,r.r),b=P0(r.a+r.w,r.r+r.h);return[a[0]-8,b[0]+8,a[1]-9,b[1]+9]})}
-    for(const b of B)b.length=0;
-    const gE=io(grow)*1.75,c0=P0(CE[0],CE[1]),kn=P0(KN[0],KN[1]);
-    const RX1=X0+NX*cs,RY1=Y0+NY*cs,piece=(s,out)=>{const v=s[0],i=s[1],j=s[2],id=s[4],n=(j+EY)*SW+i+EX,n2=v?n+SW:n+1;let ax=PX[n],ay=PY[n],bx=PX[n2],by=PY[n2],al=1,xa=1;
-      if(out){const mx=(ax+bx)/2,my=(ay+by)/2,din=Math.min(mx-X0,RX1-mx,my-Y0,RY1-my)/cs+WP*(hash(id,91)*1.5-.35);xa=cl(din/.8);if(xa<=0||inHole(mx,my))return}
-      if(s[5]>0||s[6]<1){const a=v?P(i,j+s[5]):P(i+s[5],j),b=v?P(i,j+s[6]):P(i+s[6],j);ax=a[0];ay=a[1];bx=b[0];by=b[1]}
-      if(grow<1){ // the lines draw themselves in: uprights from the top, column after column; levels from the left, row after row
-        const f=v?cl((gE-.75*(i/NX))*NY-j):cl((gE-.75*(j/NY)-.12)*NX-i);if(f<=0)return;bx=ax+(bx-ax)*f;by=ay+(by-ay)*f}
-      if(BR>.001){const dd=cdist(i,j),edge=s[5]>0||s[6]<1?.35:1;
-        // lines break: evenly at first; once the centre gives way, the far field thins out and the pieces near the centre are thrown about
-        {const kd=Math.exp(-(Math.pow(i-KN[0],2)+Math.pow(j-KN[1],2))/70),f2=.14+.55*kd,f3=.04+.4*Math.min(1,dd*1.15)+.2*kd;if(hash(id,7)<BR*edge*(f2+(f3-f2)*CL))return}
-        if(CL>.001){const k=CL*Math.exp(-dd*dd/.16)*(1-.7*calm(i,j));if(k>.03&&hash(id,29)<.75){const h1=hash(id,11),h2=hash(id,13),h3=hash(id,17),mx=(ax+bx)/2,my=(ay+by)/2,ro=k*(h3-.5)*3.2,c=Math.cos(ro),sn=Math.sin(ro),vx=(bx-ax)*.5*(1+k*h1),vy=(by-ay)*.5*(1+k*h1),rx=vx*c-vy*sn,ry=vx*sn+vy*c,ox=k*cs*(h2-.5)*2.4,oy=k*cs*(h1-.5)*2.4;ax=mx+ox-rx;ay=my+oy-ry;bx=mx+ox+rx;by=my+oy+ry}
-          al=1-.3*CL*Math.min(1,dd*1.6)}}
-      al*=xa;B[(s[3]?4:0)+(al>.85?3:al>.65?2:al>.5?1:0)].push(ax,ay,bx,by)};
-    for(const s of SEG)piece(s,0);if(ext)for(const s of XS)piece(s,1);
-    for(let q=0;q<8;q++){const b=B[q];if(!b.length)continue;const main=q>3,a=[.4,.58,.78,1][q&3];x.strokeStyle=rgba(INK,(main?.78:.3)*a);x.lineWidth=main?1:hl*1.2;x.beginPath();for(let n=0;n<b.length;n+=4){x.moveTo(b[n],b[n+1]);x.lineTo(b[n+2],b[n+3])}x.stroke()}
-    // ink gathers on the crossings, heavier where the lines bunch
-    if(PN+CL>.05){x.fillStyle=rgba(INK,.92);for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const n=(j+EY)*SW+i+EX,h=hash(i*41+j,11),near=Math.exp(-(Math.pow(i-KN[0],2)+Math.pow(j-KN[1],2))/40)*PN+Math.exp(-(Math.pow(i-CE[0],2)+Math.pow(j-CE[1],2))/50)*CL;if(h>.1*PN+.05*CL+.3*near)continue;if(CL<.5&&inHole(PX[n],PY[n]))continue;x.beginPath();x.arc(PX[n],PY[n],1+hash(n,12)*(1.6+3.2*near),0,6.283);x.fill()}}
-    // the knot: a sharp blot, and heavy strokes that run through it and past the edge of the grid
-    if(PN>.05){const z=A*.034*PN,L=X0-cs*.6,R=Math.min(X0+NX*cs,P0(MB.a,KN[1])[0]-cs),ky=kn[1];x.fillStyle=rgba(INK,.95);x.beginPath();x.moveTo(kn[0]-z*.2,ky+z*.6);x.lineTo(kn[0]+z*1.8,ky-z*2);x.lineTo(kn[0]+z*.6,ky+z*.5);x.closePath();x.fill();
-      const p=cl(PN/.7);x.strokeStyle=rgba(INK,.9);x.lineWidth=1.5;x.beginPath();x.moveTo(L,ky-A*.05);x.bezierCurveTo(L+(kn[0]-L)*.4,ky-A*.03,L+(kn[0]-L)*.8,ky-A*.004,kn[0],ky);x.bezierCurveTo(kn[0]+(R-kn[0])*.4,ky-A*.02,kn[0]+(R-kn[0])*.7,ky-A*.09,kn[0]+(R-kn[0])*p,ky-A*.13*p);x.stroke();
-      x.lineWidth=2.6*PN;x.beginPath();x.moveTo(L,ky+A*.16);x.quadraticCurveTo(L+(kn[0]-L)*.5,ky+A*.07,kn[0]-z,ky+z*.3);x.stroke();
-      x.lineWidth=hl;x.strokeStyle=rgba(INK,.6);x.beginPath();for(let m=0;m<5;m++){const o=(m-2)*A*.012;x.moveTo(kn[0],ky);x.quadraticCurveTo(kn[0]+A*.1,ky+o,kn[0]+A*.2*p,ky+o*5*p+A*.03)}x.stroke()}
-    // texture comes into the cells: every textured cell is a being the grid tried to hold
-    if(SQ>.02)for(const t of TC){const k=t[3],v=cl(SQ*2.2-.1-k*(1.2/TC.length));if(v<=0)continue;tcell(t[0],t[1],t[2],k===Math.floor(TC.length*.45)?AMB:INK,k%5===3?.45:.95,k,v)}
-    if(CL>.02){
-      // around the centre the cells fill in, solid and grey, one of them amber
-      const CS=[[0,0,3,1],[-2,1,2],[1,3,2],[3,1,2,2],[-3,-2,2],[2,-2,2],[-1,-3,2,2],[4,-1,1],[0,-5,2],[-4,2,1,2],[3,4,2],[-2,4,1],[5,2,2,2],[-5,0,2],[1,-4,1]],gx=Math.round(CE[0])-1,gy=Math.round(CE[1])-1;
-      CS.forEach((q,k)=>{const v=cl(CL*1.9-k*.06),a=gx+q[0],b=gy+q[1],n=q[2];if(v<=0||a<0||b<0||a+n>NX||b+n>NY)return;tcell(a,b,n,q[3]===1?AMB:INK,q[3]===2?.42:.95,k+20,v)});
-      // connection: loose threads from the broken grid tie each being to its neighbours and to the centre, in bundles, with knots
-      const ND=TC.map(t=>P(t[0]+t[2]/2,t[1]+t[2]/2));ND.push(kn);ND.push(c0);const E=[],LN=ND.length-1,has=(i,j)=>E.some(e=>(e[0]===i&&e[1]===j)||(e[0]===j&&e[1]===i));
-      ND.forEach((p,i)=>{const o=ND.map((q,j)=>[Math.hypot(p[0]-q[0],p[1]-q[1]),j]).filter(z=>z[1]!==i).sort((u,w)=>u[0]-w[0]);[o[0],o[1],o[2]].forEach(z=>{if(z&&!has(i,z[1]))E.push([i,z[1]])});if(i<LN&&!has(i,LN))E.push([i,LN])});if(!has(LN-1,LN))E.push([LN-1,LN]); // and the knot is tied to the centre, straight across the words
-      E.forEach((e,n)=>{const A2=ND[e[0]],B2=ND[e[1]],p=io(cl(CL*1.7-n*(.7/E.length)));if(p<=0)return;const dx=B2[0]-A2[0],dy=B2[1]-A2[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,bw0=(hash(n,63)-.5)*L*.35;
-        const amb=e[1]===LN&&e[0]===Math.floor(TC.length*.45);
-        for(let m=0;m<6;m++){const off=(hash(n*7+m,61)-.5)*A*.04,bow=bw0+off*2,sp=(hash(n*7+m,65)-.5)*cs*.5,ep=(hash(n*7+m,67)-.5)*cs*.5,sx=A2[0]+nx*sp,sy=A2[1]+ny*sp,ex=B2[0]+nx*ep,ey=B2[1]+ny*ep,mx=(sx+ex)/2+nx*bow,my=(sy+ey)/2+ny*bow;
-          x.strokeStyle=rgba(m===0&&amb?AMB:INK,m===0?.92:.3+.3*hash(n*7+m,69));x.lineWidth=m===0?1.5:hl;x.beginPath();x.moveTo(sx,sy);const N3=28,lim=Math.floor(N3*p);for(let k=1;k<=lim;k++){const f=k/N3;x.lineTo((1-f)*(1-f)*sx+2*(1-f)*f*mx+f*f*ex,(1-f)*(1-f)*sy+2*(1-f)*f*my+f*f*ey)}x.stroke()}
-        if(p>.98){const kx=.25*A2[0]+.5*((A2[0]+B2[0])/2+nx*bw0)+.25*B2[0],ky=.25*A2[1]+.5*((A2[1]+B2[1])/2+ny*bw0)+.25*B2[1];x.fillStyle=rgba(INK,.95);x.beginPath();x.ellipse(kx,ky,3.6,1.7,Math.atan2(dy,dx),0,6.283);x.fill()}});
-      // ink runs out from the centre in long strokes that swell into knots and split at their ends
-      for(let k=0;k<11;k++){const a=hash(k,21)*6.283,L=A*(.22+hash(k,23)*.42)*io(cl(CL*1.3-k*.03)),bw=(hash(k,25)-.5)*1.2;if(L<=0)continue;const ex=c0[0]+Math.cos(a)*L,ey=c0[1]+Math.sin(a)*L,mx=c0[0]+Math.cos(a+bw)*L*.5,my=c0[1]+Math.sin(a+bw)*L*.5;
-        x.strokeStyle=rgba(INK,.88);x.lineWidth=.8+hash(k,27)*3;x.beginPath();x.moveTo(c0[0],c0[1]);x.quadraticCurveTo(mx,my,ex,ey);x.stroke();
-        for(let m=0;m<3;m++){const f=.3+m*.25;if(hash(k*7+m,29)<.55){x.fillStyle=rgba(INK,.95);x.beginPath();x.ellipse((1-f)*(1-f)*c0[0]+2*(1-f)*f*mx+f*f*ex,(1-f)*(1-f)*c0[1]+2*(1-f)*f*my+f*f*ey,3.4,1.5,a,0,6.283);x.fill()}}
-        x.lineWidth=hl;for(let m=0;m<4;m++){const b=a+(hash(k*5+m,31)-.5)*1.5,l=A*.07*hash(k*5+m,33);x.beginPath();x.moveTo(ex,ey);x.lineTo(ex+Math.cos(b)*l,ey+Math.sin(b)*l);x.stroke()}}}
-    // fine droplets thrown out from the knot, then from where the structure gives way
-    if(SP>.02){const o=[kn[0]+(c0[0]-kn[0])*CL,kn[1]+(c0[1]-kn[1])*CL],R=A*(.28+.42*CL);for(let i=0;i<3000;i++){if(hash(i,47)>SP)continue;const a=hash(i,41)*6.283,r=R*Math.pow(hash(i,43),2.4),al=clamp(1.25-hash(i,45)*.6-r/(R*1.1))*(.55+.45*CL);if(al<=0)continue;const px=o[0]+Math.cos(a)*r*1.35,py=o[1]+Math.sin(a)*r;if(inHole(px,py)&&hash(i,51)>CL)continue;const h=hash(i,49),z=h>.97?3:h>.85?1.7:.9;x.fillStyle=rgba(INK,al);x.fillRect(px-z/2,py-z/2,z,z)}}
-    // the words: each block rides with the middle of its space, and never turns
-    const mv=r=>{const q=P0(r.a+r.w/2,r.r+r.h/2);return[X0+r.a*cs+cs+q[0]-(X0+(r.a+r.w/2)*cs),Y0+r.r*cs+cs+q[1]-(Y0+(r.r+r.h/2)*cs)]},mt=mv(MT),mb=mv(MB);
-    {const tA=cs*(.534*WP+.441*CL),bA=(cs>=25?cs:cs*1.5)*(.224*WP+.185*CL);WD.forEach((ws,n)=>{if(Math.abs(ph-(n+1))>.4)return;for(const w of ws){const v=(w[1]*(w[2]?tA:bA)).toFixed(1)+'px';if(v!==w[3]){w[3]=v;w[0].style.top=v}}})}
-    IM.forEach((e,n)=>{const o=n===0?cl((ph-.55)/.4)*cl((1.42-ph)/.3):cl(1-Math.abs(ph-(n+1))/.36);e.style.opacity=o.toFixed(3);e.style.visibility=o>0?'visible':'hidden';if(o>0){e.firstElementChild.style.transform=`translate(${mt[0].toFixed(1)}px,${mt[1].toFixed(1)}px)`;e.lastElementChild.style.transform=`translate(${mb[0].toFixed(1)}px,${mb[1].toFixed(1)}px)`}})};
+    const g=cl(ph),a=cl(ph-1),b=cl(ph-2),sh=io(a/.6),lo=io(b/.85),hair=Math.max(.6,1/d);
+    /* your grid: the whole screen, then the first box of the first row, then the box the lines start from */
+    const PL=wide?WIDE:TALL,yw=mix(GW,U,sh),yh=mix(GH,RH,sh),yx=mix(mix(X0,X0,sh)+yw/2,PL[0][0]*W,lo),yy=mix(mix(Y0,RY,sh)+yh/2,PL[0][1]*H,lo);
+    if(sh<1){const nx=wide?48:16,ny=Math.max(2,Math.round(GH/cs/2)*2),e=io(g)*1.6,L=yx-yw/2,T=yy-yh/2;
+      for(const mj of [0,1]){x.strokeStyle=`rgba(${INK},${mj?.8:.27*(1-cl(sh*1.5))})`;x.lineWidth=mj?1:hair;x.beginPath();
+        for(let i=0;i<=nx;i++){if(+(i%(nx/4)===0)!==mj)continue;const f=cl(e-.6*i/nx);if(f<=0)continue;x.moveTo(L+yw*i/nx,T);x.lineTo(L+yw*i/nx,T+yh*f)}
+        for(let j=0;j<=ny;j++){if(+(j%(ny/2)===0)!==mj)continue;const f=cl(e-.6*j/ny);if(f<=0)continue;x.moveTo(L,T+yh*j/ny);x.lineTo(L+yw*f,T+yh*j/ny)}x.stroke()}}
+    else{mesh(yx,yy,U*mix(1,wide?1:1.5,lo),mix(RH,wide?RH:U*1.1,lo),0,0,0,1,4,2,INK,.95,1.3)}
+    /* frame 1: the sweep from the lowest sound to the highest, and the pitch under the pointer */
+    const w1=cl((g-.55)/.45)*(1-cl(a*3.2));
+    if(w1>.01){const by=Y0+GH*(wide?.735:.76),am=Math.min(cs*1.5,GH*.075)*w1,ux=X0+SX*GW;
+      x.strokeStyle=`rgba(${HUE},${w1})`;x.lineWidth=2;x.beginPath();
+      const cyc=wide?58:26,end=GW*cl((g-.5)/.5);for(let i=0;i<=end;i+=1){const u=i/GW,sw=Math.exp(-Math.pow((u-SX)/.075,2)),y=by+Math.sin(TAU*(1.2*u+cyc*u*u*.5)-sec*2.2)*am*(.5+1.5*sw);i?x.lineTo(X0+i,y):x.moveTo(X0,y)}x.stroke();
+      x.strokeStyle=`rgba(${INK},${w1})`;x.lineWidth=1.5;x.beginPath();x.moveTo(ux,by-am*3);x.lineTo(ux,Y0+GH);x.stroke();
+      const v=(SX*MAX).toFixed(1)+' kHz';x.font='600 14px "Inter Tight",system-ui,sans-serif';const tw=x.measureText(v).width+20,tx=cl(ux-tw/2,X0,X0+GW-tw);
+      x.fillStyle=`rgba(${INK},${w1})`;x.beginPath();x.roundRect(tx,by-am*3-28,tw,28,8);x.fill();x.fillStyle=BG;x.globalAlpha=w1;x.textAlign='center';x.textBaseline='middle';x.fillText(v,tx+tw/2,by-am*3-13.5);x.globalAlpha=1;
+      for(let i=0;i<=4;i++)text(i*MAX/4+(i===4?' kHz':''),X0+GW*i/4,Y0+GH+20,.75*w1,i===0?'left':i===4?'right':'center')}
+    /* frames 2 and 3: the others, counted out in boxes the size of yours */
+    if(a>.4){const cnt=(n)=>cl((a-.42-n*.035)/(.58-n*.035))*ROWS[n].r;
+      for(const q of BX){const on=cl((cnt(q.n)-q.k)*1.6);if(on<=0)continue;
+        const l=io(cl(lo*1.5-hash(q.id,5)*.5));let cx=mix(q.x+U/2,q.cx,l),cy=mix(q.y+RH/2,q.cy,l);
+        if(l>0){cx+=l*Math.sin(sec*.3+q.id)*U*.12;cy+=l*Math.cos(sec*.26+q.id*1.3)*U*.12;
+          // they slip away from the pointer
+          if(SW>.01){const dx=cx-px,dy=cy-py,D=Math.hypot(dx,dy)||1,R=wide?170:90,z=Math.exp(-(D*D)/(R*R))*SW*l*R*.62;cx+=dx/D*z;cy+=dy/D*z}}
+        const w=mix(U,q.s,l),h=mix(RH,q.h,l),own=q.k===0,al=on*mix(.95,.5+.4*hash(q.id,9),l);
+        mesh(cx,cy,w,h,q.a*l,l,q.id,q.f,4,2,own&&l<.5?INK:HUE,al,mix(1.3,1,l));
+        if(l>.05)mesh(cx,cy,w,h,q.a*l,l*1.25,q.id+.4,q.f,wide?12:8,wide?7:5,HUE,.4*l,hair)}
+      ROWS.forEach((q,n)=>{const v=n?cl((cnt(n)-.3)*2):cl((a-.45)*5);if(v<=0)return;const o=v*(1-cl(b*3.5));
+        if(o>0){const y=RY+n*PI-(wide?8:6),t=text(q.n,X0,y,o,'left',1);text(q.v+' kHz'+(n?', '+(q.r>=10?Math.round(q.r):+q.r.toFixed(1))+' times you':''),X0+t+10,y,o*.72)}
+        const e=cl((b-.6)/.4);if(e>0&&n)text(q.n,cl(q.c[0],X0+60,W-X0-60),q.ly,e*.85,'center',1);else if(e>0)text(q.n,yx,yy+(wide?RH/2+24:U*.55+18),e,'center',1)})}
+    /* frame 3: lines go out from you toward each of them. They lean in, fall back, and never arrive */
+    const th=io((b-.35)/.65);if(th>0)ROWS.forEach((q,n)=>{if(!n)return;const dx=q.c[0]-yx,dy=q.c[1]-yy,L=Math.hypot(dx,dy)||1;
+      const N=wide?9:6;for(let m=0;m<N;m++){const s=n*20+m,bow=(hash(s,1)-.5)*L*.3,ex=q.c[0]+(hash(s,2)-.5)*q.R*1.3,ey=q.c[1]+(hash(s,6)-.5)*q.R*1.3,mx=(yx+ex)/2-dy/L*bow,my=(yy+ey)/2+dx/L*bow,at=f=>[(1-f)*(1-f)*yx+2*(1-f)*f*mx+f*f*ex,(1-f)*(1-f)*yy+2*(1-f)*f*my+f*f*ey];
+        // how far this one gets: up to the first loose box on its way, less a gap that opens and closes slowly
+        let lim=1;for(let f=.12;f<1&&lim===1;f+=.02){const z=at(f);for(const t of BX)if(Math.hypot(z[0]-t.cx,z[1]-t.cy)<t.s*.72){lim=f;break}}
+        const go=Math.max(.06,lim-((wide?10:5)+(.5+.5*Math.sin(sec*.55+hash(s,3)*6))*(wide?44:16)+hash(s,4)*(wide?50:18))/L)*th,e=at(go),lg=x.createLinearGradient(yx,yy,e[0],e[1]);lg.addColorStop(0,`rgba(${INK},.8)`);lg.addColorStop(1,`rgba(${INK},${m?.35:.95})`);x.strokeStyle=lg;x.lineWidth=m?hair:1.6;x.beginPath();x.moveTo(yx,yy);for(let k=1;k<=30;k++)x.lineTo(...at(go*k/30));x.stroke();
+        x.fillStyle=`rgba(${INK},${m?.7:1})`;x.beginPath();x.arc(e[0],e[1],m?1.4:3,0,TAU);x.fill()}});
+    if(th>0){x.fillStyle=BG;x.globalAlpha=th;x.fillRect(yx-U*(wide?.5:.75),yy-(wide?RH:U*1.1)/2,U*(wide?1:1.5),wide?RH:U*1.1);x.globalAlpha=1;mesh(yx,yy,U*(wide?1:1.5),wide?RH:U*1.1,0,0,0,1,4,2,INK,1,1.3)}
+    IM.forEach((e,n)=>{const o=n===0?cl((ph-.55)/.4)*cl((1.3-ph)/.22):cl(1-Math.abs(ph-(n+1))/.32);e.style.opacity=o.toFixed(3);e.style.visibility=o>0?'visible':'hidden'})};
 
-  // the words themselves slip as the grid goes wrong: each line is cut into small groups of words, and every group sits a little higher or lower
-  // than its neighbours (never turned, never bent). WD: [element, how far (-1..1), is title]
-  // the words slip: each small group of words can sit a little above or below its line (never turned, never bent). [el, slip -1..1, title?, last top, group, own slip]
-  const WD=IM.map((e,fi)=>{const out=[];[['h2',1],['p',0]].forEach(([tag,ti])=>{const sp=e.querySelector(tag).firstElementChild,ws=sp.innerHTML.split(' ');sp.innerHTML='';let k=0,left=0,f=0,sg=hash(fi*7+ti,81)>.5?1:-1;
-      ws.forEach((w,n)=>{if(left<=0){left=ti?1+Math.floor(hash(fi*31+k,83)*2):2+Math.floor(hash(fi*37+k,85)*3);{const v=hash(fi*41+k+ti*9,87)*2-1,a=Math.abs(v);let g=a<.2?0:Math.sign(v)*(.5+.5*(a-.2)/.8);if(k&&Math.abs(g-f)<.45){const s2=.6+.4*hash(fi*43+k+ti*5,89);g=f>0||(f===0&&sg>0)?f-s2:f+s2}f=Math.max(-1,Math.min(1,g))}k++}left--;const el=document.createElement('span');el.className='w';el.innerHTML='<i>'+w+'</i>';sp.appendChild(el);if(n<ws.length-1)sp.appendChild(document.createTextNode(' '));out.push([el,f,ti,'',ti*100+k,f])})});return out});
-  // a group in one line may not slip into the group right above it: the lower one is held back, so two lines never run into each other
-  const TAMP=[0,.534,.868],BAMP=[0,.224,.364];
-  const slipFit=()=>{const MX=[0,1].map(ti=>{const el=WD[0].find(w=>w[2]===ti)[0],pr=document.createElement('span');pr.style.cssText='display:inline-block;width:0;height:0';el.firstChild.appendChild(pr);el.style.top='';
-      const base=pr.getBoundingClientRect().bottom-el.getBoundingClientRect().top,c=getComputedStyle(el);pr.remove();x.font=c.fontStyle+' '+c.fontWeight+' '+c.fontSize+' '+c.fontFamily;
-      const asc=x.measureText('dhlT').actualBoundingBoxAscent||parseFloat(c.fontSize)*.74,desc=x.measureText('gpy').actualBoundingBoxDescent||parseFloat(c.fontSize)*.2;return{base,asc,desc,pad:parseFloat(c.paddingLeft)||0}});
-    WD.forEach((ws,fi)=>{const all=[];for(const w of ws){w[0].style.top='';w[3]='';w[1]=w[5]}[1,0].forEach(ti=>{const pcs=[],M=MX[ti];let last=null;
-      for(const w of ws){if(w[2]!==ti)continue;const y=Math.round(w[0].offsetTop),x0=w[0].offsetLeft,x1=x0+w[0].offsetWidth,dsc=/[gjpqy,;]/.test(w[0].textContent);
-        w[0].style.setProperty('--bt',(M.base-M.asc-3).toFixed(1)+'px');w[0].style.setProperty('--bh',(M.asc+(dsc?M.desc:0)+6).toFixed(1)+'px');
-        if(last&&last.g===w[4]&&Math.abs(last.y-y)<3){last.x1=x1;last.ws.push(w);last.dsc=last.dsc||dsc}else pcs.push(last={g:w[4],y,x0,x1,f:w[5],ws:[w],ti,dsc})}
-      const ys=[...new Set(pcs.map(p=>p.y))].sort((a,b)=>a-b),d=ti?.4/(fi>1?.868:.534):.22/(fi>1?.364:.224);pcs.forEach(p=>p.l=ys.findIndex(y=>Math.abs(y-p.y)<3));
-      for(let l=1;l<ys.length;l++)for(const p of pcs){if(p.l!==l)continue;for(const u of pcs)if(u.l===l-1&&u.x0<p.x1&&u.x1>p.x0)p.f=Math.max(p.f,u.f-d);for(const w of p.ws)w[1]=p.f}
-      // outline of each group: neighbours in one line meet halfway across the word space, so no stub of line is left between them
-      pcs.forEach((p,n)=>{const q=pcs[n+1],nx=q&&q.l===p.l?q:null,pv=n&&pcs[n-1].l===p.l?pcs[n-1]:null;p.gx0=pv?(pv.x1+p.x0)/2:p.x0+M.pad;p.gx1=nx?(p.x1+nx.x0)/2:p.x1-M.pad;p.top=p.y+M.base-M.asc;p.bot=p.y+M.base+(p.dsc?M.desc:0);all.push(p)})});PCS[fi]=all})};
-  lay();let rz=0,fc=0,dms=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{lay();draw()},120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lay();draw()});
+  lay();let rz=0,fc=0,hT=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{lay();if(ph>0)draw()},120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(ph>0)draw()});
   (function f(now){requestAnimationFrame(f);if(boot.classList.contains('done')||(began&&ph===tgt&&boot.classList.contains('load')))return;
-    const want=began?tgt:fStep;if(want!==tgt){tgt=want;phA=ph;phB=tgt;tA=now;tD=RMo?1:(tgt>phA&&phA<1?1500:1700)*Math.sqrt(Math.min(1.6,Math.abs(phB-phA)))}
-    if(ph!==phB&&tD>0){const u=cl((now-tA)/tD);ph=u>=1?phB:phA+(phB-phA)*u}
-    const dt=Math.min(.05,Math.max(0,(now-hT)/1000));hT=now;let live=0;
-    if(!RMo){const tg=HT&&ph>.6?1:0;if(tg&&HS<.02){HX=MXp;HY=MYp;HVX=HVY=0}HS+=(tg-HS)*(1-Math.exp(-dt/(tg?.2:.4)));if(!tg&&HS<.004)HS=0;
-      if(HS>0){HVX+=((MXp-HX)*170-HVX*13.5)*dt;HVY+=((MYp-HY)*170-HVY*13.5)*dt;HX+=HVX*dt;HY+=HVY*dt;live=Math.abs(HVX)+Math.abs(HVY)>3||Math.abs(tg-HS)>.01}}
-    if(ph<=0)return;if(ph===phB&&(!live||dms>12)&&(fc++&1))return;sec=RMo?0:now/1000;const t0=performance.now();draw();dms+=(performance.now()-t0-dms)*.1})(performance.now()); // a slow machine keeps the calmer pace it already had
+    const want=began?tgt:fStep;if(want!==tgt){tgt=want;phA=ph;phB=tgt;tA=now;tD=RM?1:(tgt===1&&phA<1?1500:2400)*Math.sqrt(Math.min(1.6,Math.abs(phB-phA)))}
+    if(ph!==phB){const u=cl((now-tA)/tD);ph=u>=1?phB:phA+(phB-phA)*u}
+    if(ph<=0)return;const dt=Math.min(.05,Math.max(0,(now-hT)/1000));hT=now;sec=RM?0:now/1000;
+    // the reading follows the pointer; with no pointer it wanders by itself
+    const to=pin?cl((px-X0)/GW):RM?.5:.5-.42*Math.cos(sec*.35);SX+=(to-SX)*(1-Math.exp(-dt*(pin?14:3)));SW+=((pin?1:0)-SW)*(1-Math.exp(-dt*5));
+    if(ph===phB&&ph!==2&&(fc++&1))return;if(ph===2&&phB===2&&f.st===2)return;f.st=ph===phB?ph:-1;draw()})(performance.now());
   // the pointer is only read, never changed or followed by a mark
-  if(!RMo){const mv=e=>{MXp=e.clientX;MYp=e.clientY;HT=1},off=()=>{HT=0};addEventListener('pointermove',mv,{passive:true});addEventListener('pointerdown',mv,{passive:true});
+  {const mv=e=>{px=e.clientX;py=e.clientY;pin=true},off=()=>{pin=false};addEventListener('pointermove',mv,{passive:true});addEventListener('pointerdown',mv,{passive:true});
     addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')off()},{passive:true});addEventListener('pointercancel',off,{passive:true});document.documentElement.addEventListener('mouseleave',off);addEventListener('blur',off)}
-  window.__intro={get ph(){return ph},get lay(){return{NX,NY,cs,MT,MB}}};
+  window.__intro={get ph(){return ph}};
 })();
 
 (function(){const c=$('fcv'),x=c.getContext('2d');let S=0,d=1,W=0,H=0;const fit=()=>{d=Math.min(2,devicePixelRatio||1);S=Math.round(innerWidth>760?Math.min(innerWidth*.46,innerHeight*.84,880):Math.min(innerWidth-24,innerHeight*.46));W=innerWidth>760?Math.round(innerWidth*.677):S;H=innerWidth>760?innerHeight-64:S;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px'};fit();addEventListener('resize',fit);
@@ -2572,8 +2491,17 @@ const sc=W/1.6,g=Math.max(5,W/170);
 #itx .im{position:absolute;inset:0;opacity:0;visibility:hidden}
 #itx .im h2,#itx .im p{max-width:none!important;position:absolute;left:0;top:0;margin:0;color:#e8ecf4;text-align:left;hyphens:manual;-webkit-hyphens:manual;will-change:transform}
 #itx .im h2{font-family:var(--f);font-weight:500;letter-spacing:-.032em;text-wrap:balance}
-/* each line of words sits in its own plain rectangular gap, so lines may cross the space but never the letters */
-#itx .im .w{display:inline-block;position:relative;background:linear-gradient(#101827,#101827) no-repeat 0 var(--bt,0)/100% var(--bh,100%);padding:0 .08em;margin:0 -.08em}#itx .im p .w{line-height:1.25}#itx .im .w i{position:relative;z-index:1;font-style:normal}
+/* the words stand on the ground colour, line by line, so the grid stops around them and never runs through the letters */
+#itx .im h2{font-size:clamp(30px,4.1vw,68px);line-height:1.08}
+#itx .im h2 span,#itx .im p span{background:#101827;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 8px}
+#itx .im i{position:relative;z-index:1;font-style:normal}
+#itx .im{padding:0}#itx .im h2,#itx .im p{position:static!important}
+#itx .im{inset:auto;left:7vw;top:clamp(116px,17vh,170px);width:min(46vw,760px);display:flex;flex-direction:column;gap:22px}
+#itx .im p{font-size:clamp(16px,1.35vw,21px);line-height:1.5;max-width:34em!important;padding-right:4vw}
+#itx .im:nth-child(2){left:47vw;top:clamp(100px,14vh,150px)}
+#itx .im:nth-child(3){left:max(2.2vw,16px);top:clamp(100px,14vh,150px)}
+@media (min-width:761px){#itx .im:nth-child(3) p{max-width:min(35vw,30em)!important;padding-right:0}}
+@media (max-width:760px){#itx .im,#itx .im:nth-child(2),#itx .im:nth-child(3){left:16px;right:16px;width:auto;top:132px;gap:14px}#itx .im:nth-child(1){left:26px}#itx .im p{padding-right:0}}
 #itx .im p{font-family:var(--f);font-weight:400;letter-spacing:-.005em;color:#d5dbe8;text-wrap:pretty}
 /* landing: the title alone, in the middle, on the cloth */
 html.tY #boot .ttl h1{left:47%!important;top:60%!important;bottom:auto!important;transform:translate(-50%,-50%);text-align:center!important;max-width:none!important;white-space:nowrap;font-size:clamp(36px,5.6vw,92px)!important;line-height:1!important}
