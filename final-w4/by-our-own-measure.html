@@ -1506,8 +1506,8 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
   const SAY=['An orchid, as your eyes take it&nbsp;in.','The same orchid. Its reds go dull, and the small spots run&nbsp;together.','The same orchid. No red at all, and it arrives in small separate&nbsp;pieces.','The same orchid. No colour, only the shape its echoes bring&nbsp;back.','The same orchid. A number for the brightness of every&nbsp;point.'];
   let W=0,H=0,d=1,wide=true,F=0,X0=0,Y0=0,N=0,raw=null,V=[],TL=[],FX=[];
   const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h||w;return c};
-  const lay=()=>{d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cvs.width=Math.round(W*d);cvs.height=Math.round(H*d);wide=W>900&&W>H*1.05;
-    const f=Math.round(wide?Math.min(H*.76,W*.47):Math.min(W*.94,H*.5));X0=Math.round((W-f)/2);Y0=Math.round(wide?H*.475-f/2:H*.48-f/2);
+  const lay=()=>{d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cvs.width=Math.round(W*d);cvs.height=Math.round(H*d);wide=W>H*1.05;
+    const hb=112+2.08*cl(W*.064,30,54),f=Math.round(wide?Math.min(H*.76,W*.47):Math.min(W*.94,H*.5,H-hb-150));X0=Math.round((W-f)/2);Y0=Math.round(wide?H*.475-f/2:Math.max(hb,H*.48-f/2));
     document.documentElement.style.setProperty('--fb',(Y0+f)+'px');if(f!==F||!TL.length){F=f;N=Math.min(1400,Math.round(F*d));V=[];raw=null;tiles()}};
 
   /* ---- the photograph, and its outline: whatever the black around it cannot reach ---- */
@@ -2507,8 +2507,9 @@ const sc=W/1.6,g=Math.max(5,W/170);
 #itw{position:absolute;left:25vw;right:25vw;bottom:max(7vh,44px);display:flex;justify-content:center;gap:0;opacity:0;visibility:hidden;transition:opacity .4s}
 #itw.on{opacity:1;visibility:visible}#itw button{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;padding:12px clamp(6px,.8vw,14px);font:500 clamp(13px,1.05vw,17px)/1.2 var(--f);color:#e8ecf4;opacity:.42;white-space:nowrap;transition:opacity .25s}
 #itw button.on,#itw button:hover{opacity:1}#itw button:focus-visible{outline:2px solid #e8ecf4;outline-offset:-4px;border-radius:6px}
-@media (max-width:900px),(max-aspect-ratio:21/20){#itx h2{top:100px;bottom:auto;width:auto;right:16px;font-size:clamp(30px,6.4vw,54px)}#itx p{left:var(--mx);right:16px;width:auto;max-width:34em!important;top:calc(var(--fb) + 92px);bottom:auto}#itx .im:first-child p{top:calc(var(--fb) + 20px)}
-#itw{left:8px;right:8px;top:calc(var(--fb) + 6px);bottom:auto;flex-wrap:wrap}#itw button{padding:11px 9px;font-size:14px}}
+@media (max-aspect-ratio:21/20){#itx h2{top:100px;bottom:auto;width:auto;right:16px;font-size:clamp(30px,6.4vw,54px)}#itx p{left:var(--mx);right:16px;width:auto;max-width:34em!important;top:calc(var(--fb) + 66px);bottom:auto}#itx .im:first-child p{top:calc(var(--fb) + 20px)}
+#itw{left:8px;right:8px;top:calc(var(--fb) + 6px);bottom:auto;flex-wrap:wrap}#itw button{padding:13px clamp(4px,2.3vw,14px);font-size:clamp(12.5px,3.6vw,16px)}}
+@media (max-height:500px) and (min-aspect-ratio:21/20){#itx h2{font-size:24px}#itx p{font-size:13px!important;width:23vw}#itx h2,#itx p,#itw{bottom:18px}}
 @media (prefers-reduced-motion:reduce){#itx .im,#itl,#itw{transition:none!important}}
 /* landing: the title alone, in the middle, on the cloth */
 html.tY #boot .ttl h1{left:47%!important;top:60%!important;bottom:auto!important;transform:translate(-50%,-50%);text-align:center!important;max-width:none!important;white-space:nowrap;font-size:clamp(36px,5.6vw,92px)!important;line-height:1!important}
