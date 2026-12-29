@@ -760,7 +760,7 @@ body.you .side{bottom:max(2.4vh,16px)!important;overflow-y:auto;pointer-events:a
 <nav id="nav" aria-label="Where you are"><canvas id="navc" aria-hidden="true"></canvas><button data-k="0">Intro</button><button data-k="9">Index</button><button data-k="1">Frame 1</button><button data-k="2">Frame 2</button><button data-k="3">Frame 3</button><button data-k="5">Map</button><button data-k="6">Pattern</button><button data-k="8">You</button></nav>
 <div id="boot" data-f="0"><canvas id="lcv" aria-hidden="true"></canvas><div class="org" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ttl"><h1>By Our Own <span class="tg">Measure</span></h1></div>
 <div class="frs" id="frs"><i class="half" aria-hidden="true"></i><i class="plain" aria-hidden="true"></i>
-  <canvas id="igc" aria-hidden="true"></canvas><canvas id="fcv" aria-hidden="true" hidden></canvas>
+  <canvas id="igc" aria-hidden="true"></canvas><canvas id="igl" aria-hidden="true"></canvas><canvas id="fcv" aria-hidden="true" hidden></canvas>
   <div id="itx">
     <section class="im"><h2>This is a&nbsp;flower.</h2><p>An orchid, as your eyes take it&nbsp;in.</p></section>
     <section class="im"><h2>To each of them,<br>a&nbsp;different&nbsp;one.</h2></section>
@@ -1506,9 +1506,11 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
   const SAY=['An orchid, as your eyes take it&nbsp;in.','The same orchid. Its reds go dull, and the small spots run&nbsp;together.','The same orchid. No red at all, and it arrives in small separate&nbsp;pieces.','The same orchid. No colour, only the shape its echoes bring&nbsp;back.','The same orchid. A number for the brightness of every&nbsp;point.'];
   let W=0,H=0,d=1,wide=true,F=0,X0=0,Y0=0,N=0,raw=null,V=[],TL=[],FX=[];
   const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h||w;return c};
-  const lay=()=>{d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cvs.width=Math.round(W*d);cvs.height=Math.round(H*d);wide=W>H*1.05;
+  // on a slow machine the depth is drawn at fewer pixels, never at fewer steps
+  let gd=1,gs=1,slow=0;const gsz=()=>{gd=d*gs;$('igl').width=Math.round(W*gd);$('igl').height=Math.round(H*gd)};
+  const lay=()=>{d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cvs.width=Math.round(W*d);cvs.height=Math.round(H*d);gsz();wide=W>H*1.05;
     const hb=112+2.08*cl(W*.064,30,54),f=Math.round(wide?Math.min(H*.76,W*.47):Math.min(W*.94,H*.5,H-hb-150));X0=Math.round((W-f)/2);Y0=Math.round(wide?H*.475-f/2:Math.max(hb,H*.48-f/2));
-    document.documentElement.style.setProperty('--fb',(Y0+f)+'px');if(f!==F||!TL.length){F=f;N=Math.min(1400,Math.round(F*d));V=[];raw=null;tiles()}};
+    document.documentElement.style.setProperty('--fb',(Y0+f)+'px');if(f!==F||!TL.length){F=f;N=Math.min(1400,Math.round(F*d));V=[];raw=null;if(tex){gl.deleteTexture(tex);tex=null}tiles()}};
 
   /* ---- the photograph, and its outline: whatever the black around it cannot reach ---- */
   const img=new Image();let ready=false;img.onload=()=>{ready=true;let k=0;const nx=()=>{sheet(k);if(++k<5)setTimeout(nx,60)};setTimeout(nx,1200)};img.src=SRC;
@@ -1548,9 +1550,9 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
 
   /* ---- the flower cut into pieces. Between two versions each piece is pulled into a streak and let go again; at the end every piece keeps its own version ---- */
   const tiles=()=>{TL=[];const cut=(a,b,w,h,n,s)=>{const r=hash(s,901),big=w*h;if(n===0||(big<.012&&r<.55)||Math.max(w,h)<.05){TL.push({a,b,w,h,i:TL.length});return}const f=.24+.52*hash(s,902);if(w*(.62+hash(s,903)*.9)>h){cut(a,b,w*f,h,n-1,s*2+1);cut(a+w*f,b,w*(1-f),h,n-1,s*2+2)}else{cut(a,b,w,h*f,n-1,s*2+1);cut(a,b+h*f,w,h*(1-f),n-1,s*2+2)}};cut(0,0,1,1,8,0);
-    TL.forEach(t=>{const h=q=>hash(t.i,q+910);t.o=h(1);t.m=t.w>t.h*1.1?1:2;t.r=h(2);t.k=Math.floor(h(3)*5);t.sp=h(4)})};
+    TL.forEach(t=>{const h=q=>hash(t.i,q+910);t.o=h(1);t.m=t.w>t.h*1.1?1:2;t.r=h(2);t.k=Math.floor(h(3)*5);t.sp=h(4)});planes()};
   const near=(t,k)=>{ // the version a piece ends with, never the same as a neighbour's by accident of order
-    return(t.k+k)%5};
+    return hash(t.i,964)<.4?0:(t.k+k)%5};
   const piece=(t,k,s)=>{const c=sheet(k);if(!c)return;const a=Math.round(t.a*N),b=Math.round(t.b*N),w=Math.round((t.a+t.w)*N)-a,h=Math.round((t.b+t.h)*N)-b,dx=X0+a*F/N,dy=Y0+b*F/N,dw=w*F/N,dh=h*F/N;if(w<1||h<1)return;
     if(s<=0){x.drawImage(c,a,b,w,h,dx,dy,dw,dh);return}
     const e=s*(t.r>.7?.55:.16);if(t.m===1){const q=cl(Math.round(a+w*t.r),0,N-2);x.drawImage(c,q,b,2,h,dx-dw*e*t.sp*2,dy,dw*(1+e*2),dh)}else{const q=cl(Math.round(b+h*t.r),0,N-2);x.drawImage(c,a,q,w,2,dx,dy-dh*e*t.sp*2,dw,dh*(1+e*2))}};
@@ -1560,16 +1562,66 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
     else if(t.sp<.75){x.fillStyle=BG;x.fillRect(X,Y,w,11);x.fillStyle=`rgb(${INK})`;for(let i=0,k=0;i<w;i+=3.5,k++)x.fillRect(X+i,Y,1,k%10===0?10:k%5===0?7:4)}
     else x.fillRect(X,Y,w,Math.min(h,5));x.globalAlpha=1};
 
+  /* ---- depth (Younhee 2026-12-29, after a black and white collage of stretched planes). Each piece of the flower stands at its own distance, set on the line
+     from the eye through its place in the photograph. So from one point of view they still close into the one flower, and from any other they come apart.
+     Around it, single rows and columns of the same pixels are pulled out into long planes, up, sideways, and away from you. ---- */
+  const gcv=$('igl'),DD=2.1;let gl=null,pr=null,U={},buf=null,tex=null,tA=0,EX=[],yaw=0,pit=0,mx=0,my=0,arr=null;
+  const glInit=()=>{try{gl=gcv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true})}catch(e){}if(!gl)return;const sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));gl.attachShader(pr,o)};pr=gl.createProgram();
+    sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec4 u;attribute vec4 m;uniform vec4 r;uniform vec4 v;varying vec4 U;varying vec4 M;varying float Z;varying vec2 q;
+      void main(){vec3 a=vec3(p.x*r.x+p.z*r.y,p.y,p.z*r.x-p.x*r.y);a=vec3(a.x,a.y*r.z-a.z*r.w,a.z*r.z+a.y*r.w);float w=(${DD.toFixed(2)}-a.z)/${DD.toFixed(2)};q=a.xy/max(w,.05);gl_Position=vec4(a.x*v.x+v.z*w,-a.y*v.y+v.w*w,0.,w);U=u;M=m;Z=a.z;}`);
+    sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec4 U;varying vec4 M;varying float Z;varying vec2 q;uniform sampler2D t;uniform vec4 k;
+      void main(){vec4 c=texture2D(t,U.xy);float l=dot(c.rgb,vec3(.3,.59,.11)),e=abs(M.w);
+        vec3 g=vec3(.93,.95,1.)*pow(clamp(l*1.6,0.,1.),1.3);vec3 o=mix(c.rgb,g,M.x);
+        float core=exp(-dot(q*vec2(1.,1.5),q*vec2(1.,1.5))*11.);o*=1.+core*.8*e*M.x;o*=mix(1.,clamp(1.05+Z*.75,.22,1.25),e);
+        float f=1.;if(U.z>-.5)f=smoothstep(0.,.02,U.z)*(1.-smoothstep(M.z,1.,U.z));
+        float y=gl_FragCoord.y,a=smoothstep(k.x,k.y,y)*(1.-smoothstep(k.z,k.w,y));a=mix(1.,a,e);
+        float al=c.a*f*a;if(U.w>.5){al*=clamp(l*2.6+.12,0.,1.);o*=.85;}gl_FragColor=vec4(o*al,al*M.y);}`);
+    gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){gl=null;return}gl.useProgram(pr);['r','v','k','t'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);[['p',3,0],['u',4,12],['m',4,28]].forEach(([n,c,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,gl.FLOAT,false,44,o)});gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)};
+  gcv.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;tex=null;gcv.style.visibility='hidden'});
+  // the five versions side by side in one picture, and in the sixth place the marks from the measuring desk
+  const atlas=()=>{if(tex||!gl)return!!tex;for(let k=0;k<5;k++)if(!V[k])return false;tA=Math.min(N,1024,Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE)/3));const c=cv(tA*3,tA*2),q=c.getContext('2d');q.imageSmoothingQuality='high';for(let k=0;k<5;k++){const o=cv(tA),z=o.getContext('2d');z.imageSmoothingQuality='high';if(k>2){z.fillStyle='#000';z.fillRect(0,0,tA,tA)}z.drawImage(V[k],0,0,tA,tA);z.globalCompositeOperation='destination-in';z.drawImage(edge(),0,0,tA,tA);q.drawImage(o,k%3*tA,Math.floor(k/3)*tA)}
+    const X=2*tA,Y=tA,z=tA/8;q.fillStyle='#000';q.fillRect(X,Y,tA,tA);q.strokeStyle=q.fillStyle='#fff';q.lineWidth=tA/220;q.beginPath();for(let i=0;i<8;i++){const a=X+i*z+z*.14,b=Y+z*.14,e=z*.72;q.rect(a,b,e,e);q.moveTo(a,b);q.lineTo(a+e,b+e);q.moveTo(a+e,b);q.lineTo(a,b+e)}q.stroke();for(let i=0;i<64;i++)q.fillRect(X+i*tA/64,Y+z*1.1,tA/420,z*(i%10?i%5?.3:.5:.8));
+    tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return true};
+  /* the long planes. o: 0 standing, lines run up. 1 standing, lines run sideways. 2 floor, 3 wall: lines run away from you */
+  const planes=()=>{EX=[];const h=(i,q)=>hash(i,q+930),add=o=>{o.i=EX.length;EX.push(o)};
+    const tall=wide?1:.8;
+    for(let i=0;i<34;i++){const up=h(i,1)<.66,w=i<5?.07+.1*h(i,2):.006+.05*h(i,2)*h(i,3),x=(h(i,4)-.5)*(i<5?.62:.86),L=(.28+.62*h(i,5))*tall,y=(up?-1:1)*(.02+.26*h(i,6));add({o:0,x,y:up?y-L/2:y+L/2,z:(h(i,7)<.18&&i>4?.1+.35*h(i,10):-.12-1.05*h(i,7)),w,h:L,q:.3+.4*h(i,8),a:.3+x*.3,s:w*2.4+.05,d:up?-1:1})}
+    for(let i=40;i<82;i++){const big=i<46,w=big?.3+.25*h(i,1):.25+.75*h(i,1),hh=big?.12+.24*h(i,2):.004+.045*h(i,2)*h(i,3),x=(h(i,4)-.5)*(big?1.25:.9),y=big?(h(i,5)-.5)*.75:.04+(h(i,5)+h(i,6)-1)*.38;add({o:1,x:wide?x:x*.6,y,z:(h(i,7)<.22&&!big?.1+.4*h(i,10):-.15-1.05*h(i,7)),w,h:hh,q:.3+.4*h(i,8),a:.5+y*.6,s:hh*(big?1.9:2.4)+.04,d:h(i,9)<.5?-1:1})}
+    for(let i=90;i<112;i++){const x=(h(i,1)-.5)*1.1;add({o:2,x,y:.2+.3*h(i,2),z:-.35-.2*h(i,3),w:.03+.17*h(i,4)*h(i,5),h:1+.8*h(i,6),q:.55+.3*h(i,8),a:.5+x*.4,s:.05+.12*h(i,9),d:1})}
+    for(let i=112;i<122;i++){const y=(h(i,1)-.5)*.7;add({o:3,x:(h(i,2)<.5?-1:1)*(.34+.22*h(i,3)),y,z:-.4,w:1+.7*h(i,6),h:.03+.15*h(i,4),q:.3+.4*h(i,8),a:.5+y*.5,s:.05+.1*h(i,9),d:1})}
+    EX.forEach(e=>{e.k=[0,0,0,0,0,3,2,4][Math.floor(h(e.i,20)*8)];e.mono=h(e.i,21)<.8?1:.1;e.t=h(e.i,22);e.f=.35+.6*h(e.i,23)});
+    TL.forEach(t=>{const c=Math.hypot(t.a+t.w/2-.5,t.b+t.h/2-.45);t.z=(hash(t.i,960)-.4)*(.28+2*c);t.mono=hash(t.i,961)<.6?1:0;t.len=c>.24&&hash(t.i,962)<.26?.5+1.7*hash(t.i,963):0})};
+  const scene=(now,F01,amt,ext)=>{ // F01: how far each piece is through its change. amt: depth. ext: the long planes
+    const Q=[],P=(z,c,u,m,cell)=>Q.push([z,c,u,m,cell]),T=now/1000,sec=RM?0:T,step=RM?0:Math.floor(T*1.7);
+    for(const t of TL){let v=F01(t),k,s=0;const src=from===5?t.was:from,tgt=cur===5?t.now:cur;k=v<.5?src:tgt;if(v>0&&v<1)s=Math.sin(v*Math.PI);if(cur===5&&flip>=1&&t.ch!=null){const q=cl((now-t.ch)/520);if(q<1){k=q<.5?t.was:t.now;s=Math.sin(q*Math.PI)}else k=t.now}
+      const a=amt(t),z=t.z*a,g=(DD-z)/DD,ln=Math.max(s*.9,t.len*io((ext-.2)/.8)*(cur===5?opn:0));let x0=t.a-.5,x1=x0+t.w,y0=t.b-.5,y1=y0+t.h,u0=t.a,u1=t.a+t.w,v0=t.b,v1=t.b+t.h;const cu=mix(u0,u1,t.r),cv0=mix(v0,v1,t.r),ss=Math.max(s,t.len?io((ext-.2)/.8)*(cur===5?opn:0):0);
+      if(t.m===1){const e=ln*t.w;x0-=e*t.sp;x1+=e*(1-t.sp);u0=mix(u0,cu,ss);u1=mix(u1,cu,ss)}else{const e=ln*t.h;y0-=e*t.sp;y1+=e*(1-t.sp);v0=mix(v0,cv0,ss);v1=mix(v1,cv0,ss)}
+      P(z,[x0*g,y0*g,z,x1*g,y0*g,z,x1*g,y1*g,z,x0*g,y1*g,z],[u0,v0,u1,v0,u1,v1,u0,v1],[k===1?0:t.mono*cl(a*1.4),1,1,a],k);
+      if(t.r>.78&&at(OUT,t.a+.01,t.b+.01)&&at(OUT,t.a+t.w,t.b+.01)){const mv=Math.max(s,cur===5?io((ext-.5)*2):0);if(mv>.02){const n=Math.max(1,Math.round(t.w/.032)),X=t.sp<.5,h=X?.03:.022,w=X?n*.03:t.w;P(z+.02,[x0*g,(t.b-.5)*g,z+.02,(x0+w)*g,(t.b-.5)*g,z+.02,(x0+w)*g,(t.b-.5+h)*g,z+.02,x0*g,(t.b-.5+h)*g,z+.02],X?[0,0,Math.min(1,n/8),0,Math.min(1,n/8),.12,0,.12]:[0,.137,Math.min(1,t.w*2.6),.137,Math.min(1,t.w*2.6),.24,0,.24],[1,mv,1,a*mv+.001],5)}}}
+    if(ext>0)for(const e of EX){const v=io((ext-e.t*.55)/.45);if(v<=0)continue;const j=hash(e.i*7+step*(hash(e.i,24)<.35?1:0),25),q=cl(e.q+(j-.5)*.12+.012*Math.sin(sec*.5+e.i),.08,.92),a0=cl(e.a-e.s/2+.01*Math.sin(sec*.23+e.i*2),.06,.94),a1=cl(a0+e.s,.06,.95),W2=e.w/2,H2=e.h/2,m=[e.mono,.5,e.f,1];
+      if(e.o===0){const y0=e.y-H2,y1=e.y+H2,b=e.d<0?y1:y0,t=mix(b,e.d<0?y0:y1,v);P(e.z,[e.x-W2,b,e.z,e.x+W2,b,e.z,e.x+W2,t,e.z,e.x-W2,t,e.z],[a0,q,a1,q,a1,q,a0,q],m,e.k,[0,0,1,1])}
+      else if(e.o===1){const b=e.x-e.d*W2*(1),t=mix(b,e.x+e.d*W2,v);P(e.z,[b,e.y-H2,e.z,b,e.y+H2,e.z,t,e.y+H2,e.z,t,e.y-H2,e.z],[q,a0,q,a1,q,a1,q,a0],m,e.k);Q[Q.length-1].e=1}
+      else if(e.o===2){const n=e.z+e.h/2,f=mix(n,e.z-e.h/2,v);P(e.z-.3,[e.x-W2,e.y,n,e.x+W2,e.y,n,e.x+W2,e.y,f,e.x-W2,e.y,f],[a0,q,a1,q,a1,q,a0,q],m,e.k)}
+      else{const n=e.z+e.w/2,f=mix(n,e.z-e.w/2,v);P(e.z-.3,[e.x,e.y-H2,n,e.x,e.y+H2,n,e.x,e.y+H2,f,e.x,e.y-H2,f],[q,a0,q,a1,q,a1,q,a0],m,e.k)}Q[Q.length-1].x=1}
+    Q.sort((a,b)=>a[0]-b[0]);const n=Q.length*66;if(!arr||arr.length<n)arr=new Float32Array(n+6600);let o=0;const px=.5/tA;for(const q of Q){const [,c,u,m,k]=q,X=k%3,Y=Math.floor(k/3);for(const i of [0,1,2,0,2,3]){arr[o++]=c[i*3];arr[o++]=c[i*3+1];arr[o++]=c[i*3+2];arr[o++]=(X+cl(u[i*2],px,1-px))/3;arr[o++]=(Y+cl(u[i*2+1],px,1-px))/2;arr[o++]=q.x?(i>1?1:0):-1;arr[o++]=q.x?1:0;arr[o++]=m[0];arr[o++]=m[1];arr[o++]=m[2];arr[o++]=m[3]}}
+    gl.viewport(0,0,gcv.width,gcv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(U.r,Math.cos(yaw),Math.sin(yaw),Math.cos(pit),Math.sin(pit));gl.uniform4f(U.v,2*F/W,2*F/H,(X0+F/2)/W*2-1,1-(Y0+F/2)/H*2);
+    // the planes thin out before they reach the words
+    const y=v=>(H-v)*gd;if(wide)gl.uniform4f(U.k,y(Y0+F+26),y(Y0+F-F*.16),y(-60),y(-61));else gl.uniform4f(U.k,y(Y0+F+34),y(Y0+F-10),y(Y0+4),y(Y0-34));
+    gl.bufferData(gl.ARRAY_BUFFER,arr.subarray(0,o),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,o/11)};
+
   /* ---- time ---- */
-  const HOLD=2250,FLIP=950;let st=-1,t0=0,cur=0,from=0,flip=1,fT=0,mixV=0,hold=-1,shown=0,seen=-1,rd=0,fc=0;
+  const HOLD=2100,FLIP=1300;let ext=0,dep=0,opn=0,st=-1,t0=0,cur=0,from=0,flip=1,fT=0,mixV=0,hold=-1,shown=0,seen=-1,rd=0,fc=0;
   const say=(el,h)=>{if(el.dataset.t===h)return;el.dataset.t=h;el.innerHTML='<span><i>'+h+'</i></span>'};
   const to=(k,now)=>{if(k===cur)return;from=cur;cur=k;fT=now;flip=0};
   const words=()=>{const s=shown>.35?(st===1?0:st===2?1:st===3?2:-1):-1;IM.forEach((e,i)=>e.classList.toggle('on',i===s));const inP=s>0;$('itw').classList.toggle('on',inP);const lit=hold>=0?hold:cur;NM.forEach((b,i)=>{b.classList.toggle('on',cur===5&&hold<0||i===lit);b.tabIndex=inP?0:-1});
     LN.classList.toggle('on',s===1||s===2&&hold>=0);IM[2].classList.toggle('hd',hold>=0);if(cur<5||hold>=0)say(LN,SAY[lit])};
-  const draw=now=>{x.setTransform(d,0,0,d,0,0);x.globalAlpha=1;x.clearRect(0,0,W,H);if(!ready||shown<=0)return;const u=now-fT,sweep=.62;x.save();
+  const draw=now=>{if(shown<=0||st<=1&&cur===0&&flip>=1&&dep<=.004)gcv.style.visibility='hidden';x.setTransform(d,0,0,d,0,0);x.globalAlpha=1;x.clearRect(0,0,W,H);if(!ready||shown<=0)return;const u=now-fT,sweep=.62;x.save();
     if(st<=1&&cur===0&&flip>=1&&shown<1){ // it opens piece by piece
       for(const t of TL){const v=cl((shown-t.o*.55)/.4);if(v<=0)continue;x.globalAlpha=cl(v*2);piece(t,0,1-io(v))}x.restore();return}
     x.globalAlpha=shown;
+    const F01=t=>flip>=1?1:cl((flip-(t.o*.6+(t.a+t.b)*.5*.4)*sweep)/(1-sweep));
+    if((flip<1||cur===5||dep>.004)&&atlas()){x.restore();const mid=flip<1&&!RM?Math.sin(Math.PI*flip):0;scene(now,F01,t=>Math.max(dep,mid*.42*(.4+.6*t.o)),Math.max(ext*(.06+.94*opn),mid*.34));gcv.style.visibility='visible';gcv.style.opacity=shown;return}
+    gcv.style.visibility='hidden';
     const late=[];for(const t of TL){const tgt=cur===5?t.now:cur,src=from===5?t.was:from;let v=flip>=1?1:cl((flip-(t.o*.6+(t.a+t.b)*.5*.4)*sweep)/(1-sweep));if(cur===5&&flip>=1&&t.ch!=null){const q=cl((now-t.ch)/520);if(q<1){late.push([t,q<.5?t.was:t.now,Math.sin(q*Math.PI)]);continue}}
       if(v>0&&v<1)late.push([t,v<.5?src:tgt,Math.sin(v*Math.PI)]);else piece(t,v<=0?src:tgt,0)}
     for(const [t,k,s] of late){piece(t,k,s);if(t.r>.62)mark(t,s)}
@@ -1577,19 +1629,23 @@ $('scr').onclick=()=>{fLock=0;adv(1)};$('skp').onclick=begin;addEventListener('k
     if(cur===3&&flip>=1&&!RM){const p=((now-fT)/1900)%1,r=p*F*.75,cx=X0+F*.5,cy=Y0+F*.53;x.globalCompositeOperation='source-atop';x.strokeStyle=`rgba(${VIO},${.5*(1-p)})`;x.lineWidth=F*.035;x.beginPath();x.arc(cx,cy,r,0,TAU);x.stroke()}
     x.restore()};
   const deal=()=>TL.forEach(t=>{t.now=near(t,0);t.was=t.now;t.ch=null});
-  lay();deal();let rz=0,lt=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{lay();deal();if(st>0)draw(performance.now())},120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{V[4]=null});
+  glInit();lay();deal();let rz=0,lt=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{lay();deal();if(st>0)draw(performance.now())},120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{V[4]=null});
   NM.forEach((b,k)=>{const on=()=>{hold=k},off=()=>{hold=-1};b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')on()});b.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')off()});b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))on()});b.addEventListener('blur',off);b.addEventListener('click',e=>{e.stopPropagation();if(e.detail&&matchMedia('(hover:hover)').matches)return;hold=hold===k?-1:k})});
-  (function f(now){requestAnimationFrame(f);if(boot.classList.contains('done')||began&&shown<=0)return;const dt=Math.min(50,Math.max(0,now-lt));lt=now;const s=began?0:fStep;
+  (function f(now){requestAnimationFrame(f);if(boot.classList.contains('done')||began&&shown<=0)return;const dt=Math.min(50,Math.max(0,now-lt));lt=now;const s=began?0:fStep;if(cur===5&&flip>=1&&gl){slow=slow*.94+dt*.06;if(slow>34&&gs>.4){gs*=.7;slow=0;gsz()}}else slow=0;
     if(s!==st){const was=st;st=s;t0=now;hold=-1;if(s===1&&was>1)to(0,now);if(s===2&&was===3)to(0,now);if(s===3)to(5,now);if(s<=0){}}
     shown=cl(shown+(st>0?1:-1)*dt/(RM?1:st>0?1300:500));if(shown<=0){if(st<=0){cur=0;from=0;flip=1;words();if(!began)x.clearRect(0,0,cvs.width,cvs.height)}return}
     if(flip<1)flip=RM?1:cl((now-fT)/FLIP);
+    {const w=cur===5&&flip>.45?1:0,g=RM?1:1-Math.exp(-dt/(w?900:260));dep+=(w-dep)*g;if(dep<.002&&!w)dep=0;ext=RM?w:cl(ext+(w?1:-1)*dt/(w?2600:700));
+      // the point of view drifts, passes the one place where the flower closes, and leans to the pointer
+      const T=now/1000,on=RM?0:dep,sw=Math.sin((now-fT)/1000*.36+2.3),w2=sw*Math.abs(sw),ty=on*(.26*w2+mx*.2),tp=on*(.1*w2+my*.1);const s=RM?1:1-Math.exp(-dt/380);yaw+=(ty-yaw)*s;pit+=(tp-pit)*s;if(RM){yaw=.16*w;pit=.05*w}opn=io((Math.hypot(yaw,pit)-.015)/.13)}
     if(hold>=0){if(cur!==hold&&flip>=1)to(hold,now);t0=now-HOLD*(st===2?hold:0)-600}
     else if(st===2){const k=Math.min(4,Math.floor((now-t0-150)/HOLD)+1);if(now-t0>150&&k>cur&&flip>=1)to(cur+1,now);else if(cur===4&&flip>=1&&now-fT>HOLD&&fStep===2&&!began)setF(3)}
     else if(st===3&&cur!==5&&flip>=1)to(5,now);
     // in the last flower a piece changes its mind now and then
     if(cur===5&&flip>=1&&!RM&&now-rd>150){rd=now;const t=TL[Math.floor(Math.random()*TL.length)];if(t.ch==null||now-t.ch>900){t.was=t.now;t.now=(t.now+1+Math.floor(Math.random()*4))%5;t.ch=now}}
-    words();const busy=flip<1||shown<1||cur===5||cur===3;if(!busy&&(fc++%6))return;draw(now)})(performance.now());
-  window.__intro={get ph(){return st},get cur(){return cur},get flip(){return flip}};
+    words();const busy=flip<1||shown<1||dep>0||cur===5||cur===3;if(!busy&&(fc++%6))return;draw(now)})(performance.now());
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX/W*2-1;my=e.clientY/H*2-1},{passive:true});document.documentElement.addEventListener('mouseleave',()=>{mx=my=0});
+  window.__intro={get ph(){return st},get cur(){return cur},get flip(){return flip},get gl(){return!!tex},get open(){return opn},get res(){return gs}};
 })();
 
 (function(){const c=$('fcv'),x=c.getContext('2d');let S=0,d=1,W=0,H=0;const fit=()=>{d=Math.min(2,devicePixelRatio||1);S=Math.round(innerWidth>760?Math.min(innerWidth*.46,innerHeight*.84,880):Math.min(innerWidth-24,innerHeight*.46));W=innerWidth>760?Math.round(innerWidth*.677):S;H=innerWidth>760?innerHeight-64:S;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px'};fit();addEventListener('resize',fit);
@@ -2495,6 +2551,7 @@ const sc=W/1.6,g=Math.max(5,W/170);
 /* intro rebuilt 2026-12-14: one full-screen grid, the words inside it */
 #boot .frs .half,#boot .frs .plain,#boot #fcv{display:none!important}
 #boot .frs{background:#000}
+#igl{position:absolute;inset:0;width:100%;height:100%;z-index:2;visibility:hidden;pointer-events:none}
 #igc{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 #itx{position:absolute;inset:0;z-index:3;pointer-events:none}
 /* the words keep to the corners, so the flower has the centre to itself */
